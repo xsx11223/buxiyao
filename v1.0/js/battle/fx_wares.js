@@ -24,6 +24,7 @@ const WALL = [[-0.05, 0, 0], [-0.045, 0.045, 0], [-0.02, 0.07, 1], [0.02, 0.07, 
 const SNOWP = [[-0.06, 0, 1], [-0.03, 0.02, 1], [0, 0.026, 1], [0.03, 0.016, 1], [0.06, 0, 1]];              // 雪尘一圈
 const ICO = new THREE.IcosahedronGeometry(1, 0);                                                                  // 雪块（低多边形）
 const ICE_RING = [[-0.045, 0, 0], [-0.02, 0.032, 0], [0, 0.045, 0], [0.02, 0.032, 0], [0.045, 0, 0]];
+const BOXG = new THREE.BoxGeometry(1, 1, 1);                                                                       // 瓷狮拍出的地面裂纹（一段一段的扁条）
 
 // ---------------------------------------------------------------- 冰甲（给战斗挂在寒潮身上，顶替 index.js 里的半透明多面体占位）
 // 照 Neon 的材质图「冰甲」格：浅青、透、晶面之间一道道白棱。r 半径，y 中心高（和 index.js 的 ICE_SHELL 表一样）
@@ -63,7 +64,13 @@ export function defineWares(K) {
     clump: new THREE.MeshStandardMaterial({ color: '#f5f7f9', roughness: 0.9, flatShading: true }),
     ice: phys({ color: '#c4ecff', roughness: 0.06, flatShading: true, emissive: '#2b8fc4', emissiveIntensity: 0.14, envMapIntensity: 1.1 }),
     gold: new THREE.MeshPhysicalMaterial({ color: '#d9a948', metalness: 0.85, roughness: 0.28, clearcoat: 0.6, envMapIntensity: 1.0 }),
-    leaf: phys({ color: '#8fd6a6', roughness: 0.2, side: THREE.DoubleSide, emissive: '#2f7a4c', emissiveIntensity: 0.08 })
+    leaf: phys({ color: '#8fd6a6', roughness: 0.2, side: THREE.DoubleSide, emissive: '#2f7a4c', emissiveIntensity: 0.08 }),
+    // 11-30 夜照链路图加强（docs/重做/特效/器型普攻/链路图/）
+    ash: new THREE.MeshStandardMaterial({ color: '#cbc3b7', roughness: 1, envMapIntensity: 0.5 }),                                        // 香炉命中的香灰烟团
+    crackW: new THREE.MeshStandardMaterial({ color: '#fff4e2', emissive: '#ffe2b8', emissiveIntensity: 1.3, roughness: 0.4 }),           // 瓷狮拍出的裂纹：暖白
+    crackC: new THREE.MeshStandardMaterial({ color: '#e4f4ea', emissive: '#b4e6cc', emissiveIntensity: 1.1, roughness: 0.4 }),           // 和豆青（不用电光蓝，用户 11-30 定）
+    bubble: phys({ color: '#d4f4e0', roughness: 0.02, transparent: true, opacity: 0.55, depthWrite: false, envMapIntensity: 1.5, emissive: '#7fd3a4', emissiveIntensity: 0.12 }),   // 净瓶升起来的大釉泡
+    celadon: phys({ color: '#bfe6cc', roughness: 0.05, transparent: true, opacity: 0.7, depthWrite: false, envMapIntensity: 1.3 })                                              // 净瓶脚下的豆青釉盘
   };
   const C3 = { core: new THREE.Color(FIRE.core), mid: new THREE.Color(FIRE.mid), tip: new THREE.Color(FIRE.tip), ash: new THREE.Color('#e9e4dc'), emb: new THREE.Color('#ff8a2a') };
   const fireCol = (tt, c) => { if (tt < 0.35) c.copy(C3.core).lerp(C3.mid, tt / 0.35); else c.copy(C3.mid).lerp(C3.tip, (tt - 0.35) / 0.65); };
@@ -243,6 +250,7 @@ export function defineWares(K) {
         embers(B, { n: boost ? 12 : 6, sp: 1.6, up: 1.4, life: 0.5 });
         if (boost) for (let i = 0; i < 4; i++) { const off = V3(rnd(-0.14, 0.14), -0.22, rnd(-0.14, 0.14)); flame(q => q.copy(o.target()).addScaledVector(off, S), { h: 0.32, r: 0.05, life: 0.45, seed: i * 3 }); }
         coil(o.target, o.ground, M, { life: 0.42, R0: 0.48, R1: 0.27 });
+        collar(o.target, M, { R0: 0.52, R1: 0.25, life: 0.5 });                       // 链路图「飞行 / 命中」：一只青花釉环从上面套下来、往里收紧
         wisps(o.target, A, { n: 5 });
         slowMark(o.key, o.target, o.ground, M, o.slowDur || 1.5);
         o.onHit && o.onHit('hulu', B);
@@ -259,6 +267,20 @@ export function defineWares(K) {
       tb.lay((s, o) => { const a = ph + s * turns * TAU + t * 6, r = R * (1 - 0.15 * s); return o.set(c.x + Math.cos(a) * r, c.y + 0.06 * S + s * h * S, c.z + Math.sin(a) * r); },
         tail, Math.max(tail + 1e-3, head), tt => 0.022 * S * Math.pow(Math.sin(Math.PI * tt), 0.5), Y_AXIS);
       if (k >= 1) { kill(tb.mesh); return false; } return true;
+    });
+  }
+  function collar(target, M, { R0, R1, life }) {
+    const m = add(TORUS, M.drop, target(), 0.001); m.receiveShadow = true;
+    const band = add(TORUS, M.white, target(), 0.001); band.castShadow = false;
+    let t = 0; const ph = rnd(0, TAU);
+    spawn(dt => {
+      t += dt; const k = t / life, c = target();
+      const R = (R0 + (R1 - R0) * easeOut(Math.min(1, k / 0.45))) * S * (k > 0.7 ? 1 - easeIn((k - 0.7) / 0.3) : 1);
+      const dropY = (1 - easeOut(Math.min(1, k / 0.35))) * 0.35 * S;
+      m.position.set(c.x, c.y + dropY - 0.05 * S, c.z); band.position.copy(m.position); band.position.y += 0.012 * S;
+      m.scale.set(Math.max(0.001, R), Math.max(0.001, R * 1.6), Math.max(0.001, R)); band.scale.set(Math.max(0.001, R * 0.97), Math.max(0.001, R * 0.5), Math.max(0.001, R * 0.97));
+      m.rotation.set(0.18 * Math.sin(t * 9 + ph), t * 5, 0.18 * Math.cos(t * 9 + ph)); band.rotation.copy(m.rotation);
+      if (k >= 1) { kill(m); kill(band); return false; } return true;
     });
   }
   function wisps(target, mouth, { n = 5, delay = 0.06 }) {
@@ -292,7 +314,11 @@ export function defineWares(K) {
       loop.lay((s, o) => { const a = s * TAU + t * 1.5; return o.set(c.x + Math.cos(a) * R, c.y + 0.07 * S + Math.sin(a * 3 + t * 4) * 0.03 * S, c.z + Math.sin(a) * R); }, 0, 1, () => 0.017 * S * f, Y_AXIS);
       if (pud) { pud.position.set(c.x, c.y + 0.004, c.z); pud.scale.set(Math.max(0.001, 0.3 * S * f), 1, Math.max(0.001, 0.3 * S * f)); }
       beads.forEach((b, i) => { const a = -t * 3 + i * TAU / 3; b.position.set(c.x + Math.cos(a) * R, c.y + 0.1 * S + Math.sin(t * 6 + i) * 0.04 * S, c.z + Math.sin(a) * R); b.scale.setScalar(Math.max(0.001, 0.022 * S * f)); });
-      if (k >= 1) { kill(loop.mesh); if (pud) kill(pud); beads.forEach(kill); if (key != null) statuses.delete(id); return false; }
+      if (k >= 1) {
+        kill(loop.mesh); if (pud) kill(pud); beads.forEach(kill); if (key != null) statuses.delete(id);
+        if (ground) shards(V3(c.x, c.y + 0.08 * S, c.z), V3(rnd(-1, 1), 0, rnd(-1, 1)).normalize(), M, { n: 5, pat: 0.7, sp: [0.4, 0.9], up: [0.6, 1.1], size: [0.03, 0.05], floor: c.y, spread: Math.PI });   // 链路图「余韵」：釉环碎了落地
+        return false;
+      }
       return true;
     });
   }
@@ -315,6 +341,7 @@ export function defineWares(K) {
         if (boost) glow(q => q.copy(G0).setY(G0.y + 0.25 * S), FIRE.light, { peak: 2.0, dist: 2.0, attack: 0.012, release: 0.35 });
         if (onGround) {
           crown(G0, M, { n: 16, r: 0.14 * S, floor: fl });
+          column(G0.clone().setY(fl), M, { H: 0.72 * S * BK, life: 0.6 });               // 链路图「命中」：中心溅起一柱釉水
           for (let i = 0; i < 3; i++) {
             let curR = 0.12 * S;
             groundRing(G0, waterMat(M), RIPPLE, { R0: 0.12, R1: 1.25, life: 0.7, delay: i * 0.1, h: 1.2 - i * 0.25, onR: r => { curR = r; } });
@@ -329,6 +356,17 @@ export function defineWares(K) {
         if (boost) embers(G0.clone().setY(fl + 0.1 * S), { n: 14, sp: 1.8, up: 1.6, life: 0.6 });
         o.onHit && o.onHit('yuhuchun', B);
       } });
+    });
+  }
+  function column(c, M, { H, life }) {
+    const tb = new Tube(waterMat(M), { N: 16, M: 8 }); group.add(tb.mesh);
+    let t = 0, crowned = false;
+    spawn(dt => {
+      t += dt; const k = t / life, head = easeOut(Math.min(1, k / 0.32)), tail = easeIn(clamp01((k - 0.3) / 0.7));
+      tb.lay((s, o) => o.set(c.x + Math.sin(s * 7 + t * 20) * 0.02 * S * s, c.y + s * H, c.z + Math.cos(s * 6 + t * 18) * 0.02 * S * s),
+        tail, Math.max(tail + 1e-3, head), tt => 0.055 * S * (1 - 0.55 * tt) * (0.85 + 0.15 * Math.sin(tt * 9 + t * 30)), Y_AXIS);
+      if (!crowned && k > 0.3) { crowned = true; crown(V3(c.x, c.y + H, c.z), M, { n: 8, r: 0.04 * S, floor: c.y, up: [0.2, 0.8], out: [0.5, 1.1] }); }
+      if (k >= 1) { kill(tb.mesh); return false; } return true;
     });
   }
   function swirl(A, M, life) {
@@ -370,7 +408,7 @@ export function defineWares(K) {
       const B = o.target().clone(), d = V3().subVectors(B, A), L = d.length(); d.divideScalar(L);
       const floorB = o.ground ? o.ground().y : floorAt(B.x, B.z);
       glow(q => q.copy(A).addScaledVector(d, 0.1), M.P.light, { peak: 1.2, dist: 1.2, attack: 0.01, release: 0.1 });
-      ring(A.clone().addScaledVector(d, 0.05 * S), d, M, { r0: 0.03 * S, r1: 0.15 * S, thick: 0.012 * S, life: 0.1, push: 0.05 });
+      for (let i = 0; i < 3; i++) later(i * 0.022, () => ring(A.clone().addScaledVector(d, (0.05 + i * 0.13) * S), d, M, { r0: 0.03 * S, r1: (0.15 - i * 0.025) * S, thick: 0.012 * S, life: 0.11, push: 0.06 }));   // 链路图「出手」：三道同心环沿射向推出去
       const ar = plumArrow(M), trail = new Tube(M.tube, { N: 6, M: 6, colFn: tubeCol(M.P) }); group.add(trail.mesh);
       ar.g.position.copy(A); ar.g.lookAt(tmp.copy(A).add(d));
       const travel = Math.max(0.05, L / (30 * S)), linger = 0.09, aL = 0.58 * S / L;
@@ -396,6 +434,13 @@ export function defineWares(K) {
             body(m, { v, w: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(8, 14)), g: 4.5, drag: 2.2, floor: floorB, rest: 0.004 * S, bounce: 0.05, life: rnd(1.0, 1.3), shrinkAt: 0.8 });
           });
           splash(B, flat(A, B), M, { n: 3, floor: floorB, up: [0.6, 1.4], sp: [0.5, 1.2] });
+          shards(B.clone(), d, M, { n: 3, pat: 0.7, sp: [0.8, 1.6], up: [0.8, 1.5], size: [0.035, 0.055], floor: floorB, spread: 1.2 });
+          const b0 = 0.45, NS = 9;            // 链路图「余韵」：身后那条细釉线从尾巴往头一节节碎成小瓷屑
+          for (let j = 0; j < NS; j++) later(j * 0.014, () => {
+            const sj = b0 + (1 - b0) * (j + 0.5) / NS, p = line(sj, V3()), m = add(SPHERE, j % 2 ? M.white : M.drop, p, 1); m.castShadow = false;
+            m.quaternion.setFromUnitVectors(Z_AXIS, d); m.scale.set(0.009 * S, 0.009 * S, L * (1 - b0) / NS * 0.4);
+            body(m, { v: V3(rnd(-0.3, 0.3), rnd(-0.2, 0.3), rnd(-0.3, 0.3)).multiplyScalar(S), w: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(10), g: 3, drag: 2, floor: null, life: 0.32, shrinkAt: 0.2 });
+          });
           o.onHit && o.onHit('meiping', B);
         }
         if (after >= linger) { kill(trail.mesh); return false; }
@@ -433,28 +478,60 @@ export function defineWares(K) {
       embers(B, { n: 16, sp: 1.6, up: 1.8, life: 0.6, r: 0.022 });
       for (let i = 0; i < 4; i++) { const off = V3(rnd(-0.14, 0.14), -0.15, rnd(-0.14, 0.14)); flame(q => q.copy(o.target()).addScaledVector(off, S), { h: 0.34, r: 0.05, life: 0.4, seed: i * 2 }); }
       later(0.05, () => { embers(F, { n: 6, sp: 1.0, up: 1.2, life: 0.45 }); glow(q => { q.copy(F).y += 0.2 * S; }, FIRE.light, { peak: 0.9, dist: 1.2, attack: 0.02, release: 0.2 }); });
+      ashBurst(B, d);                                                          // 链路图「命中」：一团香灰烟鼓开
       o.onHit && o.onHit('xianglu', B);
-      if (o.fire) later(0.08, () => returnFire(B, A));
+      if (o.fire) later(0.08, () => returnFire(B, A, o.onFire));
     }
   }
-  function returnFire(B, A) {
-    const C = B.clone().lerp(A, 0.5); C.y += 0.7 * S;
-    const path = bez(B.clone(), C, A.clone().setY(A.y + 0.05 * S)), m = add(SPHERE, X.ember, B, 0.042 * S); m.castShadow = false;
-    const tr = trailer(X.flame, fireTail, 10);
-    glow(q => q.copy(m.position), FIRE.light, { peak: 0.8, dist: 1.0, attack: 0.02, hold: 0.32, release: 0.05 });
-    let t = 0;
+  // 香灰烟团：灰白的几团往外、往上鼓开，变大再散
+  function ashBurst(c, d, { n = 14, R = 0.1, up = 0.7, life = 0.75, size = 0.056 } = {}) {
+    n = quietN(c, n);
+    for (let i = 0; i < n; i++) {
+      const a = i / n * TAU + rnd(-0.3, 0.3), dir = V3(Math.cos(a), 0, Math.sin(a)).addScaledVector(d, 0.5).normalize();
+      const m = add(SPHERE, X.ash, V3(c.x + dir.x * R * S, c.y + rnd(-0.08, 0.08) * S, c.z + dir.z * R * S), 0.001); m.castShadow = false;
+      const v = dir.multiplyScalar(rnd(0.5, 1.1) * S); v.y = rnd(0.3, 1.0) * up * S;
+      const sz = size * S * rnd(0.7, 1.4), lf = life * rnd(0.8, 1.2); let t = -rnd(0, 0.05);
+      spawn(dt => {
+        t += dt; if (t < 0) return true;
+        const k = t / lf; v.multiplyScalar(Math.max(0, 1 - 3.5 * dt)); v.y += 0.25 * S * dt; m.position.addScaledVector(v, dt);
+        const s = sz * (k < 0.2 ? easeOut(k / 0.2) : 1 + 0.5 * (k - 0.2) / 0.8) * (1 - easeIn(clamp01((k - 0.5) / 0.5)));
+        m.scale.set(Math.max(0.001, s * 1.1), Math.max(0.001, s * 0.9), Math.max(0.001, s * 1.1));
+        if (k >= 1) { kill(m); return false; } return true;
+      });
+    }
+  }
+  // 一缕香火回炉（链路图「回收」，用户 11-30 改：火星是一颗会发光的球带一缕烟，先停一下、往回缩一下，再飞回去）：
+  // 从敌人身上升起 → 停住呼吸两下 → 往后一缩 → 沿弧线飞回炉口，身后一缕螺旋青烟 → 炉口一亮、香往上卷，onFire（「+1」薪火数字由 index.js 在这时出）
+  function returnFire(B, A, onFire) {
+    const m = add(SPHERE, X.ember, B, 0.001); m.castShadow = false;
+    const back = flat(A, B), P0 = B.clone(), P1 = B.clone().setY(B.y + 0.28 * S), P2 = P1.clone().addScaledVector(back, 0.1 * S); P2.y += 0.04 * S;
+    const C = P2.clone().lerp(A, 0.5); C.y = Math.max(P2.y, A.y) + 0.55 * S;
+    const fly = bez(P2, C, A.clone().setY(A.y + 0.05 * S));
+    const fireTr = trailer(X.flame, fireTail, 8), smokeTr = trailer(X.smoke, smokeCol, 24);
+    const T1 = 0.18, T2 = 0.16, T3 = 0.1, T4 = 0.42;
+    glow(q => q.copy(m.position), FIRE.light, { peak: 0.9, dist: 1.0, attack: 0.08, hold: T1 + T2 + T3 + T4 - 0.08, release: 0.05 });
+    let t = 0; const sp = V3();
     spawn(dt => {
-      t += dt; const k = Math.min(1, t / 0.34);
-      path(easeIn(k) * 0.5 + k * 0.5, m.position); tr.push(m.position); tr.lay(tt => 0.024 * S * tt);
-      if (k >= 1) {
-        kill(m); tr.kill();
-        glow(q => { q.copy(A).y += 0.15 * S; }, FIRE.light, { peak: 1.8, dist: 1.4, attack: 0.02, release: 0.35 });
-        incense(A);
-        for (let i = 0; i < 3; i++) { const ox = rnd(-0.05, 0.05), oz = rnd(-0.05, 0.05); flame(q => q.set(A.x + ox * S, A.y - 0.03 * S, A.z + oz * S), { h: 0.2, r: 0.03, life: 0.4, seed: i }); }
-        return false;
+      t += dt; let r;
+      if (t < T1) { const k = easeOut(t / T1); m.position.lerpVectors(P0, P1, k); r = 0.06 * k; }
+      else if (t < T1 + T2) { const k = (t - T1) / T2; m.position.copy(P1); m.position.y += Math.sin(k * Math.PI) * 0.015 * S; r = 0.06 * (1 + 0.22 * Math.sin(k * TAU)); }
+      else if (t < T1 + T2 + T3) { m.position.lerpVectors(P1, P2, easeOut((t - T1 - T2) / T3)); r = 0.064; }
+      else {
+        const k = Math.min(1, (t - T1 - T2 - T3) / T4); fly(easeIn(k) * 0.4 + k * 0.6, m.position); r = 0.058;
+        fireTr.push(m.position); fireTr.lay(tt => 0.02 * S * tt);
+        if (k >= 1) { kill(m); fireTr.kill(); smokeTr.kill(); arrive(); return false; }
       }
+      m.scale.setScalar(Math.max(0.001, r * S));
+      const a = t * 16; sp.copy(m.position); sp.x += Math.cos(a) * 0.03 * S; sp.z += Math.sin(a) * 0.03 * S; sp.y += Math.sin(a * 0.5) * 0.012 * S;   // 青烟绕着火星打转
+      smokeTr.push(sp); smokeTr.lay(tt => 0.013 * S * Math.pow(tt, 0.5));
       return true;
     });
+    function arrive() {
+      glow(q => { q.copy(A).y += 0.15 * S; }, FIRE.light, { peak: 1.8, dist: 1.4, attack: 0.02, release: 0.35 });
+      incense(A);
+      for (let i = 0; i < 3; i++) { const ox = rnd(-0.05, 0.05), oz = rnd(-0.05, 0.05); flame(q => q.set(A.x + ox * S, A.y - 0.03 * S, A.z + oz * S), { h: 0.2, r: 0.03, life: 0.4, seed: i }); }
+      onFire && onFire();
+    }
   }
   function incense(A) {
     const tb = new Tube(X.smoke, { N: 40, M: 5, colFn: (tt, c) => c.copy(C3.emb).lerp(C3.ash, Math.min(1, tt * 5)) }); group.add(tb.mesh);
@@ -491,16 +568,26 @@ export function defineWares(K) {
     const top = G0.y + 0.48 * S, up = top + 0.55 * S * KK;
     const P0 = V3(G0.x, up - 0.18 * S, G0.z).addScaledVector(d, -0.3 * S), P1 = V3(G0.x, up, G0.z).addScaledVector(d, -0.2 * S), P2 = V3(G0.x, top, G0.z).addScaledVector(d, 0.02 * S);
     const rise = 0.1, slam = 0.07, hold = 0.1, out = 0.14; let t = 0, hit = false, pitch = 0;
+    // 链路图「拍下」：从身后高处到落点划一道弯的釉色弧，头先画到落点，尾巴随后收进去
+    const swipe = new Tube(M.tube, { N: 24, M: 6, colFn: tubeCol(M.P) }); swipe.mesh.visible = false; group.add(swipe.mesh);
+    const Q1 = P2.clone().addScaledVector(d, 0.14 * S * KK), Q0 = P1.clone().addScaledVector(d, -0.22 * S * KK), Qc = P1.clone().addScaledVector(d, 0.22 * S * KK); Qc.y += 0.12 * S * KK;
+    const swPath = bez(Q0, Qc, Q1), swN = V3().crossVectors(d, Y_AXIS).normalize(); let swipeK = 1;
     spawn(dt => {
       t += dt;
       paw.visible = true;
       if (t < rise) { const k = easeOut(t / rise); paw.position.lerpVectors(P0, P1, k); paw.scale.setScalar(s0 * (0.4 + 0.6 * k)); pitch = -0.55 * k; }
       else if (t < rise + slam) { const k = easeIn((t - rise) / slam); paw.position.lerpVectors(P1, P2, k); pitch = -0.55 + 0.65 * k; }
-      else {
+      if (swipeK > 0 && t > rise * 0.4) {
+        const head = easeIn(clamp01((t - rise * 0.4) / (rise * 0.6 + slam))), tail = easeIn(clamp01((t - rise - slam) / 0.16));
+        swipe.mesh.visible = true;
+        swipe.lay(swPath, tail, Math.max(tail + 1e-3, head), tt => 0.06 * S * KK * Math.pow(Math.sin(Math.PI * Math.min(0.999, tt * 0.85 + 0.15)), 0.6), swN);
+        if (tail >= 1) { swipeK = 0; kill(swipe.mesh); }
+      }
+      if (t >= rise + slam) {
         if (!hit) { hit = true; impact(); }
         const k = (t - rise - slam - hold) / out;
         if (k > 0) { paw.scale.setScalar(Math.max(0.001, s0 * (1 - easeIn(k)))); paw.position.y = top + 0.08 * S * easeOut(k); }
-        if (k >= 1) { kill(paw); return false; }
+        if (k >= 1) { kill(paw); if (swipeK > 0) kill(swipe.mesh); return false; }
       }
       paw.quaternion.setFromUnitVectors(Z_AXIS, d); paw.rotateX(pitch);
       return true;
@@ -508,12 +595,39 @@ export function defineWares(K) {
     function impact() {
       camAxes();
       glow(q => q.copy(G0).setY(G0.y + 0.55 * S).addScaledVector(d, -0.35 * S), WARM, { peak: knock ? 2.6 : 1.5, dist: 1.8, attack: 0.01, release: 0.25 });
+      cracks(G0, { n: knock ? 10 : 7, len: knock ? 0.62 : 0.46, life: knock ? 0.75 : 0.6, w: knock ? 1.4 : 1.25 });   // 从接触点往外：裂纹 → 雪 → 贴地环
       groundRing(G0, X.snow, SNOWP, { R0: 0.2, R1: knock ? 1.0 : 0.7, life: 0.35 });
       if (knock) groundRing(G0, X.snow, SNOWP, { R0: 0.25, R1: 1.3, life: 0.45, delay: 0.07, h: 1.3 });
       puffs(G0, { n: knock ? 14 : 9, R: 0.28 * S, sp: knock ? 1.4 : 0.9 });
       shards(V3(G0.x, G0.y + 0.25 * S, G0.z), d, M, { n: knock ? 6 : 3, mat: [X.ice, X.ice], pat: 0, sp: [1.0, 2.2], up: [1.0, 2.0], size: [0.05, 0.08], floor: G0.y, spread: 1.6 });
-      if (knock) streaks(G0, d);
+      if (knock) {        // 震退那下更重：雪块往四周崩、地上犁三道雪痕
+        shards(V3(G0.x, G0.y + 0.08 * S, G0.z), d, M, { n: 8, mat: [X.clump, X.clump], pat: 0, sp: [1.2, 2.4], up: [1.2, 2.2], size: [0.045, 0.08], floor: G0.y, spread: Math.PI });
+        streaks(G0, d);
+      }
       o.onHit && o.onHit('cishi', B);
+    }
+  }
+  // 地上的裂纹：从 c 往外几道折线，暖白和豆青两色自发光，一节一节裂出去，停一下再变细没掉（像瓷器开片）
+  function cracks(c, { n, len, life = 0.55, w = 1 }) {
+    n = quietN(c, n);
+    for (let i = 0; i < n; i++) {
+      let a = i / n * TAU + rnd(-0.25, 0.25), x = 0, z = 0;
+      const L = len * rnd(0.6, 1.1) * S, segs = 3, mat = i % 2 ? X.crackW : X.crackC;
+      for (let s = 0; s < segs; s++) {
+        const sl = L / segs * rnd(0.8, 1.2); a += rnd(-0.45, 0.45);
+        const x2 = x + Math.cos(a) * sl, z2 = z + Math.sin(a) * sl;
+        const m = add(BOXG, mat, V3(c.x + x, c.y + 0.006, c.z + z), 0.001); m.castShadow = false;
+        m.rotation.y = -a;
+        const w0 = (0.014 - s * 0.003) * S * w, x0 = c.x + x, z0 = c.z + z, ca = Math.cos(a), sa = Math.sin(a); let t = -s * 0.035;
+        spawn(dt => {
+          t += dt; if (t < 0) return true;
+          const k = t / life, grow = easeOut(Math.min(1, t / 0.05)), ww = w0 * (k < 0.35 ? 1 : 1 - easeIn((k - 0.35) / 0.65));
+          m.position.set(x0 + ca * sl * grow / 2, c.y + 0.006, z0 + sa * sl * grow / 2);
+          m.scale.set(Math.max(0.001, sl * grow), 0.004 * S, Math.max(0.001, ww));
+          if (k >= 1) { kill(m); return false; } return true;
+        });
+        x = x2; z = z2;
+      }
     }
   }
   function streaks(c, d) {
@@ -535,32 +649,62 @@ export function defineWares(K) {
     const M = mats(o.glaze, 'jiangjunguan'), A = o.from.clone(), base = V3(A.x, floorAt(A.x, A.z), A.z);
     const tgts = [o.target, ...(o.targets || [])];
     o.onRelease && o.onRelease('jiangjunguan');
-    glow(q => { q.copy(A).y += 0.12 * S; }, M.P.light, { peak: 1.6, dist: 1.6, attack: 0.015, release: 0.2 });
+    // 链路图（用户 11-30 改：盖子不飞）：罐口一亮、一圈釉环震开 → 一道扇形釉浪贴地扫过被挡住的几只，扫到哪只哪只溅开，碎釉往扇形外缘飞
+    glow(q => { q.copy(A).y += 0.12 * S; }, M.P.light, { peak: 1.8, dist: 1.6, attack: 0.015, release: 0.24 });
     ring(A.clone().setY(A.y + 0.04 * S), Y_AXIS.clone(), M, { r0: 0.08 * S, r1: 0.42 * S, thick: 0.03 * S, life: 0.18, push: 0.06 });
-    groundRing(base, M.ware, QUAKE, { R0: 0.2, R1: 1.2, life: 0.45, h: 1.2 });
-    puffs(base, { n: 8, R: 0.3 * S, sp: 0.8, size: 0.07 });
+    groundRing(base, M.ware, QUAKE, { R0: 0.2, R1: 0.8, life: 0.4, h: 1.0 });
+    puffs(base, { n: 6, R: 0.3 * S, sp: 0.8, size: 0.06 });
+    const pts = tgts.map(tf => tf().clone());
+    const a0 = Math.atan2(pts[0].z - base.z, pts[0].x - base.x);
+    const angs = pts.map(B => { const a = Math.atan2(B.z - base.z, B.x - base.x); return a0 + Math.atan2(Math.sin(a - a0), Math.cos(a - a0)); });
+    const pad = pts.length > 1 ? 0.36 : 0.5, lo = Math.min(...angs) - pad, hi = Math.max(...angs) + pad;
+    const far = Math.max(...pts.map(B => Math.hypot(B.x - base.x, B.z - base.z)));
     let first = true;
-    tgts.forEach(tf => {
-      const B = tf().clone(), C = A.clone().lerp(B, 0.5); C.y = Math.max(A.y, B.y) + 0.35 * S;
-      slug(M, bez(A.clone().setY(A.y + 0.05 * S), C, B), 0.13, () => {
-        const d = V3().subVectors(B, C).normalize(), fl = floorAt(B.x, B.z);
-        camAxes();
-        hitLight(B, d, M.P, { peak: 1.6, dist: 1.6, release: 0.22 });
-        splash(B, flat(C, B), M, { n: 6, floor: fl, up: [1.0, 2.0], sp: [0.6, 1.4] });
-        splat(V3(B.x, fl, B.z), M, 0.14 * S);
-        if (first) { first = false; o.onHit && o.onHit('jiangjunguan', B); }
-      });
-    });
+    fanWave(base, M, { th0: lo, th1: hi, rIn: 0.24 * S, rOut: far + 0.38 * S, H: 0.42 * S, sweep: 0.24, at: angs, onPass: i => {
+      const B = tgts[i]().clone(), out = flat(base, B), fl = floorAt(B.x, B.z), side = V3(-out.z, 0, out.x).multiplyScalar(Math.sign(hi - lo));
+      camAxes();
+      hitLight(B, out, M.P, { peak: 1.6, dist: 1.6, release: 0.22 });
+      splash(B, out.clone().addScaledVector(side, 0.6).normalize(), M, { n: 7, floor: fl, up: [1.0, 2.0], sp: [0.7, 1.5] });
+      shards(V3(B.x, B.y, B.z), out, M, { n: 3, pat: 0.7, sp: [1.2, 2.2], up: [0.9, 1.7], size: [0.05, 0.08], floor: fl, spread: 0.9 });
+      splat(V3(B.x, fl, B.z), M, 0.14 * S);
+      if (first) { first = false; o.onHit && o.onHit('jiangjunguan', B); }
+    } });
   }
-  function slug(M, path, travel, onArrive) {
-    const m = add(SPHERE, M.drop, path(0, V3()), 0.07 * S), tr = trailer(M.tube, tubeCol(M.P), 8);
-    blob(m, 0.08 * S);
-    let t = 0;
+  // 扇形釉浪：以 c 为圆心、半径 rIn..rOut、角度从 th0 扫到 th1 的一片隆起的釉面（中间一道白浪尖、几道白纹，其余釉色），
+  // 前沿最高、往后渐低；前沿扫过 at[i] 那个角度时调 onPass(i)。扫完后沿跟上、整片落下去
+  function fanWave(c, M, { th0, th1, rIn, rOut, H, sweep, at = [], onPass }) {
+    const NA = 40, NR = 9, V = (NA + 1) * (NR + 1), idx = [];
+    for (let i = 0; i < NA; i++) for (let j = 0; j < NR; j++) { const a = i * (NR + 1) + j, b = a + NR + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    const g = new THREE.BufferGeometry(), pa = new THREE.BufferAttribute(new Float32Array(V * 3), 3), ma = new THREE.BufferAttribute(new Float32Array(V), 1);
+    pa.setUsage(THREE.DynamicDrawUsage); ma.setUsage(THREE.DynamicDrawUsage);
+    g.setIndex(idx); g.setAttribute('position', pa); g.setAttribute('mark', ma);
+    const m = new THREE.Mesh(g, M.wareDS); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.userData.ownGeo = true; group.add(m);
+    const dir = Math.sign(th1 - th0) || 1, passed = new Set(), life = sweep + 0.34; let t = 0, dropT = 0;
     spawn(dt => {
-      t += dt; const k = Math.min(1, t / travel);
-      path(k, m.position); tr.push(m.position); tr.lay(tt => 0.05 * S * Math.pow(tt, 0.7));
-      if (k >= 1) { kill(m); tr.kill(); onArrive(); return false; }
-      return true;
+      t += dt;
+      const lead = th0 + (th1 - th0) * easeOut(Math.min(1, t / sweep));
+      const tail = th0 + (th1 - th0) * easeIn(clamp01((t - 0.08) / (sweep + 0.18)));
+      const amp = (t < 0.05 ? easeOut(t / 0.05) : 1) * (1 - easeIn(clamp01((t - sweep) / 0.34)));
+      const p = pa.array, mk = ma.array;
+      for (let i = 0; i <= NA; i++) {
+        const s = i / NA, th = tail + (lead - tail) * s, env = Math.pow(Math.sin(Math.PI * Math.min(0.97, s * 0.92 + 0.05)), 0.5) * (0.35 + 0.65 * s);
+        const cs = Math.cos(th), sn = Math.sin(th);
+        for (let j = 0; j <= NR; j++) {
+          const u = j / NR, r = rIn + (rOut - rIn) * u, hump = Math.pow(Math.sin(Math.PI * u), 0.8);
+          const k = (i * (NR + 1) + j), y = H * amp * env * hump * (1 + 0.12 * Math.sin(u * 6 + t * 22 + th * 5));
+          const lean = 0.1 * S * hump * env * dir;            // 浪尖往扫的方向卷过去一点
+          p[k * 3] = c.x + cs * r - sn * lean; p[k * 3 + 1] = c.y + 0.01 * S + y; p[k * 3 + 2] = c.z + sn * r + cs * lean;
+          mk[k] = Math.min(1, Math.max(clamp01(1 - Math.abs(u - 0.55) * 5) * 0.95, Math.sin(th * 18 - u * 5 + t * 8) > 0.6 ? 0.75 : 0));
+        }
+      }
+      pa.needsUpdate = true; ma.needsUpdate = true; g.computeVertexNormals();
+      if (t < sweep && (dropT -= dt) <= 0) {            // 前沿浪尖甩出釉滴
+        dropT = 0.022; const th = lead - dir * 0.05, u = rnd(0.35, 0.75), r = rIn + (rOut - rIn) * u, cs = Math.cos(th), sn = Math.sin(th);
+        const q = V3(c.x + cs * r, c.y + H * amp * 0.9, c.z + sn * r), v = V3(-sn * dir, 0, cs * dir).multiplyScalar(rnd(0.6, 1.3) * S).addScaledVector(V3(cs, 0, sn), rnd(0.2, 0.6) * S); v.y = rnd(0.8, 1.6) * S;
+        drop(q, M, { r: rnd(0.012, 0.02) * S, v, floor: floorAt(q.x, q.z), life: 0.9 });
+      }
+      at.forEach((a, i) => { if (!passed.has(i) && (lead - a) * dir >= 0) { passed.add(i); onPass && onPass(i); } });
+      if (t >= life) { kill(m); return false; } return true;
     });
   }
   // 封罐：盖子从上面落下封住罐口，罐口一亮；地上 3 格外立起一圈低矮的瓷墙，6 秒内一圈圈往外扫，完了墙沉下去、盖子飞走
@@ -616,9 +760,18 @@ export function defineWares(K) {
       (o.to || []).forEach((tg, i) => {
         const B = tg.at().clone(), C = A.clone().lerp(B, 0.5); C.y = Math.max(A.y, B.y) + 0.7 * S;
         const path = bez(A, C, B);
+        stream(path, M, { travel: 0.32, life: 0.62 });                                // 链路图「出手 / 飞行」：一道连着的玉色慢弧
         for (let j = 0; j < 9; j++) later(j * 0.028, () => dew(M, path, 0.32, j === 0 ? () => { bloom(tg, M); o.onHit && o.onHit(i, B); } : null));
         for (let j = 0; j < 2; j++) later(0.02 + j * 0.07, () => leafFly(path, 0.42));
       });
+    });
+  }
+  function stream(path, M, { travel, life }) {
+    const tb = new Tube(waterMat(M), { N: 28, M: 6 }); group.add(tb.mesh); let t = 0;
+    spawn(dt => {
+      t += dt; const head = easeOut(Math.min(1, t / travel)), tail = easeIn(clamp01((t - travel * 0.5) / (life - travel * 0.5)));
+      tb.lay(path, tail, Math.max(tail + 1e-3, head), tt => 0.02 * S * Math.pow(Math.sin(Math.PI * Math.min(0.999, tt * 0.9 + 0.1)), 0.5), Y_AXIS);
+      if (t >= life) { kill(tb.mesh); return false; } return true;
     });
   }
   function dew(M, path, travel, onArrive) {
@@ -643,6 +796,18 @@ export function defineWares(K) {
       if (k >= 1) { kill(tb.mesh); return false; } return true;
     });
     groundRing(foot, waterMat(M), RIPPLE, { R0: 0.15, R1: 0.6, life: 0.5 });
+    puddle(foot, X.celadon, { R: 0.42, life: 1.1 });                                  // 链路图「命中」：脚下现出豆青釉盘
+    for (let i = 0; i < 5; i++) later(0.05 + i * 0.09, () => {                        // 几颗大釉泡慢慢升起来、到顶一缩没了
+      const a = rnd(0, TAU), r0 = rnd(0.12, 0.3) * S, b = add(SPHERE, X.bubble, V3(foot.x + Math.cos(a) * r0, foot.y + rnd(0.15, 0.45) * S, foot.z + Math.sin(a) * r0), 0.001);
+      b.castShadow = false; b.renderOrder = 2;
+      const sz = rnd(0.035, 0.06) * S, life = rnd(1.0, 1.4), y0 = b.position.y; let t = 0;
+      spawn(dt => {
+        t += dt; const k = t / life;
+        b.position.y = y0 + 0.4 * S * k; b.position.x += Math.sin(t * 5 + a) * 0.04 * S * dt;
+        b.scale.setScalar(Math.max(0.001, sz * (k < 0.15 ? easeOut(k / 0.15) : 1) * (k > 0.85 ? 1 - easeIn((k - 0.85) / 0.15) : 1)));
+        if (k >= 1) { kill(b); return false; } return true;
+      });
+    });
     for (let i = 0; i < 4; i++) {
       const m = add(SPHERE, X.leaf, V3(foot.x + rnd(-0.2, 0.2) * S, top.y + 0.4 * S, foot.z + rnd(-0.2, 0.2) * S), 1); m.scale.set(0.045 * S, 0.007 * S, 0.018 * S);
       blob(m, 0.03 * S, { floor: foot.y, dark: 0.6 });

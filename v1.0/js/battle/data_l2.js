@@ -29,8 +29,8 @@
     stars: { 3: 0, 2: 3 },
 
     // ------------------------------------------------------------ 春潮（规则稿第二节）
-    // pending: true = 正式模型还没做好，战斗里不出（用户：新怪必须正式建模）。四种都没做，所以默认这一关没有怪；
-    //   调试用 battle_dev.html?level=1-2&pending=1
+    // pending: true = 正式模型还没做好，战斗里不出（用户：新怪必须正式建模）。11-30 四种春潮的正式模型都已进游戏，现在都没有 pending；
+    //   以后再加没建模的新怪，照样标 pending，调试用 battle_dev.html?level=1-2&pending=1
     enemies: {
       niwa: {
         name: '泥蛙', kind: 'normal', fly: false,
@@ -59,7 +59,7 @@
         attack: 'ranged',
         ranged: { range: 2.5, windup: 0.6, damage: 'magic' },   // 2.5 格内最近的一件（高台也打），站住 0.6 秒命中（3.2）
         damp: { duration: 4.0, intervalMul: 1.3 },              // 打中的瓷器受潮 4 秒，出手间隔 ×1.3，不叠加，奶到就解除（3.3）
-        pending: true
+        // 11-30 正式模型 en_linpi.glb 已进 assets/models/，去掉 pending（建模对话）
       },
       sunjiang: {
         name: '笋将', kind: 'elite', fly: false,
@@ -68,7 +68,7 @@
         block: 2, weight: 3, fireCost: 2,
         attack: 'blocker-only',
         grow: { every: 12.0, rainEvery: 6.0, max: 2, hp: 1040, atk: 60, def: 30 },   // 没被挡住时长节，被挡住暂停（3.4）；每节生命 11-29 夜 650；原 8 / 4 秒、3 节、+1000 / 80 / 40
-        pending: true
+        // 11-30 正式模型 en_sunjiang.glb 已进 assets/models/，去掉 pending（建模对话）
       }
     },
 

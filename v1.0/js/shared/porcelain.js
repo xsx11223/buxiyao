@@ -9,17 +9,23 @@
     caster:   { name: "术师", short: "术", place: "high", skill: "youhuo", ult: "chunshui", skillName: "釉火", ultName: "春水", dmgType: "arts" },
     medic:    { name: "医疗", short: "医", place: "high", skill: "ganlu", ult: "pusa", skillName: "甘露", ultName: "普洒", dmgType: "heal" }
   };
+  // 剑客（11-30 新职业，青花大盘）：先设成不可枚举。收藏页、编队页按 Object.entries(ROLES) 出职业标签，
+  // 可枚举的话会多一个空的「剑客」标签；ROLES.jianke 直接取照样取得到（toBattleUnit、skillOf 用）。
+  // 青花大盘进卡池那天，把这一条挪进上面的字面量（界面对话做，顺手看一眼标签排版）
+  Object.defineProperty(ROLES, "jianke", { enumerable: false, value: { name: "剑客", short: "剑", place: "high", skill: "lapi", ult: "luluqianzhuan", skillName: "拉坯", ultName: "辘轳千转", dmgType: "phys" } });
   const SKILL_DESC = {
     tianxiang: "攒满 30 技力，回 10 点薪火", luhuo: "前方一片寒潮持续灼烧，自己挡 3 个",
     zhenshou: "一段时间内防御大涨", shihou: "前方三格内的寒潮全部推后一格并晕住",
     lianzhu: "下一次攻击打三下", yixiantian: "朝选定方向打一条直线，穿透所有寒潮",
     youhuo: "攻击力上升，打的范围变大", chunshui: "选定方向扇形范围持续法术伤害",
-    ganlu: "一段时间内同时治疗两件瓷器", pusa: "周围一大圈瓷器回满一半生命"
+    ganlu: "一段时间内同时治疗两件瓷器", pusa: "周围一大圈瓷器回满一半生命",
+    lapi: "攒满后，下一圈甩远一圈，打周围两圈", luluqianzhuan: "盘子连转好几圈，周围两圈的寒潮一直挨打",
+    changyan: "攒满后，下一下喷一道长焰，里面的地面寒潮都烧一下"
   };
   // pool: 12-01 的抽卡池只放有图的 8 种（约定 07 第 3.1 节）
   const KINDS = {
     xianglu:      { name: "香炉",   star: 3, role: "vanguard", mat: "tongliao",    pool: true },
-    denglongzun:  { name: "灯笼尊", star: 4, role: "vanguard", mat: "qingliao",    pool: false },
+    denglongzun:  { name: "灯笼尊", star: 4, role: "sniper",   mat: "tongliao",    pool: false, place: "ground" },   // 11-30：狙击、站地面（原先锋、青料）
     cishi:        { name: "瓷狮",   star: 4, role: "guard",    mat: "qingliao",    pool: true },
     jiangjunguan: { name: "将军罐", star: 5, role: "guard",    mat: "tongliao",    pool: true },
     meiping:      { name: "梅瓶",   star: 4, role: "sniper",   mat: "qingliao",    pool: true },
@@ -29,7 +35,8 @@
     yuhuchun:     { name: "玉壶春", star: 5, role: "caster",   mat: "tongliao",    pool: true },
     taibaizun:    { name: "太白尊", star: 5, role: "caster",   mat: "tongliao",    pool: false },
     jingping:     { name: "净瓶",   star: 4, role: "medic",    mat: "yingqingyou", pool: true },
-    guanyinping:  { name: "观音瓶", star: 6, role: "medic",    mat: "yingqingyou", pool: false }
+    guanyinping:  { name: "观音瓶", star: 6, role: "medic",    mat: "yingqingyou", pool: false },
+    qinghuapan:   { name: "青花大盘", star: 5, role: "jianke", mat: "qingliao",    pool: false }   // 11-30 新加，模型没做，不进池
   };
   const TIERS = { 3: { name: "民窑坯", color: "素白" }, 4: { name: "官搭坯", color: "青" }, 5: { name: "官窑坯", color: "紫" }, 6: { name: "御窑坯", color: "金" } };
   const GLAZES = {
@@ -65,7 +72,8 @@
     guard:    { hp: 3200, atk: 590, def: 580, res: 10, interval: 1.2,  block: 3, cost: 21 },
     sniper:   { hp: 1600, atk: 810, def: 160, res: 0,  interval: 1.0,  block: 1, cost: 14 },
     caster:   { hp: 1550, atk: 630, def: 120, res: 20, interval: 1.6,  block: 1, cost: 20 },
-    medic:    { hp: 1550, atk: 460, def: 130, res: 5,  interval: 2.85, block: 1, cost: 17 }
+    medic:    { hp: 1550, atk: 460, def: 130, res: 5,  interval: 2.85, block: 1, cost: 17 },
+    jianke:   { hp: 1450, atk: 1000, def: 150, res: 10, interval: 1.5, block: 1, cost: 16 }   // 11-30，同 porcelain_data.js 的剑客
   };
   const RATES = [[6, 0.02], [5, 0.08], [4, 0.50], [3, 0.40]];
   const PITY = 60;               // 连续 60 次没出六星，第 60 次必出
@@ -398,9 +406,11 @@
   }
   function toBattleUnit(p) {
     const K = KINDS[p.kind], R = ROLES[K.role], s = stats(p);
+    // 站位：器型可以覆盖职业的（11-30 灯笼尊是狙击、站地面）；阻挡在 stats() 里已经按器型取了
+    const PD = PDx(), place = (PD && PD.placeOf && PD.kinds && PD.kinds[p.kind]) ? PD.placeOf(p.kind) : (K.place || R.place);
     return Object.assign({
       uid: p.id, kind: p.kind, name: TIERS[K.star].name.replace("坯", "") + displayName(p),
-      place: R.place, role: K.role, star: K.star, level: p.level, glaze: p.glaze, grade: p.grade,
+      place, role: K.role, star: K.star, level: p.level, glaze: p.glaze, grade: p.grade,
       dmgType: R.dmgType, skill: skillOf(p.kind).id, ult: p.level >= 3 ? R.ult : null,
       trait: GLAZES[p.glaze] ? GLAZES[p.glaze].trait : null, card: img(p)
     }, s);

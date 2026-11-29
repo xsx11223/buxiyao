@@ -69,7 +69,7 @@
     // 汇总：总薪火、地面 / 高台、职业
     const ps = team.map(id => d.porcelains.find(x => x.id === id));
     const cost = ps.reduce((a, p) => a + P.stats(p).cost, 0);
-    const ground = ps.filter(p => P.ROLES[p.role].place === "ground").length;
+    const ground = ps.filter(p => BXY.UI.placeOf(p.kind) === "ground").length;   // 站位按器型（11-30 灯笼尊是狙击但站路上）
     const roles = Object.keys(P.ROLES).map(r => `<span class="${ps.some(p => p.role === r) ? "on" : ""}">${P.ROLES[r].name}</span>`).join("");
     $(".sum", root).innerHTML = `<div class="row"><span>件数</span><b class="num">${team.length}<small> / ${MAX}</small></b></div>
       <div class="row"><span>薪火合计</span><b class="num">${cost}</b></div>

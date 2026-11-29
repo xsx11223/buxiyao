@@ -26,7 +26,10 @@
         <div class="drops">${got.silver ? `<div class="drop"><span class="ic"><svg class="icon"><use href="#i-ingot"/></svg></span><b class="num">+${got.silver}</b><small>银两</small></div>` : ""}${got.cailiao ? `<div class="drop"><span class="ic"><svg class="icon"><use href="#i-dish"/></svg></span><b class="num">+${got.cailiao}</b><small>彩料</small></div>` : ""}</div>
         <div class="mvp"></div>
         ${opened.length ? `<p class="unlock">${T("result.unlock", "{lv} 开放了").replace("{lv}", BXY.UI.levelTitle(opened[0].id))}</p>` : ""}
-        <div class="rs-btns"><button class="btn ghost" data-again>再打一次</button>${opened.length ? `<button class="btn ghost" data-next>去${opened[0].no}</button>` : ""}<button class="btn" data-home><span class="fb">回</span>窑场</button></div>
+        <div class="rs-btns"><button class="btn ghost" data-again>再打一次</button>${opened.length
+          // 这一局刚开放了下一关（第一次通关）：「去下一关」做主按钮放最右，「回窑场」退成次按钮；以后再通（下一关早开了）还是「回窑场」做主按钮（11-30 总控）
+          ? `<button class="btn ghost" data-home><span class="fb">回</span>窑场</button><button class="btn" data-next>去${opened[0].no}</button>`
+          : `<button class="btn" data-home><span class="fb">回</span>窑场</button>`}</div>
       </div>`;
     if (mp) { const c = BXY.Card.el(mp, { w: 120 }); $(".mvp", el).append(c); $(".mvp", el).insertAdjacentHTML("afterbegin", `<span>这一关打得最多</span>`); }
     anim($(".rs h2", el), [{ opacity: 0, letterSpacing: ".1em" }, { opacity: 1, letterSpacing: ".3em" }], { duration: 900, easing: "ease-out" });

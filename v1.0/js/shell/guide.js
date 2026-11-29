@@ -13,8 +13,13 @@
     guard: T("role.guard", "站在路上挡住 3 只寒潮，血厚防高，顶住硬的。"),
     sniper: T("role.sniper", "站在高台打前方 4×3 格，先打会飞的。"),
     caster: T("role.caster", "站在高台，法术伤害不看防御，专破冰壳，还能溅到旁边。"),
-    medic: T("role.medic", "站在高台，奶血量最低的瓷器。")
+    medic: T("role.medic", "站在高台，奶血量最低的瓷器。"),
+    // 11-30 新职业剑客（青花大盘）。不可枚举的 P.ROLES.jianke 照样取得到这一句
+    jianke: T("role.jianke", "站在高台，打周围一圈的地面寒潮，不打飞的。")
   };
+  // 器型自己的职业说明（11-30 总控：灯笼尊是狙击但站路上，不能套狙击那句「站在高台」），文案键 kind.<器型>.role
+  const KIND_DO = { denglongzun: T("kind.denglongzun.role", "狙击里站在路上的一种：挡 1 只，往前喷火，先打没被挡住、往窑门走的；不打飞的。") };
+  const roleDo = kind => KIND_DO[kind] || ROLE_DO[P.KINDS[kind].role];
   const G = (k, n, title, text) => ({ title: T(`guide.${k}.${n}.title`, title), text: T(`guide.${k}.${n}.body`, text) });
 
   // ---------------- 分步指引 ----------------
@@ -67,7 +72,7 @@
     const tt = P.traitText({ kind: p.kind, glaze });
     BXY.UI.modal(`<div class="pinfo"><img src="${fired ? P.img(p) : P.cardArt(p.kind)}" alt="">
       <div class="pi-r"><div class="crumb r${K.star}">${P.TIERS[K.star].name} · ${"★".repeat(K.star)}</div><h3>${fired ? P.displayName(p) : K.name + "坯"}</h3>
-        <dl><dt>职业</dt><dd><b>${RO.name}</b>：${ROLE_DO[role]}</dd>
+        <dl><dt>职业</dt><dd><b>${RO.name}</b>：${roleDo(p.kind)}</dd>
           ${A ? `<dt>普攻</dt><dd><b>${A.name}</b>：${A.desc}</dd>` : ""}
           <dt>小技能</dt><dd><b>${SK.name}</b>：${SK.desc}</dd>
           <dt>三级大招</dt><dd><b>${UL.name}</b>：${UL.desc}</dd>
@@ -119,5 +124,5 @@
   });
   stage.addEventListener("pointerdown", () => { tip.style.display = "none"; tipFor = null; });
 
-  BXY.Guide = { run, pieceInfo, afterFirstPull, firstKilnOut, collectionFirst, ROLE_DO };
+  BXY.Guide = { run, pieceInfo, afterFirstPull, firstKilnOut, collectionFirst, ROLE_DO, roleDo };
 })();

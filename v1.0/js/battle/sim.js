@@ -10,6 +10,8 @@
 // 11-29 夜（第二关 · 春，规则稿 docs/重做/第二关/02_新机制_交总控.md）：出口、路线、飞线按关卡数据（LevelData.exits）读，
 //   飞线可以是二次贝塞尔（map.FLY）；新机制：跳（泥蛙）、远程打瓷器 + 受潮（淋坯）、成长（笋将）、三只一颗火种（絮蛾）、
 //   冒笋点（LevelData.sprouts）、春雨（LevelData.rain）。第一关没有这些字段，规则一点不变（--对拍 600 局对得上）。
+// 11-30（tasks/2026-11-30-新瓷器_灯笼尊_青花大盘.md）：器型普攻的 groundOnly（只打地面）、leakFirst（灯笼尊照路：先打没被挡住的）、
+//   all（青花大盘盘旋：范围里的地面寒潮全打）；技能带 range 的「蓄满放大」（长焰、拉坯）。器型可以覆盖站位、阻挡（灯笼尊：狙击、站地面）。
 (function () {
   const FACES = { E: [1, 0], W: [-1, 0], S: [0, 1], N: [0, -1] };
   const RECT43 = []; for (let dx = 0; dx < 4; dx++) for (const dy of [-1, 0, 1]) RECT43.push([dx, dy]);
@@ -83,7 +85,8 @@
     if (G.yingqing) { glaze.slow = { mul: G.yingqing.speedMul, dur: G.yingqing.duration }; if (G.yingqing.heal) { healGlaze.shieldDur = G.yingqing.heal.duration; healGlaze.shieldMul = G.yingqing.heal.dmgTakenMul; } }
     // 技能：按 id 存（职业的和器型自己的都在 P.skills 里），skills 照旧按职业存一份默认
     const conv = (id, s) => ({ id, sp0: s.spInit, cost: s.spCost, auto: !!s.auto, fire: s.fire, dur: s.duration, defMul: s.defMul, atkMul: s.atkMul,
-      hits: s.hits, targets: s.targets, perAttack: s.spBy === 'attack', stage3: s.stage3, radius: s.radius });
+      hits: s.hits, targets: s.targets, perAttack: s.spBy === 'attack', stage3: s.stage3, radius: s.radius,
+      big: s.range || null, bigMul: s.mul });     // big：长焰、拉坯攒满后那一下的大范围（11-30）
     const skills = Object.assign({}, DEF.skills), skillsById = {};
     for (const s of Object.values(DEF.skills)) skillsById[s.id] = s;
     if (P.skills) for (const [id, s] of Object.entries(P.skills)) if (!s.ult) skillsById[id] = conv(id, s);
@@ -150,10 +153,14 @@
   }
 
   // 范围格子。第 4 个参数给器型（kind）的话，器型有自己的范围（梅瓶一条直线）就用它的
+  // 职业没在 RANGE 里的（11-30 剑客），用 porcelain_data.js 职业的范围
   function rangeCells(cell, role, face, kind) {
-    const [fx, fy] = FACES[face], lx = -fy, ly = fx;
     const PD = window.BXY && BXY.PorcelainData, K = kind && PD && PD.kinds && PD.kinds[kind];
-    const offs = (K && K.range) || RANGE[role];
+    const offs = (K && K.range) || RANGE[role] || (PD && PD.roles && PD.roles[role] && PD.roles[role].range);
+    return offsCells(cell, face, offs);
+  }
+  function offsCells(cell, face, offs) {     // 朝东时的格子偏移 → 转到这个朝向的格子
+    const [fx, fy] = FACES[face], lx = -fy, ly = fx;
     return offs.map(([dx, dy]) => [cell[0] + dx * fx + dy * lx, cell[1] + dx * fy + dy * ly]);
   }
   const key = c => c[0] + ',' + c[1];
@@ -260,6 +267,7 @@
       dampUntil: -1, dampMul: 1                     // 受潮（第二关淋坯）
     };
     w.rngSet = new Set(w.rng.map(key));
+    if (sk.big) { w.rngBig = offsCells(cell, face, sk.big); w.bigSet = new Set(w.rngBig.map(key)); }   // 长焰、拉坯的大范围（画面显示用 rngBig）
     S.wares.push(w);
     it.state = 'deployed'; it.times += 1;
     S.ev.push({ type: 'deploy', w, cost });
@@ -487,15 +495,25 @@
         w.cd = w.itv * dampMul(w, t);
         continue;
       }
-      let cand;
-      if (w.place === 'ground') {
-        cand = S.foes.filter(f => f.blocker === w);
-        if (!cand.length) cand = S.foes.filter(f => !f.fly && w.rngSet.has(key(f.cell)));
-      } else cand = S.foes.filter(f => w.rngSet.has(key(f.cell)));
-      if (!cand.length) continue;
       const A = w.A, left = f => f.path.L - f.s;
+      // 长焰、拉坯（11-30）：技力攒满了，先看大范围里有没有地面寒潮；有，这一下就打大范围里的全部；没有就照平常打，技力留着
+      let cand, big = false;
+      if (w.bigSet && w.sp >= w.sk.cost) {
+        cand = S.foes.filter(f => !f.fly && w.bigSet.has(key(f.cell)));
+        big = cand.length > 0;
+      }
+      if (!big) {
+        if (A.groundOnly) cand = S.foes.filter(f => !f.fly && w.rngSet.has(key(f.cell)));   // 灯笼尊、青花大盘：只打地面，不打飞的
+        else if (w.place === 'ground') {
+          cand = S.foes.filter(f => f.blocker === w);
+          if (!cand.length) cand = S.foes.filter(f => !f.fly && w.rngSet.has(key(f.cell)));
+        } else cand = S.foes.filter(f => w.rngSet.has(key(f.cell)));
+      }
+      if (!cand.length) continue;
       let tgt;
-      if (A.prefer) {               // 点射：先打 prefer 里排前面的（飞的、霜铃），再打离窑门近的
+      if (A.leakFirst) {            // 照路（灯笼尊）：先打没被挡住的（往窑门走的），再打离窑门近的
+        tgt = cand.reduce((a, b) => (((a.blocker ? 1 : 0) - (b.blocker ? 1 : 0)) || (left(a) - left(b))) <= 0 ? a : b);
+      } else if (A.prefer) {        // 点射：先打 prefer 里排前面的（飞的、霜铃），再打离窑门近的
         const rank = f => { const i = A.prefer.findIndex(tag => (tag === 'fly' && f.fly) || (tag === 'aura' && f.aura)); return i < 0 ? A.prefer.length : i; };
         tgt = cand.reduce((a, b) => ((rank(a) - rank(b)) || (left(a) - left(b))) <= 0 ? a : b);
       } else if (w.role === 'sniper') tgt = cand.reduce((a, b) => ((a.fly ? 0 : 1) - (b.fly ? 0 : 1) || left(a) - left(b)) <= 0 ? a : b);
@@ -511,10 +529,12 @@
       } else if (w.sk.perAttack) {  // 连珠
         if (w.sp >= w.sk.cost) { hits = w.sk.hits; w.sp = 0; S.ev.push({ type: 'skill', w, id: w.sk.id }); } else w.sp += 1;
       }
+      if (big) { w.sp = 0; smul = w.sk.bigMul || 1; S.ev.push({ type: 'skill', w, id: w.sk.id, big: true, n: cand.length }); }
       const type = w.dmg === 'arts' ? 'arts' : 'phys';
       const tp = tgt.pos;
       const hl = [[tgt, smul, 'main']];
       const has = f => hl.some(h => h[0] === f);
+      if (big || A.all) for (const f of cand) if (f !== tgt) hl.push([f, smul, big ? 'big' : 'sweep']);   // 盘旋：一圈全打；长焰、拉坯：大范围全打
       if (A.allBlocked) for (const f of S.foes) if (f.blocker === w && f !== tgt) hl.push([f, smul, 'aoe']);   // 罐口：挡住的全打
       const spl = A.splash !== undefined ? A.splash : (w.role === 'caster' ? C.casterSplash : 0);
       if (spl > 0) for (const f of S.foes) if (!has(f) && f.fly === tgt.fly && dist(f.pos, tp) <= spl) hl.push([f, smul, 'aoe']);
@@ -559,7 +579,7 @@
         moveTo(tgt, Math.max(0, tgt.s - kn.dist)); tgt.blocker = null; knocked = true;
       }
       if (A.fireOnHit) { fire = A.fireOnHit; S.dp = Math.min(C.dpMax, S.dp + fire); }   // 一炉香
-      S.ev.push({ type: 'attack', w, tgt, hits: hitsOut, dmgType: type, trait: g, multi: hits, stage, knocked, fire });
+      S.ev.push({ type: 'attack', w, tgt, hits: hitsOut, dmgType: type, trait: g, multi: hits, stage, knocked, fire, big });
       w.cd = w.itv * dampMul(w, t);
     }
     // 寒潮死亡；碎冰团裂成碎冰（沿路往回各错开一点）

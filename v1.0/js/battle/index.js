@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { createPorcelainFx, FX_PAL, makeIceShell } from './fx_porcelain3d.js';   // 三维特效（docs/重做/特效/器型普攻/说明.md）；二维旧版 fx_porcelain.js 已不用
+import { createSpringState } from './fx_spring.js';   // 第二关春潮的特效状态层（受潮、春雨、冒笋点、漏门计数），画面等链路图确认了再挂
 
 const Sim = window.BXY.BattleSim;
 const PLAT_H = 0.72;                                           // 渲背景时的台高（fine_v6 --plath 0.72）
@@ -143,9 +144,12 @@ function css() {
 const loader = new GLTFLoader();
 const MODEL_CACHE = {};
 function b64ToBuf(b64) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+// 新瓷器（11-30，灯笼尊、青花大盘）正式模型还没做：不去找 pc_<器型>.glb（省得 404），用 placeholderPorcelain 的占位。模型到了从这里删掉
+const PC_NO_MODEL = new Set(['pc_denglongzun', 'pc_qinghuapan']);
 function loadGLB(name) {
   if (MODEL_CACHE[name]) return MODEL_CACHE[name];
   const reg = (window.BXY.ModelData || {})[name];
+  if (!reg && PC_NO_MODEL.has(name)) return (MODEL_CACHE[name] = Promise.resolve(null));
   MODEL_CACHE[name] = new Promise(res => {
     const ok = g => res(g), bad = () => res(null);
     if (reg) loader.parse(b64ToBuf(reg), '', ok, bad);
@@ -163,9 +167,23 @@ function glazeMat(glaze, tex) {
 const PROFILES = {   // 占位的回转体轮廓（半径, 高），米；GLB 到了就不用
   vase: [[0, 0], [0.1, 0], [0.13, 0.13], [0.19, 0.33], [0.2, 0.46], [0.16, 0.56], [0.07, 0.63], [0.06, 0.68], [0.075, 0.7], [0.05, 0.7]],
   bulb: [[0, 0], [0.1, 0], [0.18, 0.12], [0.22, 0.26], [0.19, 0.4], [0.07, 0.48], [0.05, 0.66], [0.07, 0.7], [0.05, 0.7]],
-  jar: [[0, 0], [0.13, 0], [0.2, 0.15], [0.23, 0.35], [0.18, 0.48], [0.12, 0.52], [0.13, 0.6], [0.04, 0.66], [0, 0.68]]
+  jar: [[0, 0], [0.13, 0], [0.2, 0.15], [0.23, 0.35], [0.18, 0.48], [0.12, 0.52], [0.13, 0.6], [0.04, 0.66], [0, 0.68]],
+  // 11-30 新瓷器占位：灯笼尊（直筒圆肩、短颈撇口、圈足，像灯笼）、青花大盘（浅盘、折沿）
+  lantern: [[0, 0], [0.12, 0], [0.125, 0.03], [0.115, 0.045], [0.17, 0.09], [0.2, 0.16], [0.205, 0.3], [0.19, 0.4], [0.14, 0.46], [0.085, 0.49], [0.08, 0.54],
+    [0.095, 0.58], [0.105, 0.6], [0.09, 0.6], [0, 0.57]],
+  pan: [[0, 0], [0.1, 0], [0.11, 0.012], [0.24, 0.032], [0.31, 0.055], [0.33, 0.07], [0.315, 0.072], [0.25, 0.048], [0.11, 0.026], [0, 0.024]]
 };
-const KIND_PROFILE = { meiping: 'vase', tianqiuping: 'bulb', yuhuchun: 'bulb', hulu: 'bulb', jingping: 'bulb', jiangjunguan: 'jar' };
+const KIND_PROFILE = { meiping: 'vase', tianqiuping: 'bulb', yuhuchun: 'bulb', hulu: 'bulb', jingping: 'bulb', jiangjunguan: 'jar', denglongzun: 'lantern' };
+let panRingTex = null;
+function panRings() {     // 青花大盘占位的盘面：沿车削剖面一圈圈青花带（中心一团、内圈、折沿两道）
+  if (panRingTex) return panRingTex;
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#f3f1ea'; g.fillRect(0, 0, 4, 256);
+  g.fillStyle = '#2b4f9a';
+  for (const [a, b] of [[0, 34], [52, 60], [96, 150], [168, 176], [200, 214], [236, 256]]) g.fillRect(0, a, 4, b - a);
+  panRingTex = new THREE.CanvasTexture(c); panRingTex.colorSpace = THREE.SRGBColorSpace;
+  return panRingTex;
+}
 function placeholderPorcelain(kind, glaze, place) {
   const grp = new THREE.Group();
   const m = glazeMat(glaze);
@@ -181,6 +199,16 @@ function placeholderPorcelain(kind, glaze, place) {
     const base = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.3), m); base.position.y = 0.05; grp.add(base);
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 14), m); body.scale.set(1, 1.25, 0.9); body.position.y = 0.3; grp.add(body);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 14), m); head.position.set(0.08, 0.52, 0); grp.add(head);
+  } else if (kind === 'qinghuapan') {
+    // 青花大盘占位（11-30，正式模型没到）：一只大盘斜靠在矮木架上，从上往下看得到盘面；盘面一圈圈青花带
+    // 先按盘面朝 +z 搭，整组转到朝 +x（和正式模型一样以东为正面）；摆上时 FIXED_FACE 固定转朝南，盘面就对着镜头
+    const pg = new THREE.Group(); pg.rotation.y = Math.PI / 2; grp.add(pg);
+    const wood = new THREE.MeshStandardMaterial({ color: '#5a3a24', roughness: 0.6 });
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.05, 0.2), wood); foot.position.y = 0.075; pg.add(foot);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.26, 0.04), wood); back.position.set(0, 0.2, -0.09); back.rotation.x = -0.5; pg.add(back);
+    const pm = glazeMat(glaze); pm.map = panRings(); pm.color.set('#ffffff');
+    const plate = new THREE.Mesh(new THREE.LatheGeometry(PROFILES.pan.map(p => new THREE.Vector2(p[0], p[1])), 48), pm);
+    plate.rotation.x = 0.95; plate.position.set(0, 0.36, -0.03); pg.add(plate);    // 往后仰：盘面朝上偏前（镜头 57° 俯看）
   } else {
     const prof = PROFILES[KIND_PROFILE[kind] || 'vase'];
     const sh = place === 'high' ? 0.05 : 0;
@@ -400,6 +428,37 @@ function mount(container, opts) {
   scene.add(sun, sun.target);
   pfx.warm(renderer);                                  // 灯都放好了再把特效的着色器先编好，免得第一下出手卡一帧
   pfx.prepare(team.map(u => ({ kind: u.kind, glaze: u.glaze })));   // 本局队伍要用的碎瓷花纹先下载、到了就传上显卡（11-30）
+  const spring = createSpringState();                  // 第二关春潮：sim 事件先接成状态，口子见 fx_spring.js 开头（11-30，画面等用户确认链路图）
+  // 第二关春潮的三维画面挂在状态层的口子上（特效对话 11-30 夜，用户确认了链路图；画面在 fx_spring3d.js）
+  const SPR = pfx.spring;
+  if (S.rain && S.rain.length) {        // 春雨：路面湿、雨丝、水洼涟漪；天暗用背景上一层压暗（在三维画布下面），太阳和天光跟着暗
+    const road = new Map();
+    for (const r of [...Object.values(map.ROUTES || {}), ...(map.SPROUTS || []).map(s => s.route)]) for (const c of r) road.set(c[0] + ',' + c[1], c);
+    SPR.setup({ road: [...road.values()], W: map.W, H: map.H });
+  }
+  const rainShade = document.createElement('div'), rainFlash = document.createElement('div');
+  rainShade.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:#1b2531;opacity:0';
+  rainFlash.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 70%,#e6eef8,rgba(230,238,248,0) 70%);opacity:0';
+  bg.after(rainShade, rainFlash);
+  const hemi = scene.children.find(o => o.isHemisphereLight), sun0 = sun.intensity, hemi0 = hemi ? hemi.intensity : 0;
+  let thunderAt = -99;
+  spring.on('rain', o => { if (o.phase === 'warn') thunderAt = S.t; });
+  spring.on('rainTick', lv => {
+    SPR.rain(lv);
+    const th = S.t - thunderAt, bolt = (th > 0.5 && th < 0.75 ? Math.sin((th - 0.5) / 0.25 * Math.PI) : 0) + (th > 0.85 && th < 1.25 ? 0.6 * Math.sin((th - 0.85) / 0.4 * Math.PI) : 0);   // 闷雷：地上淡淡闪两下
+    rainShade.style.opacity = (0.34 * lv.dark * (1 - 0.5 * bolt)).toFixed(3);
+    rainFlash.style.opacity = (0.16 * bolt).toFixed(3);
+    sun.intensity = sun0 * (1 - 0.42 * lv.dark); if (hemi) hemi.intensity = hemi0 * (1 - 0.25 * lv.dark + 0.3 * bolt);
+  });
+  if (S.spawns.some(sp => S.C.enemies[sp.kind] && S.C.enemies[sp.kind].fireShare)) SPR.seedSetup(new THREE.Vector3(map.G[0] + 0.5, 1.05, map.G[1] + 0.7));   // 絮蛾：窑门上方三瓣火种
+  spring.on('damp', (w, o) => { if (o.phase === 'off') SPR.dampOff(w.uid, o.reason); });
+  spring.on('sprout', (sp, o) => {
+    const wv = o.w && wareViews.get(o.w.uid);
+    SPR.sprout(sp.id, o.phase, { c: new THREE.Vector3(sp.cell[0] + 0.5, tileH(sp.cell), sp.cell[1] + 0.5), dur: o.dur, ware: wv ? wv.obj : null, rest: o.w ? () => worldOfWare(o.w)[1] : null });
+    if (o.phase === 'out') shake = Math.max(shake, 0.2);
+  });
+  spring.on('sproutTick', (sp, o) => SPR.sproutTick(sp.id, o));
+  spring.on('share', (kind, o) => SPR.seedLeak({ from: new THREE.Vector3(map.G[0] + 0.5, 0.5, map.G[1] + 0.5), n: o.n, of: o.of, lost: o.lost }));
   // 接影子：地面一大片，高台每格一块（ShadowMaterial：只显影子，别的透明，下面的背景图露出来）
   const shMat = new THREE.ShadowMaterial({ opacity: 0.28 });
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(map.W + 4, map.H + 4), shMat);
@@ -437,7 +496,8 @@ function mount(container, opts) {
   const cellMat = (color, opacity, tex) => new THREE.MeshBasicMaterial({ map: tex || cellTex, color, transparent: true, opacity, depthWrite: false });
   // 高台和雪是白的：金色要偏深才看得见
   const hiMat = { ok: cellMat('#eaa53a', 0.85), hover: cellMat('#ff9a1f', 1, solidTex), range: cellMat('#3f86ff', 0.9),
-    hot: cellMat('#ff4d2e', 1), heal: cellMat('#3fcf8e', 0.9) };
+    hot: cellMat('#ff4d2e', 1), heal: cellMat('#3fcf8e', 0.9),
+    bigDim: cellMat('#cfe0ff', 0.45), big: cellMat('#4fc3ff', 0.95) };   // 11-30 长焰、拉坯的大范围：没攒满淡淡一层，攒满了亮起来（范围变大）
   const tileH = c => (map.MAP[c[1]] && map.MAP[c[1]][c[0]] === 'H') ? PLAT_H : 0;
   function showCells(cells, mat) {
     const out = [];
@@ -453,6 +513,17 @@ function mount(container, opts) {
     showCells(cells, heal ? hiMat.heal : hiMat.range).forEach((q, i) => rangeShown.push({ q, key: ckey(cells[i]), heal }));
     return cells;
   }
+  // 长焰（灯笼尊）、拉坯（青花大盘）攒满后那一下打的大范围（11-30 新瓷器）。big：格子；owner：已上场的那件（每帧看攒没攒满），
+  // 没有 owner（拖卡、选朝向时）就一直淡着。和普通范围重叠的格子不再画
+  const bigOffsOf = u => { const K = S.C.kinds[u.kind], s = (K && K.skill && S.C.skillsById[K.skill]) || S.C.skills[u.role]; return (s && s.big) || null; };   // 同 sim.js skillOfUnit：器型没有就用职业的（拉坯挂在剑客上）
+  const rotOffs = (cell, face, offs) => { const [fx, fy] = Sim.FACES[face]; return offs.map(([dx, dy]) => [cell[0] + dx * fx - dy * fy, cell[1] + dx * fy + dy * fx]); };   // 同 sim.js offsCells
+  function showBig(big, shown, owner) {
+    if (!big) return;
+    const own = new Set(shown.map(ckey));
+    const cells = big.filter(c => !own.has(ckey(c)) && map.MAP[c[1]] && map.MAP[c[1]][c[0]] !== undefined);
+    showCells(cells, hiMat.bigDim).forEach((q, i) => rangeShown.push({ q, key: ckey(cells[i]), big: owner || true }));
+  }
+  const showBigOf = (u, c, face) => { const o = bigOffsOf(u); if (o) showBig(rotOffs(c, face, o), Sim.rangeCells(c, u.role, face, u.kind).concat([c])); };
   // 默认朝向：范围里路最多的那个方向（治疗看能站瓷器的格子）
   function bestFace(cell, role, kind) {
     let best = 'E', n = -1;
@@ -466,8 +537,15 @@ function mount(container, opts) {
     if (!rangeShown.length) return;
     const k = 0.5 + 0.5 * Math.sin(now / 1000 * 3.4);
     hiMat.range.opacity = 0.7 + 0.3 * k; hiMat.heal.opacity = 0.7 + 0.3 * k; hiMat.hot.opacity = 0.85 + 0.15 * k;
+    hiMat.big.opacity = 0.75 + 0.25 * k;
     const occ = new Set(S.foes.map(f => ckey(f.cell)));
-    for (const r of rangeShown) if (!r.heal) r.q.material = occ.has(r.key) ? hiMat.hot : hiMat.range;
+    for (const r of rangeShown) {
+      if (r.heal) continue;
+      if (r.big) {                // 大范围：攒满了才算范围（亮、站了寒潮变铜红），没攒满淡着
+        const full = r.big !== true && r.big.sp >= r.big.sk.cost;
+        r.q.material = !full ? hiMat.bigDim : occ.has(r.key) ? hiMat.hot : hiMat.big;
+      } else r.q.material = occ.has(r.key) ? hiMat.hot : hiMat.range;
+    }
   }
 
   // 尺寸：16:9 舞台，装进容器（四周留黑边）
@@ -513,7 +591,11 @@ function mount(container, opts) {
     const t = new THREE.TextureLoader().load(url); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false;
     return (texCache[kind] = t);
   }
-  const WARE_SCALE = { cishi: 1.45, xianglu: 1.3, jiangjunguan: 1.3 };   // 游戏里放大一点好认（台宽 0.88 米）
+  const WARE_SCALE = { cishi: 1.45, xianglu: 1.3, jiangjunguan: 1.3, qinghuapan: 1.05 };   // 游戏里放大一点好认（台宽 0.88 米）；大盘直径 0.66，再放就出台子
+  // 摆上时固定朝向（11-30）：青花大盘朝南，盘面对着镜头（镜头在南边往北俯看，朝北只看得到盘背）。
+  // 剑客的范围是周围一圈、拉坯是周围两圈，四个朝向判定一样，所以剑客摆放时不弹选方向，直接按这个朝向放
+  const FIXED_FACE = { qinghuapan: 'S' };
+  const fixedFace = u => FIXED_FACE[u.kind] || (u.role === 'jianke' ? 'S' : null);
   function makeWareObj(u) {
     const holder = new THREE.Group();
     holder.scale.setScalar(WARE_SCALE[u.kind] || 1.25);
@@ -521,7 +603,8 @@ function mount(container, opts) {
     loadGLB('pc_' + u.kind).then(g => {
       if (!g || !holder.parent) return;
       const o = g.scene.clone(true);
-      o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; if (!/stand|wood/i.test(m.material.name || '')) m.material = glazeMat(u.glaze, u.glaze === 'qinghua' ? (m.material.map || qinghuaTex(u.kind)) : null); } });
+      // 换釉放过：木架（材质名带 wood、节点名带 stand，如大盘的 pan_stand）、灯笼尊正面的开光窗（kaiguang，不放过换铜红时窗子会被盖成一片红）（11-30 总控转建模对话）
+      o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; if (!/stand|wood|kaiguang/i.test((m.material.name || '') + ' ' + (m.name || ''))) m.material = glazeMat(u.glaze, u.glaze === 'qinghua' ? (m.material.map || qinghuaTex(u.kind)) : null); } });
       if (u.place !== 'high') o.traverse(m => { if (m.isMesh && /stand/i.test(m.name)) m.visible = false; });
       holder.remove(ph); holder.add(o);
     });
@@ -569,7 +652,10 @@ function mount(container, opts) {
         if (/niwa_coil/i.test(n.name)) rec.parts.coil = n;                 // 泥蛙背上的湿泥条：干泥壳盖上来时藏掉
         if (/wetmud|wetcoil/i.test(n.material && n.material.name)) (rec.glow = rec.glow || []).push(n.material);   // 泥蛙蓄力时身上发黄绿光
         if (/fluff/i.test(n.material && n.material.name)) (rec.fluff = rec.fluff || []).push([n.material, n.material.color.clone(), n.material.roughness]);   // 絮蛾的絮：下雨打湿
+        if (n.isBone && /^(seg1|seg2|lift)$/.test(n.name)) rec.parts[n.name] = n;   // 笋将：两节、顶笋尖的骨头
       });
+      if (rec.parts.seg1 && rec.parts.seg2 && rec.parts.lift)             // 笋将插节：每长一节，lift 往上顶「seg2 头 - seg1 头」（一节高，跟着笋身歪），见 sjNodes
+        rec.sj = { p0: rec.parts.lift.position.clone(), d: rec.parts.seg2.position.clone().sub(rec.parts.seg1.position), gk: f.nodes || 0 };
       if (rec.parts.dry) rec.parts.dry.visible = !!f.jumps || /^warm_/.test(f.id);
       if (rec.parts.coil) rec.parts.coil.visible = !f.jumps;
       if (g.animations && g.animations.length) {
@@ -578,6 +664,7 @@ function mount(container, opts) {
         rec.actions = {};
         for (const clip of g.animations) rec.actions[clip.name] = rec.mixer.clipAction(clip);
         play(rec, baseAct(rec));
+        if (rec.emergeT !== undefined) emerge(rec);
       }
       if (f.cracked) crackLook(rec);
     });
@@ -608,7 +695,21 @@ function mount(container, opts) {
     if (f.blocker && f.jump && f.jumps < f.jump.times && A.charge) return 'charge';
     return f.blocker ? 'idle' : 'walk';
   }
-  const busyAct = r => { const n = r.cur && r.cur.getClip().name; return n === 'charge' || n === 'jump' || n === 'land'; };   // 这几段不让受击、攻击打断
+  const busyAct = r => { const n = r.cur && r.cur.getClip().name; return n === 'charge' || n === 'jump' || n === 'land' || n === 'emerge'; };   // 这几段不让受击、攻击打断
+  function emerge(rec) {                              // 笋将从冒笋点钻出来：播一次「钻出来」（1 秒，从地面往上长出来）；模型中途才加载好的，从已经过去的时间接着播
+    const a = rec.actions && rec.actions.emerge, t = S.t - rec.emergeT;
+    if (!a || !(t < 1)) return;
+    if (rec.cur) rec.cur.stop();                      // 不和走路交叉淡入，免得第一帧整只先冒出来
+    rec.cur = null; rec.oneShot = false;
+    play(rec, 'emerge', true); a.time = t;
+  }
+  function sjNodes(r, vdt) {                          // 笋将插节（在 mixer.update 之后）：新的一节从 0 放大出来（约 0.3 秒），笋尖跟着往上顶一节
+    const sj = r.sj, P = r.parts;
+    if (vdt) sj.gk += ((r.f.nodes || 0) - sj.gk) * Math.min(1, vdt * 8);
+    P.seg1.scale.setScalar(Math.max(1e-3, Math.min(1, sj.gk)));
+    P.seg2.scale.setScalar(Math.max(1e-3, Math.min(1, sj.gk - 1)));
+    P.lift.position.copy(sj.p0).addScaledVector(sj.d, sj.gk);
+  }
   function foeAnim(e) {                               // 泥蛙跳、落地的动作（落地后背上干裂发白）；跳和落地的特效在 handle 的 switch 里
     const r = e.f && foeViews.get(e.f.id); if (!r || !r.actions) return;
     if (e.type === 'jump') { r.oneShot = false; play(r, 'jump'); }
@@ -616,7 +717,7 @@ function mount(container, opts) {
       if (r.parts.dry) r.parts.dry.visible = true;
       if (r.parts.coil) r.parts.coil.visible = false;
       r.oneShot = false; play(r, 'land', true);
-    }
+    } else if (e.type === 'grow' && !busyAct(r)) play(r, 'grow', true);   // 笋将长节：一缩一挺（新的一节由 sjNodes 放大出来）
   }
   function crackLook(rec) {
     if (rec.parts.shell) rec.parts.shell.visible = false;
@@ -774,6 +875,7 @@ function mount(container, opts) {
       while (ghost.children.length) ghost.remove(ghost.children[0]);
       const u = S.units[uid].u; const o = placeholderPorcelain(u.kind, u.glaze, u.place);
       o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = 0.55; m.castShadow = false; } });
+      const ff = fixedFace(u); if (ff) o.rotation.y = FACE_YAW[ff];   // 大盘的影子也朝南（不然是侧着的一条边）
       ghost.add(o); ghostUid = uid;
     }
     ghost.visible = !!cell;
@@ -786,9 +888,11 @@ function mount(container, opts) {
       const ok = c && Sim.canDeploy(S, uid, c);
       clearCells();
       if (ok) {           // 还没松手就按默认朝向画出范围，范围盖住的能放格子不再画金色
-        const rc = new Set(Sim.rangeCells(c, u.role, bestFace(c, u.role, u.kind), u.kind).map(ckey));
+        const fc = fixedFace(u) || bestFace(c, u.role, u.kind), bo = bigOffsOf(u);   // bo：长焰、拉坯的大范围也算进去（淡着画）
+        const rc = new Set(Sim.rangeCells(c, u.role, fc, u.kind).concat(bo ? rotOffs(c, fc, bo) : []).map(ckey));
         showCells(Sim.deployCells(S, uid).filter(d => !rc.has(ckey(d)) && ckey(d) !== ckey(c)), hiMat.ok);
-        showRange(c, u.role, bestFace(c, u.role, u.kind), [c], u.kind);
+        showRange(c, u.role, fc, [c], u.kind);
+        showBigOf(u, c, fc);
         showCells([c], hiMat.hover);
       } else showCells(Sim.deployCells(S, uid), hiMat.ok);
       setGhost(uid, ok ? c : null);
@@ -798,6 +902,8 @@ function mount(container, opts) {
       const u = S.units[uid].u, c = pickCell(x, y, u.place);
       dragUid = null;
       if (!c || !Sim.canDeploy(S, uid, c)) { cancelPick(); return false; }
+      const ff = fixedFace(u);
+      if (ff) { const w = Sim.deploy(S, uid, c, ff); cancelPick(true); return !!w; }   // 剑客：不选方向，松手就放（放不下返回 false，托盘把卡收回）
       pickFace(uid, c);
       return true;
     },
@@ -814,7 +920,7 @@ function mount(container, opts) {
     dirEl = document.createElement('div'); dirEl.className = 'bx-dir'; dirEl.style.left = sx + 'px'; dirEl.style.top = sy + 'px';
     const R = 62, dirs = { E: [R, 0], W: [-R, 0], S: [0, R * 0.8], N: [0, -R * 0.8] };
     const f0 = bestFace(c, u.role, u.kind);
-    const preview = f => { clearCells(); showRange(c, u.role, f, [c], u.kind); showCells([c], hiMat.hover); };
+    const preview = f => { clearCells(); showRange(c, u.role, f, [c], u.kind); showBigOf(u, c, f); showCells([c], hiMat.hover); };
     for (const [f, [dx, dy]] of Object.entries(dirs)) {
       const b = document.createElement('button'); b.textContent = FACE_ZH[f]; b.style.left = dx + 'px'; b.style.top = dy + 'px';
       if (f === f0) b.classList.add('best');
@@ -856,7 +962,11 @@ function mount(container, opts) {
     }
     return null;
   }
-  function showWareRange(w) { clearCells(); showRange(w.cell, w.role, w.face, [w.cell], w.u.kind); showCells([w.cell], hiMat.hover); }
+  function showWareRange(w) {
+    clearCells(); showRange(w.cell, w.role, w.face, [w.cell], w.u.kind);
+    if (w.rngBig) showBig(w.rngBig, w.rng.concat([w.cell]), w);   // 长焰、拉坯：攒满了大范围亮起来（updateRange 每帧看）
+    showCells([w.cell], hiMat.hover);
+  }
   // 鼠标停在已上场的瓷器上：显示它的范围
   stage.addEventListener('pointermove', e => {
     if (dragUid || pending || popEl || e.pointerType === 'touch') return;
@@ -899,11 +1009,12 @@ function mount(container, opts) {
   // ---- 把 sim 的事件播成画面 ----
   const skillIcons = new Map();   // uid -> el
   function handle(e) {
+    spring.event(e, S);
     foeAnim(e);
     switch (e.type) {
       case 'deploy': {
         const w = e.w, obj = makeWareObj(w.u); const [x, y, z] = worldOfWare(w);
-        obj.position.set(x, y + 0.6, z); obj.rotation.y = FACE_YAW[w.face]; scene.add(obj);
+        obj.position.set(x, y + 0.6, z); obj.rotation.y = FACE_YAW[FIXED_FACE[w.u.kind] || w.face]; scene.add(obj);
         const v = { obj, w, bar: bar('ware'), drop: 0 };
         wareViews.set(w.uid, v);
         flash([x, y + 0.15, z], '#ffb35a', 1.1, 0.45);
@@ -924,6 +1035,7 @@ function mount(container, opts) {
       case 'ready': tray.setState(e.uid, 'ready'); tray.setCost && tray.setCost(e.uid, Sim.costOf(S, e.uid)); break;
       case 'spawn': {
         const rec = makeFoeObj(e.f); rec.bar = bar('foe' + (e.f.kind === 'dongxiabing' ? ' boss' : '')); scene.add(rec.obj); foeViews.set(e.f.id, rec);
+        if (e.sprout) { rec.emergeT = S.t; emerge(rec); }                  // 冒笋点钻出来的笋将（模型还没加载好的，加载好了再接着播）
         if (e.from) { rec.pop = 0.3; rec.obj.scale.setScalar(0.3); rec.glint = 0.8; }     // 碎冰团裂出来的：从小弹到正常大小，同时亮 0.8 秒冰白（11-30，让人看清裂成了几只）
         break;
       }
@@ -959,7 +1071,8 @@ function mount(container, opts) {
           }
           sfx(e.dmgType === 'arts' ? 'hitArts' : 'hit');
         };
-        if (e.fire) { const p = worldOfWare(w); num(p[0], p[1] + 0.95, p[2], '+' + e.fire, 'fire'); }   // 一炉香回薪火
+        const fireNum = () => { const p = worldOfWare(w); num(p[0], p[1] + 0.95, p[2], '+' + e.fire, 'fire'); };   // 一炉香回薪火
+        if (e.fire && !fx3) fireNum();                     // 三维特效在：等那颗火星飞回炉口再出（特效对话 11-30，fx_wares.js returnFire 的 onFire）
         if (e.knocked && !fx3) { const p = worldOfFoe(tg); flash([p[0], 0.3, p[2]], '#ffe2a8', 0.9, 0.25); }   // 拍击震退
         // 三维特效（8 种器型各有出手，docs/重做/特效/器型普攻/说明.md）：命中那一帧调 onHit，伤害数字、受击动画这时才出
         if (fx3) {
@@ -974,7 +1087,7 @@ function mount(container, opts) {
             slowDur: (w.A.slow && w.A.slow.duration) || 1.5,
             boosted: w.sk.id === 'youhuo' && S.t < w.onUntil,                              // 术师开着釉火
             targets: e.hits.filter(h => h.f !== tg).map(h => foeAt(h.f, 0.35)),            // 玉壶春范围里、将军罐一起挡住的其他寒潮
-            fire: e.fire, knocked: !!e.knocked });
+            fire: e.fire, onFire: e.fire ? fireNum : null, knocked: !!e.knocked });
           pfx.play(k, o);
           for (let i = 1; i < (e.multi || 1); i++) setTimeout(() => pfx.play(k, { ...o, onHit: null, onRelease: null }), i * 90);   // 梅瓶连珠：连着几支
           break;
@@ -1018,34 +1131,50 @@ function mount(container, opts) {
       }
       case 'leak': {
         const r = foeViews.get(e.f.id); if (r) { scene.remove(r.obj); r.bar.remove(); foeViews.delete(e.f.id); }
-        flash([map.G[0] + 0.5, 0.8, map.G[1] + 0.5], '#ffffff', e.lose ? 2.4 : 1.2, 0.6); if (e.lose) { shake = 0.35; sfx('leak'); }
+        if (!e.share) flash([map.G[0] + 0.5, 0.8, map.G[1] + 0.5], '#ffffff', e.lose ? 2.4 : 1.2, 0.6);    // 絮蛾那种几只一颗的：三维火种（spring 的 share 口子）
+        if (e.lose) { shake = 0.35; sfx('leak'); }
         if (e.share) num(map.G[0] + 0.5, 1.3, map.G[1] + 0.5, e.share[0] ? `${e.share[0]}/${e.share[1]}` : '灭一颗', e.share[0] ? 'shell' : 'crit');   // 絮蛾三只一颗火种
         break;
       }
-      // ---- 第二关（11-29 夜）：调试级画面，正式特效等特效对话 ----
-      case 'jump': { const p = worldOfFoe(e.f); num(p[0], 0.9, p[2], '跳', 'shell'); flash([p[0], 0.2, p[2]], '#c8a878', 0.8, 0.3); break; }
-      case 'land': { const p = worldOfFoe(e.f); flash([p[0], 0.1, p[2]], '#a88a5c', 1.0, 0.3); break; }
-      case 'foeAim': { const r = foeViews.get(e.f.id); if (r) play(r, 'attack', true); break; }
-      case 'foeShot': {
-        if (e.miss) break;
-        const from = worldOfFoe(e.f); from[1] = 0.5;
-        const to = worldOfWare(e.w); to[1] += 0.45;
-        bead(from, to, '#7a5a34', () => {
-          const p = worldOfWare(e.w); num(p[0], p[1] + 0.8, p[2], '-' + Math.round(e.dmg), 'hurt');
-          if (e.damp) num(p[0], p[1] + 1.15, p[2], '受潮', 'shell');
-          const v = wareViews.get(e.w.uid); if (v) v.hurt = 0.15;
-        }, true);
+      // ---- 第二关春潮（特效对话 11-30 夜，三维，fx_spring3d.js）。冒笋点、春雨、受潮的持续画面挂在 spring 状态层的口子上（mount 里 SPR 那一段）----
+      case 'jump': {              // 泥蛙起跳：尘最大、泥块往后甩，空中掉泥点
+        const r = foeViews.get(e.f.id), p = worldOfFoe(e.f);
+        const dir = new THREE.Vector3(e.to[0] - e.from[0], 0, e.to[1] - e.from[1]); if (dir.lengthSq() < 1e-6) dir.set(1, 0, 0); dir.normalize();
+        SPR.jump({ at: new THREE.Vector3(p[0], 0, p[2]), dir, air: e.air, follow: () => (r ? r.obj.position.clone() : new THREE.Vector3(p[0], 0.4, p[2])) });
         break;
       }
-      case 'dry': { const p = worldOfWare(e.w); num(p[0], p[1] + 1.15, p[2], '冲净', 'heal'); break; }
-      case 'grow': { const p = worldOfFoe(e.f); num(p[0], 1.3, p[2], `长一节 ${e.nodes}/${e.max}`, 'crit'); flash([p[0], 0.6, p[2]], '#b6e05a', 1.2, 0.4); break; }
-      case 'sproutWarn': { banner('冒笋点在鼓包', 1400); ring(e.sp.cell[0] + 0.5, e.sp.cell[1] + 0.5, 0.9, '#9fdc4a', 1.2); break; }
-      case 'sproutHold': { const p = worldOfWare(e.w); num(p[0], p[1] + 1.1, p[2], '压住了', 'heal'); break; }
-      case 'sproutDone': { const p = worldOfWare(e.w); num(p[0], p[1] + 1.1, p[2], '笋憋回去了', 'heal'); flash([p[0], 0.3, p[2]], '#b6e05a', 1.4, 0.5); break; }
-      case 'sproutOut': { banner('笋将钻出来了', 1200); ring(e.sp.cell[0] + 0.5, e.sp.cell[1] + 0.5, 1.2, '#c8a878', 0.8); shake = Math.max(shake, 0.2); break; }
+      case 'land': {              // 落地：贴地一圈尘、泥块往两边甩、湿泥印
+        const p = worldOfFoe(e.f);
+        SPR.land({ at: new THREE.Vector3(p[0], 0, p[2]), dir: new THREE.Vector3(e.f.dir[0], 0, e.f.dir[1]) }); shake = Math.max(shake, 0.08);
+        break;
+      }
+      case 'foeAim': {            // 淋坯举泥：正式模型 attack 动作手上捏着泥团（建模做）；占位模型没有，罐口鼓一团泥代替
+        const r = foeViews.get(e.f.id); if (r) play(r, 'attack', true);
+        if (!r || !r.mixer) SPR.mudAim({ key: e.f.id, at: foeAt(e.f, 0.52), dur: e.windup });
+        break;
+      }
+      case 'foeShot': {           // 淋坯扔泥：attack 第 0.6 秒手上的泥团消失（建模 11-30），这一刻从手上飞出一团湿泥，落到瓷器上溅泥、掉血、挂泥受潮
+        if (e.miss) break;
+        const w = e.w, rv = foeViews.get(e.f.id), ball = rv && rv.mixer && rv.obj.getObjectByName('ball');   // 手上那团泥的骨头（建模 497887d：第 18 帧出手、同一帧藏掉）
+        const from = ball ? (rv.obj.updateMatrixWorld(true), ball.getWorldPosition(new THREE.Vector3())) : foeAt(e.f, 0.39)();   // 没有骨头的占位模型：离地 0.39
+        SPR.mudShot({ key: e.f.id, from, to: () => mouthOf(w).setY(mouthOf(w).y - 0.22), dur: 0.4, onHit: () => {
+          if (!S.wares.includes(w)) return;
+          const p = worldOfWare(w); num(p[0], p[1] + 0.8, p[2], '-' + Math.round(e.dmg), 'hurt');
+          const v = wareViews.get(w.uid); if (v) { v.hurt = 0.15; if (e.damp && S.t < w.dampUntil) SPR.dampOn(w.uid, v.obj); }   // 飞的这 0.4 秒里被净瓶冲净了就不挂泥
+        } });
+        break;
+      }
+      case 'dry': break;          // 冲净：spring 的 damp 口子（原因 dry）放水冲泥；那道清水弧是净瓶回血本身（pfx.heal）
+      case 'grow': {              // 笋将长节：泥土碎屑、笋壳崩开、嫩芽一亮
+        const r = foeViews.get(e.f.id), bone = (n, dy) => { const b = r && r.sj && r.obj.getObjectByName(n); return b ? () => { const q = b.getWorldPosition(new THREE.Vector3()); q.y += dy; return q; } : null; };
+        SPR.grow({ at: () => { const p = worldOfFoe(e.f); return new THREE.Vector3(p[0], 0, p[2]); }, h: 0.91 + 0.15 * e.nodes,   // 笋尖顶离地（建模 497887d）
+          seg: bone('seg' + Math.max(1, Math.min(2, e.nodes)), 0.075), tip: bone('tip', 0.37) });   // 碎屑挂在新长的那节中间，芽光挂在笋尖上
+        if (r) r.sproutGlow = 1;
+        break;
+      }
+      case 'sproutWarn': banner('冒笋点在鼓包', 1400); break;
+      case 'sproutOut': banner('笋将钻出来了', 1200); break;
       case 'rainWarn': banner('一阵春雨要来了', 1400); break;
-      case 'rainStart': root.classList.add('bx-rain'); break;
-      case 'rainEnd': root.classList.remove('bx-rain'); break;
       case 'skill': {
         const v = wareViews.get(e.w.uid); if (!v) break;
         const p = worldOfWare(e.w);
@@ -1056,6 +1185,7 @@ function mount(container, opts) {
         if (e.id === 'tianxiang') num(p[0], p[1] + 1.0, p[2], '+' + e.fire + ' 薪火', 'arts');
         if (e.id === 'fengguan') { if (!fx3) ring(p[0], p[2], e.w.sk.radius, '#e0894a', 0.9); num(p[0], p[1] + 1.0, p[2], '封罐', 'arts'); }
         if (e.id === 'manxian') num(p[0], p[1] + 1.1, p[2], '满弦', 'arts');
+        if (e.big) num(p[0], p[1] + 1.1, p[2], e.id === 'lapi' ? '拉坯' : '长焰', 'arts');   // 11-30 新瓷器：攒满那一下打大范围（三维特效归特效对话，这里先用通用闪光）
         break;
       }
       case 'wave': banner(`第 ${e.n} 波`, 1200); hud.querySelector('.wave').textContent = `第 ${e.n} / ${e.of} 波`; break;
@@ -1139,9 +1269,13 @@ function mount(container, opts) {
   const beadTexOf = (type, white) => beadTexs[type + white] || (beadTexs[type + white] = cvsTex(128, 64, (g, w, h) => {   // 釉珠：一种釉色底、一圈另一种颜色的腰线、几点，滚起来看得出在转；white：白瓷底、釉色腰线
     const a = white ? '#f4f0e8' : GLAZE_OF[type], c = white ? GLAZE_OF[type] : '#f4f0e8';
     g.fillStyle = a; g.fillRect(0, 0, w, h);
-    g.fillStyle = c; g.fillRect(0, h * 0.42, w, h * 0.16);
-    for (let i = 0; i < 6; i++) { g.beginPath(); g.arc((i + 0.5) * w / 6, h * (i % 2 ? 0.22 : 0.78), 3.4, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = c; g.fillRect(0, h * 0.40, w, h * 0.035); g.fillRect(0, h * 0.565, w, h * 0.035);   // 两道细弦纹，中间一行小点（像瓷器上的纹饰，珠子放大了也不像玩具球）
+    for (let i = 0; i < 12; i++) { g.beginPath(); g.arc((i + 0.5) * w / 12, h * 0.5, 1.7, 0, Math.PI * 2); g.fill(); }
+    for (let i = 0; i < 6; i++) { g.beginPath(); g.arc((i + 0.25) * w / 6, h * (i % 2 ? 0.2 : 0.8), 2.2, 0, Math.PI * 2); g.fill(); }
   }, true));
+  const trailTex = cvsTex(64, 16, (g, w, h) => {     // 拖尾的透明度：横向（沿路）从尾 0 到头 1，竖向两边虚
+    for (let y = 0; y < h; y++) { const e = Math.sin((y + 0.5) / h * Math.PI); const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#000'); gr.addColorStop(1, `rgb(${255 * e | 0},${255 * e | 0},${255 * e | 0})`); g.fillStyle = gr; g.fillRect(0, y, w, 1); }
+  });
   const glazeMatH = o => new THREE.MeshPhysicalMaterial(Object.assign({ roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.35, transparent: true, opacity: 0 }, o));   // 环境反光压低，细长的东西掠射角才不发白
   function buildViz(R, isNew) {
     const g = new THREE.Group(); g.visible = false; scene.add(g);
@@ -1158,11 +1292,19 @@ function mount(container, opts) {
       Object.assign(v, { geo, segs, capB: caps[1], curve, L, pim, pr, pgap, pn, ph: 0 }); v.mats.push(m, pm);
     } else {
       const curve = routeCurve(R.path, 0, !fly), L = curve.getLength();
-      const r = isNew ? 0.12 : 0.09, gap = r * 2.5, n = isNew ? 7 : 4, spd = Math.max(2.2, L / 4);   // 一串：新路线 7 颗大的、老路线 4 颗小的；长路滚得快一点，4 秒左右滚完
+      const r = isNew ? 0.21 : 0.09, gap = r * 2.3, n = isNew ? 7 : 4, spd = Math.max(2.2, L / 4);   // 一串：新路线 7 颗大的（总控：要余光扫得到）、老路线 4 颗小的；长路滚得快一点，4 秒左右滚完
       const m = glazeMatH({ color: '#ffffff', map: beadTexOf(R.type), emissive: GLAZE_OF[R.type], emissiveIntensity: isNew ? 0.35 : 0.12 });
       const im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 20, 14), m, n);
       im.castShadow = true; im.frustumCulled = false; g.add(im);
-      Object.assign(v, { im, r, gap, n, spd, curve, L }); v.mats.push(m);
+      // 拖尾：珠子滚过的地方贴着留一道淡淡的釉色，0.3 秒滚过的那一段从有到无（每帧按珠子位置重排顶点）
+      const TN = 28, tgeo = new THREE.BufferGeometry(), tidx = [];
+      tgeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((TN + 1) * 6), 3));
+      tgeo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array((TN + 1) * 4), 2));
+      for (let q = 0; q < TN; q++) { const a = q * 2; tidx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      tgeo.setIndex(tidx);
+      const tm = new THREE.MeshBasicMaterial({ color: GLAZE_OF[R.type], alphaMap: trailTex, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+      const trail = new THREE.Mesh(tgeo, tm); trail.frustumCulled = false; trail.renderOrder = 2; g.add(trail);
+      Object.assign(v, { im, r, gap, n, spd, curve, L, trail, TN, tm }); v.mats.push(m);
     }
     if (!fly) {                          // 出怪口：地上一圈同釉色的瓷环，呼吸
       const p = R.path.at(0), m2 = glazeMatH({ color: GLAZE_OF[R.type], emissive: GLAZE_OF[R.type], emissiveIntensity: 0.25 });
@@ -1204,12 +1346,25 @@ function mount(container, opts) {
         const s = head - i * v.gap;
         if (s < 0 || s > v.L) { _m4.makeScale(0, 0, 0); v.im.setMatrixAt(i, _m4); continue; }
         const u = s / v.L, p = v.curve.getPointAt(u), tg = v.curve.getTangentAt(u);
-        const sc = v.r * (1 - 0.45 * i / v.n) * Math.max(0.0001, Math.min(1, s / 0.35, (v.L - s) / 0.5));   // 出口那头长出来，到窑门缩进去
+        const sc = v.r * (i ? 1 - 0.45 * i / v.n : 1.3) * Math.max(0.0001, Math.min(1, s / 0.35, (v.L - s) / 0.5));   // 领头那颗再大一点；出口那头长出来，到窑门缩进去
         _ax3.crossVectors(UP3, tg).normalize(); _q4.setFromAxisAngle(_ax3, s / v.r);   // 往前滚（不打滑）
         _p3.set(p.x, fly ? 1.05 + Math.sin(k * 2.2 + i) * 0.03 : sc, p.z); _s3.setScalar(sc);
         _m4.compose(_p3, _q4, _s3); v.im.setMatrixAt(i, _m4);
       }
       v.im.instanceMatrix.needsUpdate = true;
+      const fade = v.spd * 0.3, s0 = Math.max(0, head - (v.n - 1) * v.gap - fade), s1 = Math.min(v.L, head);
+      v.trail.visible = s1 - s0 > 0.05;
+      if (v.trail.visible) {
+        const P = v.trail.geometry.attributes.position, U = v.trail.geometry.attributes.uv, hw = v.r * (isNew ? 0.55 : 0.5);
+        for (let q = 0; q <= v.TN; q++) {
+          const sq = s0 + (s1 - s0) * q / v.TN, u = sq / v.L, p = v.curve.getPointAt(u), tg = v.curve.getTangentAt(u);
+          const nl = Math.hypot(tg.x, tg.z) || 1, nx = -tg.z / nl * hw, nz = tg.x / nl * hw, y = fly ? 1.05 - v.r * 0.3 : 0.014;
+          P.setXYZ(q * 2, p.x + nx, y, p.z + nz); P.setXYZ(q * 2 + 1, p.x - nx, y, p.z - nz);
+          const a = Math.min(1, (sq - (head - (v.n - 1) * v.gap - fade)) / fade); U.setXY(q * 2, a, 0); U.setXY(q * 2 + 1, a, 1);
+        }
+        P.needsUpdate = true; U.needsUpdate = true;
+        v.tm.opacity = env * (isNew ? 0.42 : 0.26);
+      }
     }
   }
   function routesTick(t, k, dt) {
@@ -1255,7 +1410,7 @@ function mount(container, opts) {
   pauseEl.classList.add('bx-warm');                    // 同小卡：光边 SVG 一直留着，开战先几乎全透明地画几帧，第一次点暂停不现编
   requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => pauseEl.classList.remove('bx-warm'))));
   let asking = null;
-  const ASK = { re: ['从头再打这一关，这一局的进度不保留', '重新开始'], gu: ['这一局按失败结算', '放弃'] };
+  const ASK = { re: ['从头再打这一关，这局进度不保留', '重新开始'], gu: ['这一局按失败结算', '放弃'] };   // 一行放得下（面板内宽 280px、17px 字）；原来那句「留」字单独掉到第二行
   function pausePanel(on) {
     asking = null; pauseEl.classList.remove('asking'); pauseEl.classList.toggle('bx-on', on);
     if (!on) return;
@@ -1342,6 +1497,7 @@ function mount(container, opts) {
         r.dying -= vdt;
         if (!r.mixer) { r.obj.scale.setScalar(Math.max(0.01, r.dying / 0.9)); r.obj.position.y -= vdt * 0.4; }
         if (r.mixer) r.mixer.update(vdt);
+        if (r.sj) sjNodes(r, 0);                       // 笋将倒下时节数不变（mixer 会把节放回原样）
         if (r.dying <= 0) { scene.remove(r.obj); foeViews.delete(id); }
         continue;
       }
@@ -1360,11 +1516,12 @@ function mount(container, opts) {
         zv = z + r.dz;
       }
       r.obj.position.set(x, air, zv);
-      if (f.kind === 'sunjiang') r.obj.scale.setScalar(1 + 0.16 * f.nodes);                                       // 笋将长一节高一截
+      if (f.kind === 'sunjiang') r.obj.scale.setScalar(r.sj ? 1 : 1 + 0.16 * f.nodes);                           // 笋将长一节高一截（正式模型不缩放，插节见 sjNodes）
       if (f.kind === 'xu_e') { const fa = Math.sin(r.bob * 16) * 0.7; if (r.parts.wing1) r.parts.wing1.rotation.x = -fa; if (r.parts['wing-1']) r.parts['wing-1'].rotation.x = fa; }
       const yaw = Math.atan2(-f.dir[1], f.dir[0]);
       r.obj.rotation.y += ((yaw - r.obj.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 8);
       if (r.mixer) r.mixer.update(vdt * (f.cracked ? 1.5 : 1));
+      if (r.sj) sjNodes(r, vdt);
       r.bob += vdt;
       if (r.parts.body && f.kind === 'youshuang') { const s = Math.sin(r.bob * 7); r.parts.body.scale.set(1 + 0.05 * s, 1 - 0.07 * s, 1 + 0.05 * s); }
       if (f.kind === 'feihuiya') {
@@ -1402,17 +1559,25 @@ function mount(container, opts) {
         r.glowK = (r.glowK || 0) + (want - (r.glowK || 0)) * Math.min(1, vdt * 10);
         for (const m of r.glow) { m.emissive.set('#a6d62a'); m.emissiveIntensity = r.glowK; }
       }
+      // ---- 第二关春潮（特效对话 11-30 夜）：笋将长节嫩芽一亮。泥蛙蓄力的光、絮蛾下雨打湿（絮压暗、扇翅变慢）归建模（上面 r.glow、r.fluff）
+      if (r.sproutGlow > 0 && !r.flashOn) {
+        r.sproutGlow = Math.max(0, r.sproutGlow - vdt * 1.3); const sg = r.sproutGlow;
+        r.obj.traverse(m => { if (m.isMesh && m.material && m.material.emissive && (!r.sj || /tip/i.test(m.name))) {   // 正式模型只亮笋尖（11-30 凌晨：整只发绿太重）
+          if (!m.userData.e0) m.userData.e0 = [m.material.emissive.clone(), m.material.emissiveIntensity];
+          if (sg > 0) { m.material.emissive.set('#c6ef5a'); m.material.emissiveIntensity = (r.sj ? 0.9 : 0.45) * sg * sg; } else { m.material.emissive.copy(m.userData.e0[0]); m.material.emissiveIntensity = m.userData.e0[1]; } } });
+      }
       if (r.discs) for (const d of r.discs) { d.position.y = 0.006 - air; d.scale.setScalar(1 - Math.min(0.45, air * 0.6)); }   // 圆影贴在地上，跳得越高越小
       if (r.fluff) {                                       // 絮蛾下雨：絮打湿发暗、少了绒感，翅膀扇得慢（sim 里下雨飞得慢一半）
         r.wetK = (r.wetK || 0) + ((S.raining ? 1 : 0) - (r.wetK || 0)) * Math.min(1, vdt * 1.5);
         for (const [m, c0, r0] of r.fluff) { m.color.copy(c0).lerp(WET_FLUFF, 0.6 * r.wetK); m.roughness = r0 - 0.45 * r.wetK; }
         if (r.actions && r.actions.walk) r.actions.walk.timeScale = 1 - 0.4 * r.wetK;
       }
-      const [sx, sy] = toScreen(x, f.fly ? (f.kind === 'xu_e' ? 1.78 : 2.05) : (BAR_Y[f.kind] || 0.75) * (f.kind === 'sunjiang' ? 1 + 0.16 * f.nodes : 1) + air, zv);   // 血条跟着画面位置（霜铃挪过的）
+      const [sx, sy] = toScreen(x, f.fly ? (f.kind === 'xu_e' ? 1.78 : 2.05) : (BAR_Y[f.kind] || 0.75) * (f.kind === 'sunjiang' ? (r.sj ? 1 + 0.15 * r.sj.gk : 1 + 0.16 * f.nodes) : 1) + air, zv);   // 血条跟着画面位置（霜铃挪过的）
       r.bar.style.left = sx + 'px'; r.bar.style.top = sy + 'px'; r.bar.firstChild.style.width = Math.max(0, f.hp / f.maxhp * 100) + '%';
     }
     for (let i = fxList.length - 1; i >= 0; i--) if (!fxList[i].update(vdt || dt * 0.25)) fxList.splice(i, 1);
     pfx.update(paused ? 0 : (vdt || dt * 0.25));
+    spring.update(S);
     // 震屏
     if (shake > 0) { shake -= dt; const k = shake * 0.06; camera.position.set(cam.pos[0] + (Math.random() - 0.5) * k, cam.pos[1] + (Math.random() - 0.5) * k, cam.pos[2]); bg.style.transform = `translate(${(Math.random() - 0.5) * k * 60}px,${(Math.random() - 0.5) * k * 60}px)`; }
     else { camera.position.set(...cam.pos); bg.style.transform = ''; }
@@ -1439,11 +1604,12 @@ function mount(container, opts) {
   return {
     destroy() {
       alive = false; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', onKey);
-      pfx.clear(); tray.destroy(); renderer.dispose(); root.remove();
+      pfx.clear(); spring.clear(); tray.destroy(); renderer.dispose(); root.remove();
     },
     _S: S, pause: togglePause,
     get _warm() { return warmInfo; },                   // 调试：寒潮预热了哪几种、从开始到编完多少毫秒（ms）、其中卡住主线程多少毫秒（blockMs）
     get _warmWares() { return warmWareInfo; },          // 调试：瓷器预热，同上
+    get _spring() { return spring.snapshot; },          // 调试：第二关春潮状态（受潮、春雨、冒笋点、漏门计数）和事件记录
     _cellScreen: c => toScreen(c[0] + 0.5, tileH(c), c[1] + 0.5)    // 调试：格子中心在舞台上的屏幕坐标（测试脚本模拟拖卡用）
   };
 }

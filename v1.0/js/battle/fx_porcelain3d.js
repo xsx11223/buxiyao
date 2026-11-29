@@ -20,6 +20,7 @@
 //   冰壳 makeIceShell(r, y)。实现在 fx_wares.js，每个参数和战斗里怎么接见 docs/重做/特效/器型普攻/说明.md
 import * as THREE from 'three';
 import { defineWares, makeIceShell } from './fx_wares.js';
+import { defineSpring } from './fx_spring3d.js';      // 第二关春潮（11-30）：接口在 pfx.spring 上
 export { makeIceShell };
 
 // 釉色（sRGB 写法，three 会自己换到线性空间）
@@ -738,6 +739,21 @@ export function createPorcelainFx(scene, camera, { scale = 1, floorAt = () => 0,
     U: { clamp01, easeOut, easeIn, easeBack, rnd, TAU, X_AXIS, Y_AXIS, Z_AXIS }
   };
   const W = defineWares(K);
+  // 第二关春潮（fx_spring3d.js）。bgColorAt：取底图上某个世界坐标点的颜色（冒笋点的石板要和背景图上那一格一个色）
+  let bgPix = null;
+  function bgColorAt(p) {
+    const img = bgTex && bgTex.image, c = new THREE.Color('#c9a27e');
+    if (!img) return c;
+    const Wd = 384, Hd = 216;
+    if (!bgPix) { const cv = document.createElement('canvas'); cv.width = Wd; cv.height = Hd; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, Wd, Hd); bgPix = g.getImageData(0, 0, Wd, Hd).data; }
+    const v = p.clone().project(camera), u = viewRect.x + (v.x + 1) / 2 * viewRect.z, w = 1 - (viewRect.y + (v.y + 1) / 2 * viewRect.w);
+    const cx = Math.round(u * Wd), cy = Math.round(w * Hd); let r = 0, gg = 0, b = 0, n = 0;
+    for (let y = cy - 3; y <= cy + 3; y++) for (let x = cx - 3; x <= cx + 3; x++) {
+      if (x < 0 || y < 0 || x >= Wd || y >= Hd) continue; const i = (y * Wd + x) * 4; r += bgPix[i]; gg += bgPix[i + 1]; b += bgPix[i + 2]; n++;
+    }
+    return n ? c.setRGB(r / n / 255, gg / n / 255, b / n / 255, THREE.SRGBColorSpace) : c;
+  }
+  const SP = defineSpring(K, { bgColorAt, compileNow: () => { if (R) R.compile(scene, camera); }, bgView: () => ({ tex: bgTex, view: viewRect }) });
 
   // ---------------------------------------------------------------- 对外
   // 天球瓶：attack(段, opts)。opts.key 传瓷器 uid 时，满弦蓄的环会在出手时收进瓶口一个
@@ -753,7 +769,7 @@ export function createPorcelainFx(scene, camera, { scale = 1, floorAt = () => 0,
     const M = mats('qinghua'), tmpG = new THREE.Group();
     const t = new Tube(M.tube, { N: 2, M: 3 }), pr = new LatheRing(M.ware, PLATE_PROF, { seg: 4 });
     tmpG.add(new THREE.Mesh(SPHERE, M.drop), new THREE.Mesh(DISC, M.splat), new THREE.Mesh(NEEDLE_GEO, M.ware), new THREE.Mesh(PETAL_OUT, M.wareDS),
-      new THREE.Mesh(SHARD_GEOS[0], [M.shardOut, M.bisque]), new THREE.Mesh(SHARD_GEOS[0], [M.white, M.bisque]), t.mesh, pr.mesh, ...W.warmList());
+      new THREE.Mesh(SHARD_GEOS[0], [M.shardOut, M.bisque]), new THREE.Mesh(SHARD_GEOS[0], [M.white, M.bisque]), t.mesh, pr.mesh, ...W.warmList(), ...SP.warmList());
     scene.add(tmpG); renderer.compile(scene, camera); scene.remove(tmpG); t.mesh.geometry.dispose(); pr.mesh.geometry.dispose();
     // 11-29 夜进战斗后补：只编上面这几样不够，香炉、梅瓶第一下出手和第一次开釉火、封罐各卡 120–150 毫秒（火、烟、雪块、水、冰、地面补光都是第一次用才编）。
     // 所以每种出手、技能、冰甲都在镜头外（-30, -30）演一遍，边推时间边编译，演完全部清掉
@@ -768,6 +784,7 @@ export function createPorcelainFx(scene, camera, { scale = 1, floorAt = () => 0,
     W.skill('fengguan', { at: o.from, base: far, glaze: 'qinghua', key: '_warm', radius: 3, dur: 1.5 });
     W.skill('youhuo', { at: o.from, glaze: 'qinghua', key: '_warm', dur: 1.5 });
     W.aura({ at: far, r: 1.5, got: [at(1, 0, 0)] }); W.shieldBreak({ at: at(1, 0.2, 0), r: 0.3 }); W.split({ at: at(1, 0.25, 0), r: 0.4, kids: [at(1.5, 0, 0)] });
+    SP.rehearse((x, y, z) => new THREE.Vector3(far.x + x, y, far.z + z));      // 第二关春潮：扔泥、跳、长节
     const ice = makeIceShell(); ice.position.copy(far); group.add(ice);
     for (let i = 0; i < 75; i++) {                 // 推 2.5 秒（特效时间），命中以后才冒出来的东西也编到
       update(1 / 30);
@@ -782,16 +799,18 @@ export function createPorcelainFx(scene, camera, { scale = 1, floorAt = () => 0,
   function prepare(list) { for (const u of list || []) if (u && SHARD_KINDS.has(u.kind)) mats(u.glaze, u.kind); }
   function update(dt) {
     for (let i = live.length - 1; i >= 0; i--) if (!live[i].update(dt)) live.splice(i, 1);
+    SP.update(dt);
     updatePools(); updateBlobs();
   }
   function clear() {
     live.length = 0; while (group.children.length) kill(group.children[0]);
     for (const o of pools) { o.L.intensity = 0; o.busy = false; o.pool.visible = false; }
-    casters.length = 0; blobs.count = 0; quiets.length = 0; W.reset();
+    casters.length = 0; blobs.count = 0; quiets.length = 0; W.reset(); SP.reset();
   }
   return {
     attack, warm, prepare, update, clear,
     play: W.play, heal: W.heal, skill: W.skill, endSkill: W.endSkill, aura: W.aura, shieldBreak: W.shieldBreak, split: W.split,
+    spring: SP,                                    // 第二关春潮（fx_spring3d.js 开头有接口）
     // 地上补光开关（近看机位有真的雪地网格，点光源直接照得到，就关掉）
     setGroundLight(on) { groundLight = !!on; },
     // 画面只渲染了底图的一部分时（试验页的「放大」），告诉补光取底图哪一块：x, y 从左下角算，都是 0..1

@@ -11,6 +11,7 @@
   let timers = [], seedRng = null;
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
   const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+  let playSeq = 0;                                       // 第几次开匣钵，首抽指引用来判断还是不是同一次
   const rnd = () => (seedRng || Math.random)();
 
   function idleHTML(d) {
@@ -36,7 +37,7 @@
     el.innerHTML = `<div class="world"><div class="bgw"><img class="bg" src="assets/ui/bg/tiaopi.webp" alt=""></div><div class="shade"></div><div class="dim"></div>
       <div class="sags"></div><div class="cards"></div></div>
       ${idleHTML(d)}<div class="flash"></div>
-      <div class="resui" style="opacity:0;visibility:hidden"><div class="reveal-title"><h2>开坯</h2><p></p></div>
+      <div class="resui" style="opacity:0;visibility:hidden"><div class="topl"><button class="round glassy" data-back="home" aria-label="返回"><svg class="icon back"><use href="#i-back"/></svg></button></div><div class="reveal-title"><h2>开坯</h2><p></p></div>
         <div class="tp-res-btns"><button class="btn ghost" data-codex>图鉴</button><button class="btn ghost" data-again>再挑十次</button><button class="btn" data-tokiln>去烧窑</button></div><div class="tp-hint">点卡片看它是干什么的</div></div>
       <button class="skip glassy" style="display:none">跳过 ›</button>
       <div class="show"><img class="bg" alt=""><div class="sx"><div class="crumb"></div><h2></h2><div class="bigstars"></div><div class="line">原胚 · 还没上釉 · 去烧窑定釉色</div><div class="yuseal">御窑坯</div></div><div class="hint">点一下继续</div></div>`;
@@ -181,17 +182,21 @@
     // ⑧ 结果标题和按钮
     const first = items.length === 10 && BXY.Save.data.gacha.pulls === 10;
     // 第一次十连：金特写看完以后，师傅带着认卡（新手指引）
-    el._afterShows = first ? () => setTimeout(() => BXY.Guide.afterFirstPull(el), 400) : null;
+    // 400ms 里已经离开挑坯、或者又挑了一次，就不弹了（不然指引会盖在下一次开匣钵上，11-30 走查试玩包发现）
+    const seq = ++playSeq;
+    el._afterShows = first ? () => setTimeout(() => { if (el.isConnected && seq === playSeq) BXY.Guide.afterFirstPull(el); }, 400) : null;
     $(".reveal-title p", resui).textContent = `${n === 10 ? "十连" : "单抽"} · 得原胚 ${n} 只 · 去烧窑定釉色`;
     $("[data-again]", resui).textContent = n === 10 ? "再挑十次" : "再挑一次";
-    resui.style.visibility = "visible";
+    // 结果按钮等淡入时才能点：原来一开抽就 visible，动画里看不见也点得到，
+    // 评委等动画时随手点屏幕下方会再扣 3000 银两抽一次、或者直接跳去烧窑（11-30 走查试玩包发现）
+    later(T.flip - 300, () => { resui.style.visibility = "visible"; });
     anim(resui, [{ opacity: 0 }, { opacity: 1 }], { delay: T.flip - 300, duration: 500 });
     anim(skip, [{ opacity: 1 }, { opacity: 0 }], { delay: T.end - 300, duration: 200 });
     later(T.end, () => { skip.style.display = "none"; showSixes(el, items, 0); });
     skip.onclick = () => finish(el, items);
     $("[data-again]", resui).onclick = e => { const d = BXY.Save.data; if (d.wallet.silver < (n === 10 ? P.COST.ten : P.COST.one)) { toast("银两不够"); return; } pull(el, n, pt(e)); };
     $("[data-tokiln]", resui).onclick = e => go("kiln", {}, pt(e));
-    if (freezeAt != null) { clearTimers(); el.getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = freezeAt; }); }
+    if (freezeAt != null) { clearTimers(); resui.style.visibility = freezeAt >= T.flip - 300 ? "visible" : "hidden"; el.getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = freezeAt; }); }
   }
 
   // 跳过：动画全部走完，但出金特写照样演（别人家抽卡的通行做法）
@@ -200,6 +205,7 @@
     el.getAnimations({ subtree: true }).forEach(a => { if (a.effect && a.effect.getComputedTiming().endTime !== Infinity) a.finish(); });
     $$(".card", el).forEach(c => c.classList.add("shown"));
     $(".skip", el).style.display = "none";
+    $(".resui", el).style.visibility = "visible";        // 上面 clearTimers 把「按钮可点」那一下也清了，这里补上
     showSixes(el, items, 0);
   }
 
@@ -212,7 +218,7 @@
     show.getAnimations({ subtree: true }).forEach(a => a.cancel());
     $$(".dust", show).forEach(d => d.remove());
     const img = $(".bg", show); img.src = SHOW[p.kind] || P.cardArt(p.kind); img.classList.toggle("contain", !SHOW[p.kind]);
-    $(".crumb", show).textContent = `御窑坯 · ${P.ROLES[K.role].name} · ${P.ROLES[K.role].place === "high" ? "高台" : "地面"}`;
+    $(".crumb", show).textContent = `御窑坯 · ${P.ROLES[K.role].name} · ${BXY.UI.placeOf(p.kind) === "high" ? "高台" : "地面"}`;   // 站位按器型（11-30 灯笼尊站路上）
     $("h2", show).textContent = K.name + "坯";
     $(".bigstars", show).innerHTML = BXY.Card.STARS(6);
     const S = 0;

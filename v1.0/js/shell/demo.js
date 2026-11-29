@@ -43,17 +43,22 @@
     let st = Object.assign({ mode: "atk" }, opts), w = null, raf = 0, last = performance.now(), alive = true;
     function build() {
       const p = pieceOf(st), K = P.KINDS[p.kind], role = K.role, R = PD().roles[role], s = P.stats(p);
-      const ground = R.place === "ground";
+      const ground = BXY.UI.placeOf(p.kind) === "ground";   // 站位按器型（11-30 灯笼尊是狙击但站路上）
       // 普攻、范围、小技能按器型（11-29 夜总控：器型个性，数在 porcelain_data.js 的 attackOf / rangeOf / skillOf）
       const A = (PD().attackOf && PD().attackOf(p.kind)) || {}, sk = PD().skillOf ? PD().skillOf(p.kind) : PD().skills[R.skill];
       const range = PD().rangeOf ? PD().rangeOf(p.kind) : R.range;
       const taunt = st.mode === "skill" && sk && sk.radius;   // 将军罐「封罐」：前面放一件香炉挡寒潮，看寒潮改打将军罐
-      const U = { col: ground ? (taunt ? 3 : 5) : 1, row: 1, kind: p.kind, img: img(glazedImg(p.kind, p.glaze)), role, R, A, ground, glaze: p.glaze,
+      // 灯笼尊站第 4 列：扇形（4–7 列）前面留一段路，看得出它先打还没被挡住、正往窑门走的；长焰再往前长到第 9 列
+      const U = { col: ground ? (taunt ? 3 : A.groundOnly ? 4 : 5) : 1, row: 1, kind: p.kind, name: K.name, img: img(glazedImg(p.kind, p.glaze)), role, R, A, ground, glaze: p.glaze,
         atk: s.atk, def: s.def, hp: s.hp, maxhp: s.hp, itv: s.interval, block: s.block, dmg: R.dmgType === "arts" ? "arts" : R.dmgType === "heal" ? "heal" : "phys",
         cd: .8, sp: 0, on: 0, lunge: 0, flash: 0, sk, ult: PD().skills[R.ult], stage: 0, stage3Left: 0 };
       U.sp = st.mode === "skill" ? (U.sk.spInit || 0) : 0;
       U.range = range.map(([f, sd]) => [U.col + f, U.row + sd]).filter(([c, r]) => c >= 0 && c < COLS && r >= 0 && r < 3);
       U.rangeSet = new Set(U.range.map(c => c.join(",")));
+      // 长焰、拉坯（11-30「蓄满放大」，同 sim.js）：技能带 range 的，攒满后下一下打这片大范围里的全部地面寒潮
+      U.bigRange = sk && sk.range ? sk.range.map(([f, sd]) => [U.col + f, U.row + sd]).filter(([c, r]) => c >= 0 && c < COLS && r >= 0 && r < 3) : null;
+      U.bigSet = U.bigRange ? new Set(U.bigRange.map(c => c.join(","))) : null;
+      U.flame = ground && A.groundOnly;   // 灯笼尊：站路上往前喷火（不是近身砍）
       const allies = [];
       const ally = (k, c, g, hpK) => { const a = P.stats({ kind: k, level: 1, grade: "zhengpin", fire: "ping", glaze: g });
         allies.push({ col: c, row: 1, kind: k, img: img(glazedImg(k, g)), atk: a.atk, def: a.def, hp: Math.round(a.hp * hpK), maxhp: a.hp, itv: PD().kinds[k].base.interval, cd: 1, block: PD().roles[PD().kinds[k].role].block, lunge: 0, flash: 0, shield: 0, ally: true }); };
@@ -61,7 +66,7 @@
       if (taunt) ally("xianglu", 6, "tonghong", 1);
       w = { U, allies, foes: [], shots: [], fx: [], texts: [], t: 0, spawnT: .3, spawnI: 0, ultT: 2.6, fire: 10, hurtT: 9, fid: 0 };
       const pattern = st.mode === "ult" ? (role === "guard" ? ["youshuang", "youshuang", "dongxiabing", "youshuang"] : ["youshuang", "youshuang", "youshuang", "youshuang"])
-        : role === "sniper" || role === "caster" ? ["youshuang", "feihuiya", "youshuang", "youshuang"] : ["youshuang", "youshuang", "youshuang"];
+        : role === "sniper" || role === "caster" || A.groundOnly ? ["youshuang", "feihuiya", "youshuang", "youshuang"] : ["youshuang", "youshuang", "youshuang"];   // 只打地面的也放一只飞的，看它不打
       w.pattern = pattern;
     }
     function spawn(kind) {
@@ -125,7 +130,42 @@
     function shoot(U, f, mul, delay, sp) {
       const [x0, y0] = [cx(U.col), cy(U.row) - 30], [x1, y1] = fpos(f);
       const dur = U.dmg === "arts" ? .38 : .16;
-      w.shots.push({ x0, y0, f, t: -(delay || 0), dur, arts: U.dmg === "arts", color: GLAZE_C[U.glaze] || "#FFF1DC", hit: () => strike(U, f, mul, sp) });
+      if (U.flame) flameTo(x0 + 14, y0 + 6, x1, y1 - 10, .3);   // 灯笼尊：从尊口喷一口火
+      w.shots.push({ x0, y0, f, t: -(delay || 0), dur, arts: U.dmg === "arts", color: U.flame ? "#FFB060" : GLAZE_C[U.glaze] || "#FFF1DC", hit: () => strike(U, f, mul, sp) });
+    }
+    // 一口窑火：尊口到目标的一道渐变火舌
+    function flameTo(x0, y0, x1, y1, life) {
+      w.fx.push({ t: 0, life, draw(k) {
+        const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0) * Math.min(1, k * 2.5), wd = 10 + 14 * k;
+        ctx.save(); ctx.translate(x0, y0); ctx.rotate(a); ctx.globalAlpha = 1 - k;
+        const g = ctx.createLinearGradient(0, 0, L, 0); g.addColorStop(0, "rgba(255,240,190,.95)"); g.addColorStop(.5, "rgba(255,150,60,.85)"); g.addColorStop(1, "rgba(230,70,30,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(L, -wd); ctx.lineTo(L, wd); ctx.lineTo(0, 4); ctx.closePath(); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1; } });
+    }
+    // 一下打一片（11-30 新瓷器，同 sim.js）：釉的被动按离窑门最近的那只算，其余的吃同样的伤害
+    function hitMany(U, L, mul) {
+      const main = L.slice().sort((a, b) => b.s - a.s)[0];
+      L.forEach(o => { if (o === main) strike(U, o, mul); else hurt(o, dmgTo(U.atk * (mul || 1), U.dmg, o.def, o.res), "#FFF1DC"); });
+    }
+    // 青花大盘「盘旋」：盘子绕台子转一圈（big：拉坯，甩远一圈），转完这一圈里的地面寒潮每只都挨一下
+    function orbit(U, L, mul, big) {
+      const r = (big ? 2.05 : 1.05) * T, x0 = cx(U.col), y0 = cy(U.row) - 18, c = GLAZE_C[U.glaze] || "#DCE8FF";
+      w.fx.push({ t: 0, life: .5, draw(k) {
+        const a = -Math.PI / 2 + k * Math.PI * 2, px = x0 + Math.cos(a) * r, py = y0 + Math.sin(a) * r * .62;
+        ctx.globalAlpha = .5 * (1 - k); ctx.strokeStyle = c; ctx.lineWidth = big ? 5 : 3; ctx.beginPath(); ctx.ellipse(x0, y0, r, r * .62, 0, -Math.PI / 2, a); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.fillStyle = "#F4F7FF"; ctx.strokeStyle = "#3E6FC4"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.ellipse(px, py, 12, 7, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(px, py, 5, 3, 0, 0, 7); ctx.stroke(); } });
+      w.shots.push({ t: 0, dur: .4, nodraw: true, hit: () => hitMany(U, L.filter(o => !o.dead), mul) });
+    }
+    // 长焰、拉坯攒满了，这一下打大范围里的全部地面寒潮（大范围里没有就不放，技力留着）
+    function bigHit(U, L) {
+      const sk = U.sk; U.sp = 0; U.flash = .4;
+      text(cx(U.col), cy(U.row) - 88, sk.name, "#FFE7C0", true);
+      if (U.A.all) { orbit(U, L, sk.mul || 1, true); return; }
+      w.fx.push({ t: 0, life: .7, draw(k) { U.bigRange.forEach(([c, r]) => { if (MAP[r][c] !== "R") return; const x = OX + c * T, y = OY + r * T, fl = .5 + .5 * Math.sin(w.t * 14 + c * 2);
+        const g = ctx.createLinearGradient(x, y + T, x, y); g.addColorStop(0, `rgba(255,110,40,${(.6 + .25 * fl) * (1 - k)})`); g.addColorStop(1, "rgba(255,200,90,0)"); ctx.fillStyle = g; ctx.fillRect(x + 2, y + 2, T - 4, T - 4); }); } });
+      const far = U.bigRange.filter(([c, r]) => MAP[r][c] === "R").reduce((a, b) => (b[0] > a[0] ? b : a), [U.col, U.row]);
+      flameTo(cx(U.col) + 14, cy(U.row) - 24, cx(far[0]) + T * .4, cy(far[1]) - 10, .6);
+      hitMany(U, L, sk.mul || 1);
     }
     // 一下普攻按器型打：天球瓶三段轮着来（满弦时连着三段「绽」），将军罐同时打所有挡住的，其余打一只
     function attack(U, f) {
@@ -137,7 +177,8 @@
         text(cx(U.col), cy(U.row) - 70, ["一段", "二段", "三段 · 绽"][i], i === 2 ? "#FFE2A6" : "#C9D6F2", i === 2);
         return;
       }
-      if (U.ground) {
+      if (A.all) { orbit(U, living().filter(o => !o.fly && inRange(o)), 1, false); return; }   // 青花大盘：一圈全打
+      if (U.ground && !U.flame) {
         const tg = A.allBlocked && blockedBy(U).length > 1 ? blockedBy(U) : [f];
         tg.forEach(t => { strike(U, t); const [x, y] = fpos(t); slash(x, y); });
         return;
@@ -145,8 +186,9 @@
       shoot(U, f);
     }
     function pickTarget(U) {
-      const R = U.R, L = living().filter(f => inRange(f) && (!f.fly || R.canHitFlying));
+      const R = U.R, A = U.A || {}, L = living().filter(f => inRange(f) && (A.groundOnly ? !f.fly : (!f.fly || R.canHitFlying)));   // groundOnly：不打飞的（11-30）
       if (!L.length) return null;
+      if (A.leakFirst) return L.sort((a, b) => ((a.blocker ? 1 : 0) - (b.blocker ? 1 : 0)) || b.s - a.s)[0];   // 灯笼尊「照路」：先打没被挡住的，再打离窑门近的
       if (R.target === "flying-first") { const fl = L.filter(f => f.fly); if (fl.length) return fl[0]; }
       return L.sort((a, b) => b.s - a.s)[0];
     }
@@ -196,7 +238,8 @@
       w.foes = w.foes.filter(f => !f.dead || f.fade > 0);
       // 技能：技力、开技能
       if (mode === "skill") {
-        if (U.on > 0) { U.on -= dt; if (U.on <= 0) U.sp = 0; }
+        if (U.bigSet) U.sp = Math.min(U.sk.spCost, U.sp + dt * SP_FAST);   // 长焰、拉坯：攒满就等着，下一下出手时看大范围里有没有地面寒潮
+        else if (U.on > 0) { U.on -= dt; if (U.on <= 0) U.sp = 0; }
         else if (U.sk.spBy === "time") { U.sp += dt * SP_FAST; if (U.sp >= U.sk.spCost) castSkill(); }
       }
       // 大招
@@ -211,8 +254,10 @@
         // 医疗的演示：隔一阵寒气扑一下，队友掉血，看奶得回来
         w.hurtT -= dt; if (w.hurtT <= 0) { w.hurtT = 9; w.allies.forEach(a => { a.hp = Math.max(a.maxhp * .3, a.hp - a.maxhp * .45); a.flash = .3; text(cx(a.col), cy(a.row) - 50, "寒气扑面", "#BFE6FF", true); }); }
       } else if (U.cd <= 0) {
-        const f = U.ground ? (blockedBy(U)[0] || pickTarget(U)) : pickTarget(U);
-        if (f) {
+        const big = mode === "skill" && U.bigSet && U.sp >= U.sk.spCost ? living().filter(o => !o.fly && U.bigSet.has(cellOf(o).join(","))) : [];
+        const f = big.length ? null : U.ground && !U.flame ? (blockedBy(U)[0] || pickTarget(U)) : pickTarget(U);   // 灯笼尊不先打挡住的（照路）
+        if (big.length) { U.cd = U.itv; U.lunge = .18; bigHit(U, big); }
+        else if (f) {
           U.cd = U.itv; U.lunge = .18;
           let burstN = 0;
           // 出手攒技力的小技能：连珠（攒够下一下连打几次）、满弦（攒满 6 下，接下来 3 下都打三段）；满弦打着的时候不攒
@@ -253,6 +298,7 @@
           f.blocker = null; f.passed = false; f.s = Math.max(0, f.s - 1); [f.x, f.y] = along(f.s); f.stunT = 2.5; });
       }
       if (U.role === "sniper") { w.beam = .9; living().forEach(f => { if (Math.abs(f.y - U.row) < .45 && f.x > U.col) hurt(f, f.maxhp * .7, null, false); }); }
+      if (U.role === "jianke") ring(cx(U.col), cy(U.row) - 18, T * 2.1, "rgba(160,200,255,.9)", .8, 5);   // 辘轳千转（11-30）：周围两圈一直挨打，数还没定
       if (U.role === "medic") { ring(cx(U.col), cy(U.row) - 10, T * 3, "rgba(159,230,192,.9)", 1, 6); w.allies.forEach(a => { if (Math.hypot(a.col - U.col, a.row - U.row) <= 3) { const amt = a.maxhp * .5; a.hp = Math.min(a.maxhp, a.hp + amt); text(cx(a.col), cy(a.row) - 58, "回一半", "#9FE6C0", true); sparks(cx(a.col), cy(a.row) - 20, "#BFF5D6", 18); } }); }
     }
     let tick = 0;
@@ -261,6 +307,7 @@
       tick -= dt; if (tick > 0) return; tick = .5;
       if (U.role === "vanguard") living().forEach(f => { if (!f.fly && f.x >= U.col + .5 && f.x <= U.col + 2.6) { hurt(f, f.maxhp * .07, null, false); f.burnT = .6; } });
       if (U.role === "caster") living().forEach(f => { const dx = f.x - U.col, dy = f.y - U.row, d = Math.hypot(dx, dy); if (dx > 0 && d <= 4.2 && Math.abs(Math.atan2(dy, dx)) < .62) hurt(f, f.maxhp * .08, null, false); });
+      if (U.role === "jianke") living().forEach(f => { if (!f.fly && Math.abs(f.x - U.col) <= 2.5 && Math.abs(f.y - U.row) <= 2.5) hurt(f, f.maxhp * .07, null, false); });
     }
     // ---------------- 画 ----------------
     function draw() {
@@ -276,8 +323,11 @@
       // 攻击范围：一直亮着，边框加呼吸
       const rc = U.dmg === "heal" ? "159,230,192" : "255,170,90";
       U.range.forEach(([c, r]) => { const x = OX + c * T, y = OY + r * T; ctx.fillStyle = `rgba(${rc},${.16 + .1 * pulse})`; ctx.fillRect(x + 2, y + 2, T - 4, T - 4); ctx.strokeStyle = `rgba(${rc},${.55 + .35 * pulse})`; ctx.lineWidth = 2; ctx.strokeRect(x + 3, y + 3, T - 6, T - 6); });
-      // 有寒潮的范围格变红
-      living().forEach(f => { if (U.dmg !== "heal" && inRange(f)) { const [c, r] = cellOf(f); ctx.fillStyle = "rgba(255,90,70,.22)"; ctx.fillRect(OX + c * T + 2, OY + r * T + 2, T - 4, T - 4); } });
+      // 长焰、拉坯的大范围：虚线格（攒满后下一下打这里）
+      if (st.mode === "skill" && U.bigRange) { ctx.setLineDash([5, 4]); ctx.strokeStyle = `rgba(${rc},${.35 + .3 * (U.sp >= U.sk.spCost ? pulse : 0)})`; ctx.lineWidth = 2;
+        U.bigRange.forEach(([c, r]) => { if (!U.rangeSet.has(c + "," + r)) ctx.strokeRect(OX + c * T + 3, OY + r * T + 3, T - 6, T - 6); }); ctx.setLineDash([]); }
+      // 有寒潮的范围格变红（只打地面的，飞过去的不算）
+      living().forEach(f => { if (U.dmg !== "heal" && inRange(f) && !(U.A && U.A.groundOnly && f.fly)) { const [c, r] = cellOf(f); ctx.fillStyle = "rgba(255,90,70,.22)"; ctx.fillRect(OX + c * T + 2, OY + r * T + 2, T - 4, T - 4); } });
       // 窑门
       const gx = OX - 18, gy = cy(2);
       const gg = ctx.createRadialGradient(gx, gy, 2, gx, gy, 40); gg.addColorStop(0, "rgba(255,200,120,.95)"); gg.addColorStop(1, "rgba(255,120,40,0)");
@@ -286,6 +336,8 @@
       // 大招的地面效果
       if (w.ultOn > 0 && U.role === "vanguard") for (let c = U.col + 1; c <= U.col + 2; c++) for (let r = 0; r < 3; r++) { const x = OX + c * T, y = OY + r * T, fl = .5 + .5 * Math.sin(w.t * 12 + c * 2 + r); const g = ctx.createLinearGradient(x, y + T, x, y); g.addColorStop(0, `rgba(255,110,40,${.55 + .25 * fl})`); g.addColorStop(1, "rgba(255,200,90,0)"); ctx.fillStyle = g; ctx.fillRect(x + 2, y + 2, T - 4, T - 4); }
       if (w.ultOn > 0 && U.role === "caster") { ctx.save(); ctx.translate(cx(U.col), cy(U.row)); for (let i = 0; i < 4; i++) { const k = ((w.t * .8 + i / 4) % 1); ctx.strokeStyle = `rgba(150,210,255,${.7 * (1 - k)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, T * 4.2 * k + 10, -.62, .62); ctx.stroke(); } ctx.fillStyle = "rgba(120,190,255,.14)"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, T * 4.2, -.62, .62); ctx.closePath(); ctx.fill(); ctx.restore(); }
+      if (w.ultOn > 0 && U.role === "jianke") { const x0 = cx(U.col), y0 = cy(U.row) - 18; for (let i = 0; i < 3; i++) { const a = w.t * 5 + i * 2.09, r = T * (1.1 + .9 * ((i % 2) ? 1 : .5));
+        ctx.fillStyle = "#F4F7FF"; ctx.strokeStyle = "#3E6FC4"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(x0 + Math.cos(a) * r, y0 + Math.sin(a) * r * .62, 12, 7, 0, 0, 7); ctx.fill(); ctx.stroke(); } }
       if (w.beam > 0) { const k = w.beam; ctx.fillStyle = `rgba(255,240,200,${k})`; ctx.fillRect(cx(U.col), cy(U.row) - 4 - 8 * k, W, 8 + 16 * k); ctx.fillStyle = `rgba(110,160,240,${k * .6})`; ctx.fillRect(cx(U.col), cy(U.row) - 14 - 12 * k, W, 28 + 24 * k); w.beam -= 1 / 60; }
       // 寒潮（按纵向排序）
       const draws = [];
@@ -293,7 +345,7 @@
       [U, ...w.allies].forEach(u => draws.push({ y: u.row + .01, fn: () => drawUnit(u, u === U) }));
       draws.sort((a, b) => a.y - b.y).forEach(d => d.fn());
       // 弹道
-      w.shots.forEach(s => { if (s.t < 0) return; const k = Math.min(1, s.t / s.dur); const [x1, y1] = s.ally ? [cx(s.ally.col), cy(s.ally.row) - 26] : fpos(s.f); const x = s.x0 + (x1 - s.x0) * k, y = s.y0 + (y1 - 10 - s.y0) * k - (s.heal ? Math.sin(k * Math.PI) * 30 : 0);
+      w.shots.forEach(s => { if (s.t < 0 || s.nodraw) return; const k = Math.min(1, s.t / s.dur); const [x1, y1] = s.ally ? [cx(s.ally.col), cy(s.ally.row) - 26] : fpos(s.f); const x = s.x0 + (x1 - s.x0) * k, y = s.y0 + (y1 - 10 - s.y0) * k - (s.heal ? Math.sin(k * Math.PI) * 30 : 0);
         ctx.fillStyle = s.color; ctx.shadowColor = s.color; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(x, y, s.arts ? 7 * (U.on > 0 ? 1.4 : 1) : s.heal ? 6 : 4, 0, 7); ctx.fill();
         if (!s.arts && !s.heal) { ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - (x1 - s.x0) * .12, y - (y1 - s.y0) * .12); ctx.stroke(); }
         ctx.shadowBlur = 0; });
@@ -337,15 +389,19 @@
         if (dw > 66) { dh *= 66 / dw; dw = 66; }
         if (u.flash > 0) ctx.filter = "brightness(1.5)";
         ctx.drawImage(im, x - dw / 2, y + 3 - dh, dw, dh); ctx.filter = "none";
+      } else if (main && im.complete) {   // 还没有小图的（11-30 新瓷器，模型没做）：画个占位的器身 + 名字的头一个字
+        ctx.fillStyle = "rgba(220,228,245,.92)"; ctx.strokeStyle = GLAZE_C[w.U.glaze] || "#9FB4E0"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(x, y - 30, 22, 30, 0, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#1E2A44"; ctx.font = '600 22px "LXGW WenKai", KaiTi, serif'; ctx.textAlign = "center"; ctx.fillText((u.name || "?")[0], x, y - 22);
       }
-      if (main) {   // 朝向小箭头
+      if (main && w.U.role !== "jianke") {   // 朝向小箭头（剑客的范围是台子一圈，不看朝向，不画）
         ctx.fillStyle = "rgba(255,226,180,.9)"; ctx.beginPath(); ctx.moveTo(x + 30, y - 6); ctx.lineTo(x + 22, y - 11); ctx.lineTo(x + 22, y - 1); ctx.fill();
       }
       if (!main || w.U.ground || w.U.dmg === "heal") bar(x, y + 4, 44, u.hp / u.maxhp, "#7FD39B");
       if (main && st.mode === "skill") {
         const sk = w.U.sk, k = w.U.on > 0 ? w.U.on / SKILL_DUR : w.U.sp / sk.spCost;
         bar(x, y + 12, 44, k, w.U.on > 0 ? "#FFD27A" : "#7FB6FF");
-        ctx.font = '12px "LXGW WenKai", serif'; ctx.textAlign = "center"; ctx.fillStyle = "#C9D6F2"; ctx.fillText(w.U.on > 0 ? sk.name + "中" : w.U.stage3Left > 0 ? `${sk.name} 还剩 ${w.U.stage3Left} 下` : sk.spBy === "attack" ? `出手 ${Math.min(w.U.sp, sk.spCost)}/${sk.spCost}` : "技力", x, y + 30);
+        ctx.font = '12px "LXGW WenKai", serif'; ctx.textAlign = "center"; ctx.fillStyle = "#C9D6F2"; ctx.fillText(w.U.on > 0 ? sk.name + "中" : w.U.bigSet && w.U.sp >= sk.spCost ? sk.name + "攒满" : w.U.stage3Left > 0 ? `${sk.name} 还剩 ${w.U.stage3Left} 下` : sk.spBy === "attack" ? `出手 ${Math.min(w.U.sp, sk.spCost)}/${sk.spCost}` : "技力", x, y + 30);
       }
     }
     function frame(now) {
@@ -390,13 +446,13 @@
       if (R.dmgType === "heal") return `<p><b>普攻 · ${A ? A.name : "治疗"}</b>每 ${sec(s.interval)}${A ? A.note : "奶一次范围里血量比例最低的一件瓷器"}，回 <em>${s.atk}</em> 生命。不打寒潮。</p>
         <p><b>釉 · ${G.name}「${tt.name}」</b>${tt.desc}。</p>`;
       const rows = ["youshuang", "feihuiya", "dongxiabing"].map(k => {
-        const e = EN(k), canHit = !e.fly || R.canHitFlying;
-        if (!canHit) return `<li><span>${e.name}</span><i>打不到（会飞，只有狙击和术师打得到）</i></li>`;
+        const e = EN(k), canHit = !e.fly || (R.canHitFlying && !(A && A.groundOnly));
+        if (!canHit) return `<li><span>${e.name}</span><i>${A && A.groundOnly ? "打不到（只打地面）" : "打不到（会飞，只有狙击和术师打得到）"}</i></li>`;
         const h = hitsTo(s.atk, type, e);
         return `<li><span>${e.name}</span>${e.shell ? `带壳每下 <em>${h.d1}</em>，破壳后 <em>${h.d2}</em>` : `每下 <em>${h.d1}</em>`} · ${h.n} 下打掉（约 ${sec(h.n * s.interval)}）</li>`;
       }).join("");
       // 站位按职业，怎么打按器型（梅瓶一条直线、天球瓶三段、将军罐同时打挡住的……）；器型没写的照职业的老说法
-      const where = R.place === "ground" ? `站在路上，挡 ${s.block} 只寒潮` : "站在高台";
+      const where = BXY.UI.placeOf(p.kind) === "ground" ? `站在路上，挡 ${s.block} 只寒潮` : "站在高台";   // 站位按器型（11-30 灯笼尊）
       const how = A ? `${where}。${A.note}` : { vanguard: "站在路上，挡住 2 只寒潮，先打挡住的", guard: "站在路上，挡住 3 只寒潮，皮厚", sniper: "站在高台，打前方 4×3 格，先打飞的", caster: "站在高台，法术伤害不看防御，打中的周围半格也挨同样的伤害" }[role];
       return `<p><b>普攻${A ? " · " + A.name : ""}</b>${how}。攻击 <em>${s.atk}</em>，每 ${sec(s.interval)}一下，${type === "arts" ? "法术伤害（看法抗）" : "物理伤害（减去防御）"}。</p><ul class="hits">${rows}</ul>
         <p><b>釉 · ${G.name}「${tt.name}」</b>${tt.desc}。</p>`;
@@ -410,8 +466,11 @@
         lianzhu: `下一下连打 ${sk.hits} 次，每次 <em>${hitsTo(s.atk, type, EN("youshuang")).d1}</em>（对游霜）`, youhuo: `${sk.duration} 秒内攻击 ×${sk.atkMul}（${s.atk} → <em>${Math.round(s.atk * sk.atkMul)}</em>）`,
         ganlu: `${sk.duration} 秒内每次同时奶 ${sk.targets} 件`,
         manxian: st3 ? `接下来 ${sk.stage3} 下都按三段「绽」打：主目标 <em>${Math.round(s.atk * st3.mul)}</em>（攻击 ×${st3.mul}），${st3.splash.radius} 格内溅射 ×${st3.splash.mul}` : sk.note,
-        fengguan: `${sk.duration} 秒内，${sk.radius} 格内被别的瓷器挡住的寒潮都改打将军罐（演示里前面放了一件香炉挡路）` }[id] || sk.note;
-      return `<p><b>小技能 · ${sk.name}</b>${spT}，${how}：${eff}。</p><p class="dnote">演示里技力回得快、技能只开 ${SKILL_DUR} 秒，方便看。1 级就有。</p>`;
+        fengguan: `${sk.duration} 秒内，${sk.radius} 格内被别的瓷器挡住的寒潮都改打将军罐（演示里前面放了一件香炉挡路）`,
+        // 11-30「蓄满放大」：攒满了先看大范围（虚线格）里有没有地面寒潮，有就这一下全打，没有就先攒着
+        changyan: `攒满后的下一下，加长的扇形（虚线格）里有地面寒潮，就喷一道长焰，每只都烧一下（攻击 ×${sk.mul}）；没有就先攒着`,
+        lapi: `攒满后的下一圈，周围两圈（虚线格）里有地面寒潮，就甩远一圈，每只都挨一下（攻击 ×${sk.mul}）；没有就先攒着` }[id] || sk.note;
+      return `<p><b>小技能 · ${sk.name}</b>${spT}，${how}：${eff}。</p><p class="dnote">演示里技力回得快${sk.range ? "" : `、技能只开 ${SKILL_DUR} 秒`}，方便看。1 级就有。</p>`;
     }
     const u = PD().skills[R.ult];
     return `<p><b>三级大招 · ${u.name}</b>${u.note}。</p><p class="dnote">第三烧（3 级）解锁。大招的数还在定，演示只看效果。</p>`;

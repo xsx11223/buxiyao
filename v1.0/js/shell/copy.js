@@ -1,4 +1,4 @@
-// 自动生成，别手改：python tools/build_copy.py（来源 文案_烧窑与指引_v1.md、文案_烧窑与指引_v2.md、文案_烧窑与指引_v3.md、文案_烧窑与指引_v4.md、文案_烧窑与指引_v5.md、文案_烧窑与指引_v6.md，文案由反重力 gemini-4-neon 写）
+// 自动生成，别手改：python tools/build_copy.py（来源 文案_烧窑与指引_v1.md、文案_烧窑与指引_v2.md、文案_烧窑与指引_v3.md、文案_烧窑与指引_v4.md、文案_烧窑与指引_v5.md、文案_烧窑与指引_v6.md、文案_烧窑与指引_v7.md，文案由反重力 gemini-4-neon 写）
 (function () {
   window.BXY = window.BXY || {};
   BXY.COPY = {
@@ -209,6 +209,8 @@
     "stage.modeling": "还有 {n} 种{foe}在建模，先不出场",
     "stage.modeling.all": "{foe}还在建模",
     "master.home.level2": "第一关守住了。开春转暖，第二关春潮就到，多备几件瓷器。",
-    "result.unlock": "{lv} 开放了"
+    "result.unlock": "{lv} 开放了",
+    "role.jianke": "站高台，物理伤，周围 8 格地面寒潮全打，不看朝向也不打会飞的。适合放路口拐角或挡路瓷器旁。",
+    "kind.denglongzun.role": "虽是狙击但站路上，挡 1 只，物理伤，不打会飞的。喷窑火打前方扇形，优先打没被挡住的寒潮。"
   };
 })();

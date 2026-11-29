@@ -6,7 +6,7 @@
   const P = BXY.Porcelain;
   const PD = () => BXY.PorcelainData;
   let root = null, st = null, demo = null;
-  const ROLE_ORDER = ["vanguard", "guard", "sniper", "caster", "medic"];
+  const ROLE_ORDER = ["vanguard", "guard", "sniper", "caster", "jianke", "medic"];   // 11-30 加剑客（青花大盘）
   // 文案由反重力写（js/shell/copy.js），没有时用这里的默认句子
   const T = (k, d) => (BXY.COPY && BXY.COPY[k]) || d;
   const ROLE_DESC = {
@@ -14,8 +14,12 @@
     guard: T("role.guard", "站在路上，挡住 3 只寒潮。血厚、防御高，专门顶住冻匣兵这种硬的。"),
     sniper: T("role.sniper", "站在高台上，打前方 4×3 格。物理伤害，先打飞的，飞灰鸦主要靠它。"),
     caster: T("role.caster", "站在高台上，法术伤害，不看防御只看法抗，冻匣兵的冰壳就怕它；打一下周围半格也挨同样的伤害。"),
-    medic: T("role.medic", "站在高台上，不打寒潮，奶范围里血量比例最低的那件瓷器。")
+    medic: T("role.medic", "站在高台上，不打寒潮，奶范围里血量比例最低的那件瓷器。"),
+    jianke: T("role.jianke", "站在高台上，把台子周围一圈 8 格里的地面寒潮每只都打一下，不看朝向，不打飞的。")
   };
+  // 器型自己的职业说明（11-30 总控：灯笼尊是狙击但站路上，不能套狙击那句「站在高台上」），文案键 kind.<器型>.role
+  const KIND_DESC = { denglongzun: T("kind.denglongzun.role", "狙击里站在路上的一种：挡 1 只寒潮，从尊口往前喷火，先打没被挡住、往窑门走的；不打飞的。") };
+  const roleDesc = kind => KIND_DESC[kind] || ROLE_DESC[P.KINDS[kind].role];
   // 敌人文案里的机制数写成占位符，显示时从关卡数据里填（11-30 总控：数改了文字不用跟着改）。
   //   {def} {shell.defAfter} {aura.every} …：这只敌人在 LevelData 里的字段；{sprout.hold} 这类：冒笋点表里它那一条；
   //   {wave.count}：波次表里它一批最多几只；{role.guard.block}：瓷器职业数据（porcelain_data.js）。填不出的原样留着
@@ -45,17 +49,21 @@
     linpi: { tag: "远程打", traits: ["{ranged.range} 格内打最近的一件瓷器，高台上的也打", "被打中的瓷器受潮 {damp.duration} 秒，出手变慢"], how: "医疗奶一下就解受潮；术师打它不怕它的防御。" },
     sunjiang: { tag: "会长节", traits: ["没被挡住就长节，最多长 {grow.max} 节，每节更硬", "下雨时长得更快", "冒笋点没人站着，就会钻出一只"], how: "早点用重装挡住它，挡住就不长；冒笋点放一件地面瓷器压住。" }
   };
-  // 两段的图：冻匣兵破壳、碎冰团裂成碎冰、泥蛙跳过一次以后干裂
-  const FOE_IMG = { dongxiabing: { po: "dongxiabing_po", arrow: "破壳" }, suibingtuan: { kids: "suibing", arrow: "打掉裂成 {split.count} 只" }, niwa: { po: "niwa_dry", arrow: "跳过一次" } };
+  // 两段的图：冻匣兵破壳、碎冰团裂成碎冰、泥蛙跳过一次以后干裂、淋坯扔泥、笋将长节
+  // a：左边那张另用一个文件（笋将列表里用紧裁的 0 节，并排时用缩到 2 节比例、底对齐的 0 节，才看得出长高了）
+  // 笋将右边那张是 2 节的渲染图；grow.max 改了要重渲一张
+  const FOE_IMG = { dongxiabing: { po: "dongxiabing_po", arrow: "破壳" }, suibingtuan: { kids: "suibing", arrow: "打掉裂成 {split.count} 只" }, niwa: { po: "niwa_dry", arrow: "跳过一次" },
+    linpi: { po: "linpi_ni", arrow: "扔泥" }, sunjiang: { a: "sunjiang_0", po: "sunjiang_2", arrow: "长到 {grow.max} 节" } };
   const FOE_LV = [{ id: "1-1", sea: "w" }, { id: "1-2", sea: "s" }];
   // 有图鉴图的（assets/ui/enemy/，用建模对话拿正式模型渲的单件图裁的）。新敌人的渲染图到了，裁好图再加进来
-  const FOE_ART = new Set(["youshuang", "feihuiya", "dongxiabing", "suibingtuan", "suibing", "shuangling", "niwa"]);
+  const FOE_ART = new Set(["youshuang", "feihuiya", "dongxiabing", "suibingtuan", "suibing", "shuangling", "niwa", "xu_e", "linpi", "sunjiang"]);
 
   function enter(el, params) {
     root = el;
     st = Object.assign({ tab: "porcelain", kind: null, glaze: null, level: 1, mode: "atk", foe: null, from: "home" }, params || {});
     const owned = new Set(BXY.Save.data.porcelains.filter(p => p.level > 0).map(p => p.kind));
-    const kinds = P.poolKinds().slice().sort((a, b) => ROLE_ORDER.indexOf(P.KINDS[a].role) - ROLE_ORDER.indexOf(P.KINDS[b].role) || P.KINDS[a].star - P.KINDS[b].star);
+    // 卡池里的；地址带 newkinds=1 时加上没进池的两种新瓷器（调试用）
+    const kinds = BXY.UI.shownKinds().slice().sort((a, b) => ROLE_ORDER.indexOf(P.KINDS[a].role) - ROLE_ORDER.indexOf(P.KINDS[b].role) || P.KINDS[a].star - P.KINDS[b].star);
     if (!st.kind || !P.KINDS[st.kind]) st.kind = kinds[0];
     if (!st.glaze) st.glaze = P.MATS[P.KINDS[st.kind].mat].jin[0];
     el.innerHTML = `<img class="bg" src="assets/ui/bg/ku_qinghua.webp" alt="" style="filter:blur(22px) brightness(.32)"><div class="cxshade"></div>
@@ -77,20 +85,20 @@
   // ---------------- 瓷器 ----------------
   function porcelainTab(body, kinds, owned) {
     body.innerHTML = `<div class="cxlist">${kinds.map(k => { const K = P.KINDS[k]; return `<button class="cxk r${K.star} ${k === st.kind ? "on" : ""}" data-k="${k}">
-        <img src="assets/ui/porcelain/${k}_${P.MATS[K.mat].jin[0]}.webp" alt=""><span><b>${K.name}</b><i>${"★".repeat(K.star)}</i><small>${P.ROLES[K.role].name}${owned.has(k) ? "" : " · 还没有"}</small></span></button>`; }).join("")}</div>
+        <img src="assets/ui/porcelain/${k}_${P.MATS[K.mat].jin[0]}.webp" alt="" onerror="this.style.visibility='hidden'"><span><b>${K.name}</b><i>${"★".repeat(K.star)}</i><small>${P.ROLES[K.role].name}${owned.has(k) ? "" : " · 还没有"}</small></span></button>`; }).join("")}</div>
       <div class="cxdetail scoop"></div>`;
     $$(".cxk", body).forEach(b => b.addEventListener("click", () => { st.kind = b.dataset.k; st.glaze = P.MATS[P.KINDS[st.kind].mat].jin[0]; $$(".cxk", body).forEach(x => x.classList.toggle("on", x === b)); sfx("tok"); detail(true); }));
     detail();
   }
   function detail(swap) {
-    const box = $(".cxdetail", root), K = P.KINDS[st.kind], role = K.role, RO = P.ROLES[role], R = PD().roles[role];
+    const box = $(".cxdetail", root), K = P.KINDS[st.kind], role = K.role, RO = P.ROLES[role], R = PD().roles[role], place = BXY.UI.placeOf(st.kind);   // 站位按器型（11-30 灯笼尊）
     const piece = { kind: st.kind, level: st.level, grade: "zhengpin", fire: "ping", glaze: st.glaze };
     const lv = [1, 2, 3].map(l => P.stats(Object.assign({}, piece, { level: l })));
     const sk = P.skillOf(st.kind), ult = P.ultOf(st.kind), A = P.attackOf(st.kind);   // 按器型（11-29 夜：天球瓶满弦、将军罐封罐，梅瓶一条直线）
-    box.innerHTML = `<div class="cxhd"><img src="assets/ui/porcelain/${st.kind}_${st.glaze}.webp" alt="">
+    box.innerHTML = `<div class="cxhd"><img src="assets/ui/porcelain/${st.kind}_${st.glaze}.webp" alt="" onerror="this.style.visibility='hidden'">
         <div><div class="crumb r${K.star}">${P.TIERS[K.star].name.replace("坯", "")} · ${"★".repeat(K.star)}</div><h2>${K.name}</h2>
-          <div class="chips"><span class="chip" data-tip="${ROLE_DESC[role]}">${RO.name}</span><span class="chip">${RO.place === "high" ? "放高台" : "放地面（路上）"}</span><span class="chip">${R.dmgType === "heal" ? "治疗" : R.dmgType === "arts" ? "法术伤害" : "物理伤害"}</span>${R.block > 1 ? `<span class="chip">挡 ${R.block} 只</span>` : ""}</div>
-          <p class="rd">${ROLE_DESC[role]}</p></div>
+          <div class="chips"><span class="chip" data-tip="${roleDesc(st.kind)}">${RO.name}</span><span class="chip">${place === "high" ? "放高台" : "放地面（路上）"}</span><span class="chip">${R.dmgType === "heal" ? "治疗" : R.dmgType === "arts" ? "法术伤害" : "物理伤害"}</span>${place === "ground" ? `<span class="chip">挡 ${lv[0].block} 只</span>` : ""}</div>
+          <p class="rd">${roleDesc(st.kind)}</p></div>
         <table class="lvt"><tr><th></th><th>1 级</th><th>2 级</th><th>3 级</th></tr>
           ${[["生命", "hp"], [R.dmgType === "heal" ? "治疗" : "攻击", "atk"], ["防御", "def"], ["部署薪火", "cost"]].map(([n, k]) => `<tr><td>${n}</td>${lv.map((s, i) => `<td class="${i + 1 === st.level ? "on" : ""}">${s[k]}</td>`).join("")}</tr>`).join("")}
           <tr><td colspan="4" class="cap">正品、不带词条的数；出手间隔 ${lv[0].interval} 秒</td></tr></table></div>
@@ -157,7 +165,7 @@
     const box = $(".cxdetail", root), g = groups.find(x => x.ks.includes(st.foe)), k = st.foe, e = g.L.enemies[k];
     const F = foeCopy(k, FOE_DEF[k] || { tag: "", traits: [], how: "" }, g.L), X = FOE_IMG[k], src = n => `assets/ui/enemy/${n}.webp`;
     const one = (n, cls = "") => `<img class="${cls}" src="${src(n)}" alt="" onerror="this.style.visibility='hidden'">`;
-    const art = X && X.po ? `${one(k)}<span class="arrow">${X.arrow}<i>→</i></span>${one(X.po, "po")}`
+    const art = X && X.po ? `${one(X.a || k)}<span class="arrow">${fillFoe(X.arrow, k, g.L)}<i>→</i></span>${one(X.po, "po")}`
       : X && X.kids ? `${one(k)}<span class="arrow">${fillFoe(X.arrow, k, g.L)}<i>→</i></span><span class="kids">${Array.from({ length: Math.min(4, (e.split && e.split.count) || 3) }, (_, i) => one(X.kids, "k" + i)).join("")}</span>`
       : one(k);
     const stat = (n, v) => v == null ? "" : `<div><span>${n}</span><b class="num">${v}</b></div>`;
@@ -186,7 +194,7 @@
     const battle = T("terms.battle", ["薪火：放瓷器要花，开局 10，每秒 +1", "火种：窑门一共 10 颗，寒潮走进窑门就灭，灭光就输", "阻挡：站在路上的瓷器能挡住几只寒潮", "技力：攒满了放小技能", "防御和法抗：防御减物理伤害，法抗减法术伤害", "出手间隔：两下攻击隔几秒，越短越快"]);
     body.innerHTML = `<div class="cxterms">
       ${sec("星级 · 坯从哪个窑口来", `${lead("star", "星越多越难出、底子越好。")}<ul class="tl">${[3, 4, 5, 6].map(s => `<li class="r${s}"><b>${P.TIERS[s].name.replace("坯", "")}</b><i>${"★".repeat(s)}</i><span>${s} 星 · 挑坯出的机会 ${Math.round((rates[s] || 0) * 100)}% · 属性 ×${D.coef.star[s]}</span></li>`).join("")}</ul>`)}
-      ${sec("职业 · 上了战场干什么", `${lead("role", "")}<ul class="tl">${ROLE_ORDER.map(r => `<li><b>${P.ROLES[r].name}</b><span>${ROLE_DESC[r]}</span></li>`).join("")}</ul>`, "wide")}
+      ${sec("职业 · 上了战场干什么", `${lead("role", "")}<ul class="tl">${ROLE_ORDER.filter(r => BXY.UI.shownKinds().some(k => P.KINDS[k].role === r)).map(r => `<li><b>${P.ROLES[r].name}</b><span>${ROLE_DESC[r]}</span></li>`).join("")}</ul>`, "wide")}
       ${sec("成色 · 开窑时各自开出来", `${lead("grade", "")}<ul class="tl">${["shengshao", "zhengpin", "jingpin", "yaobian"].map((g, i) => `<li><b class="g${i}">${P.GRADES[g].name}</b><span>属性 ×${D.coef.grade[g]}${P.KILN.GRADE_AFFIX[g] ? ` · 多 ${P.KILN.GRADE_AFFIX[g]} 条随机词条` : ""}</span></li>`).join("")}</ul><p>词条：攻击 +4～8%、生命 +5～10%、防御 +6～12%、法抗 +5～10、出手快 3～7%、部署薪火 −1。</p>`)}
       ${sec("釉 · 烧出来是什么颜色，带什么被动", `${lead("glaze", "")}<ul class="tl">${Object.keys(P.GLAZES).map(g => { const G = P.GLAZES[g], mats = Object.keys(P.MATS).filter(m => P.MATS[m].jin[0] === g || P.MATS[m].qing[0] === g);
         const from = mats.map(m => `${P.MATS[m].name}${P.MATS[m].jin[0] === g && P.MATS[m].qing[0] === g ? "" : P.MATS[m].jin[0] === g ? "＋" + ((BXY.COPY && BXY.COPY["atmos.jin.name"]) || "还原焰") : "＋" + ((BXY.COPY && BXY.COPY["atmos.qing.name"]) || "氧化焰")}`).join("、");

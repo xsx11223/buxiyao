@@ -58,7 +58,7 @@
     const aff = (p.affixes || []).map(m => `<span class="${P.modGood(m) ? "up" : "dn"}">${P.modText(m, K.role)}</span>`).join("");
     box.innerHTML = `<div class="hero r${K.star}"><img src="${P.img(p)}" alt=""><div class="shine"></div></div>
       <div class="info">
-        <div class="crumb"><span data-tip="${P.TIERS[K.star].name}：${K.star} 星，星越多底子越好">${P.TIERS[K.star].name.replace("坯", "")}</span> · <span data-tip="${BXY.Guide.ROLE_DO[K.role]}">${R.name}</span> · ${R.place === "high" ? "高台" : "地面"}</div>
+        <div class="crumb"><span data-tip="${P.TIERS[K.star].name}：${K.star} 星，星越多底子越好">${P.TIERS[K.star].name.replace("坯", "")}</span> · <span data-tip="${BXY.Guide.roleDo(p.kind)}">${R.name}</span> · ${BXY.UI.placeOf(p.kind) === "high" ? "高台" : "地面"}</div>
         <h2>${P.displayName(p)}</h2>
         <div class="stars r${K.star}">${BXY.Card.STARS(K.star)}</div>
         <div class="chips"><span class="chip lv" data-tip="1 级本烧 ×0.6 · 2 级彩烧 ×0.8 · 3 级第三烧 ×1.0，3 级解锁大招">${p.level} 级 · ${["", "本烧", "彩烧", "第三烧"][p.level]}</span><span class="chip g-${p.grade}" data-tip="${GT[p.grade]}">${P.GRADES[p.grade].name}</span>${fireChip}${p.caiBonus === "half" ? '<span class="chip warn">彩色发暗</span>' : ""}</div>

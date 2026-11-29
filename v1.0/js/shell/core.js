@@ -272,10 +272,11 @@
   // 出战卡上那一句「两路寒潮 · 27 只 · 有飞的」：从关卡数据现算，和战斗 HUD 的总数同一个算法（sim.js 的 foeTotal）——
   // 标了 pending 的寒潮不算（正式模型没好、战斗里不出），碎冰团把裂出来的碎冰也算上，冒笋点出的也算。
   // 11-29 夜总控：原来写死「24 只」，战斗里是 27 只；新寒潮上了以后还会变，现算就不用手改了
-  // 关卡（11-30 第二关入口）：名字、季节、敌人叫法、底图；need = 通了哪一关才开。第二关在作品说明里叫「春」，没另起地名
+  // 关卡（11-30 第二关入口）：名字、季节、敌人叫法、底图；need = 通了哪一关才开。
+  // 第二关 11-30 深夜用户定名「中秀渡」（景德镇老城昌江边的古渡口，出处见 docs/重做/局外/第二关关名候选.md）；季节仍是春、敌人仍叫春潮
   const LEVELS = [
     { id: "1-1", no: "第一关", name: "陶阳里", en: "Stage 1 · Taoyang Lane", season: "冬", foe: "寒潮", art: "assets/battle/l1_bg.webp", bg: "assets/ui/bg/level1.webp" },
-    { id: "1-2", no: "第二关", name: "春", en: "Stage 2 · Spring", season: "春", foe: "春潮", art: "assets/battle/l2_bg.webp", bg: "assets/battle/l2_bg.webp", need: "1-1" }
+    { id: "1-2", no: "第二关", name: "中秀渡", en: "Stage 2 · Zhongxiu Ferry", season: "春", foe: "春潮", art: "assets/battle/l2_bg.webp", bg: "assets/battle/l2_bg.webp", need: "1-1" }
   ];
   const level = id => LEVELS.find(l => l.id === id) || LEVELS[0];
   const levelTitle = id => { const L = level(id); return `${L.no} · ${L.name}`; };
@@ -303,6 +304,17 @@
     return `${["", "一", "两", "三", "四"][exits] || exits}路${level(id).foe} · ${n} 只${fly ? " · 有飞的" : ""}`;
   }
 
+  // 站位按器型（11-30 新瓷器：灯笼尊是狙击但站路上）：用 porcelain_data.js 的 placeOf，没有就按职业。'ground' | 'high'
+  const placeOf = kind => {
+    const PD = BXY.PorcelainData, K = BXY.Porcelain.KINDS[kind];
+    return PD && PD.placeOf && PD.kinds && PD.kinds[kind] ? PD.placeOf(kind) : ((K && K.place) || BXY.Porcelain.ROLES[K.role].place);
+  };
+  // 没进卡池的两种新瓷器（灯笼尊、青花大盘）：模型没做好之前玩家看不到；地址带 newkinds=1 时图鉴里也列出来，调界面用（11-30 总控）
+  const NEW_KINDS = ["denglongzun", "qinghuapan"];
+  const showNewKinds = () => /[?&]newkinds=1(&|$)/.test(location.search);
+  // 图鉴、说明里列哪些器型：卡池里的（+ 调试时的新瓷器）
+  const shownKinds = () => BXY.Porcelain.poolKinds().concat(showNewKinds() ? NEW_KINDS.filter(k => BXY.Porcelain.KINDS[k] && !BXY.Porcelain.poolKinds().includes(k)) : []);
+
   BXY.UI = { $, $$, h, anim, wait, pt, stage, sfx, audio, ripple, burst, shake, tilt, edge, register, go, toast, modal, confirm,
-    resBar, refreshRes, topLeft, say, masterHTML, levelLine, LEVELS, level, levelTitle, levelOpen, levelReady, levelPlay, levelNow, get scale() { return scale; }, get current() { return curName; }, reduced };
+    resBar, refreshRes, topLeft, say, masterHTML, levelLine, LEVELS, level, levelTitle, levelOpen, levelReady, levelPlay, levelNow, placeOf, shownKinds, get scale() { return scale; }, get current() { return curName; }, reduced };
 })();
