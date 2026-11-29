@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>不熄窑</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/kiln.css">
+<link rel="stylesheet" href="css/screens2.css">
+<link rel="stylesheet" href="css/kiln3.css">
+<link rel="stylesheet" href="css/codex.css">
+<!-- 战斗用的 three.js（地图对话的 js/battle/index.js 是 module，靠这张表找 three） -->
+<script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }</script>
+</head>
+<body>
+<div id="stage"></div>
+<script src="js/shared/save.js"></script>
+<script src="js/shared/porcelain_data.js" onerror="this.remove()"></script>
+<script src="js/shared/porcelain.js"></script>
+<script src="js/shell/core.js"></script>
+<script src="js/shell/card.js"></script>
+<script src="js/shell/copy.js"></script>
+<script src="js/shell/guide.js"></script>
+<script src="js/shell/demo.js"></script>
+<script src="js/shell/home.js"></script>
+<script src="js/shell/gacha.js"></script>
+<script src="js/shell/kiln.js"></script>
+<script src="js/shell/collection.js"></script>
+<script src="js/shell/codex.js"></script>
+<script src="js/shell/team.js"></script>
+<script src="js/shell/stages.js"></script>
+<script src="js/shell/tray.js"></script>
+<!-- 战斗（地图对话管这一段）：js/battle/ 的脚本加在这里；托盘 tray.js 已在上面加载。BXY.Battle 存在时「出战」走真战斗，不存在时走占位 battle_stub.js -->
+<script src="js/battle/map_l1.js"></script>
+<script src="js/battle/data_l1.js" onerror="this.remove()"></script>
+<script src="js/battle/map_l2.js"></script>
+<script src="js/battle/data_l2.js" onerror="this.remove()"></script>
+<script src="js/battle/sim.js"></script>
+<script src="assets/models/models.js"></script>
+<script type="module" src="js/battle/index.js" onerror="window.BXY_BATTLE_FAILED = 1; dispatchEvent(new Event('bxy-battle-failed'))"></script>
+<!-- /战斗 -->
+<script src="js/shell/battle_stub.js"></script>
+<script src="js/shell/result.js"></script>
+<script>
+  BXY.Save.load();
+  const q = new URLSearchParams(location.search);
+  // 调试：?go=gacha 直接进某个界面；?reset=1 清空存档
+  if (q.get("reset")) BXY.Save.reset();
+  if (q.get("pull")) BXY.Porcelain.commitPull(+q.get("pull"), (() => { let s = +(q.get("seed") || 7); return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })());
+  if (q.get("autoteam")) BXY.Save.mut(d => { d.team = d.porcelains.filter(p => p.level > 0).slice(0, 8).map(p => p.id); });
+  // 调试：?go=collection&kind=jingping 进瓷器库时选中这种器型
+  const pk = q.get("kind") && BXY.Save.data.porcelains.find(p => p.kind === q.get("kind") && p.level > 0);
+  // 调试：?go=codex&tab=foe|terms&kind=meiping&mode=skill|ult 直接看图鉴某一页
+  const gp = pk ? { uid: pk.id } : {};
+  ["kind", "tab", "mode"].forEach(k => { if (q.get(k)) gp[k] = q.get(k); });
+  if (q.get("noguide")) BXY.Save.mut(d => { Object.assign(d.flags, { kilnIntro: true, guidePull: true, guideKilnOut: true, guideKu: true }); });
+  BXY.UI.go(q.get("go") || "home", gp);
+</script>
+</body>
+</html>

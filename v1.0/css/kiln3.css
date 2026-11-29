@@ -1,0 +1,228 @@
+/* ============ 烧窑 v3（11-29：三步、火路牌、火照选择、出窑词条）============ */
+.kin-ft .btn { white-space: nowrap; flex: none; }
+.khelp { position: absolute; left: 1014px; top: 40px; z-index: 21; height: 38px; padding: 0 14px 0 5px; border-radius: 20px; border: 0; cursor: pointer; display: flex; align-items: center; gap: 8px;
+  font: 15px "LXGW WenKai", KaiTi, serif; color: var(--paper); transition: transform .4s var(--spring), box-shadow .25s; }
+.khelp i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: normal 600 17px "Cormorant Garamond", serif; color: #3A1E0A; background: radial-gradient(circle at 40% 35%, #FFE7C0, #F2A55C); }
+.khelp:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgba(255, 230, 190, .55), 0 0 18px rgba(229, 139, 62, .3); }
+.s-kiln.busy .khelp, .s-kiln .res [data-codex] { display: none; }
+
+/* 介绍：一窑三步 */
+.kintro { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(4, 7, 16, .7); backdrop-filter: blur(4px); }
+.kin { width: 1440px; padding: 34px 40px 28px; border-radius: 24px; --r: 18px; }
+.kin-hd { display: flex; align-items: flex-end; gap: 40px; position: relative; z-index: 2; }
+.kin-hd small { font-size: 15px; letter-spacing: .3em; color: var(--fire); }
+.kin-hd h2 { font: 400 64px/1 "Ma Shan Zheng"; letter-spacing: .2em; margin-top: 6px; white-space: nowrap; }
+.kin-hd p { font-size: 17px; line-height: 1.7; color: var(--mute); max-width: 900px; }
+.kin-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 26px; position: relative; z-index: 2; }
+.kin-c { padding: 22px 24px; border-radius: 18px; background: rgba(255,255,255,.045); box-shadow: inset 0 0 0 1px var(--line); --o: 0;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(calc(var(--o) * -4px)); transition: transform .5s var(--spring), background .3s; }
+.kin-c.hovering { background: rgba(255,255,255,.07); transition: transform .12s ease-out, background .3s; }
+.kin-n { display: flex; align-items: center; gap: 12px; font: 400 40px/1 "Ma Shan Zheng"; letter-spacing: .14em; }
+.kin-n i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: normal 400 24px "Ma Shan Zheng"; color: #FFF6EA;
+  background: radial-gradient(circle at 38% 32%, #F4A65A, var(--fire) 50%, var(--fire2)); box-shadow: 0 0 16px rgba(229,139,62,.5); }
+.kin-what { margin-top: 10px; font: 400 20px "ZCOOL XiaoWei", serif; letter-spacing: .1em; color: #FFE7C0; }
+.kin-c p { margin-top: 12px; font-size: 16px; line-height: 1.75; color: var(--mute); }
+.kin-c p b { color: var(--paper); font-weight: 400; } .kin-c b.q { color: #8FB4F2; } .kin-c b.t { color: #F08A7A; } .kin-c b.y { color: #BDE5E1; }
+.kin-do, .kin-eff { margin-top: 14px; font-size: 16px; line-height: 1.7; }
+.kin-do em, .kin-eff em { font-style: normal; display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 8px; font-size: 14px; background: var(--fire2); color: #FFF6EA; }
+.kin-eff em { background: #2E3C66; }
+.kin-do b { color: #FFE0B8; font-weight: 400; }
+.kin-eff span { display: inline-block; margin: 4px 6px 0 0; padding: 1px 9px; border-radius: 9px; font-size: 14px; box-shadow: inset 0 0 0 1px currentColor; }
+.g0 { color: #B8AE9E; } .g1 { color: #E6E1D6; } .g2 { color: #FFD27A; } .g3 { color: #D7B2FF; }
+.kin-ft { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-top: 22px; position: relative; z-index: 2; }
+.kin-q { font-size: 15px; color: var(--mute); line-height: 1.9; }
+.kin-q > b { color: var(--paper); font-weight: 400; }
+.kin-q span { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; white-space: nowrap; }
+.kin-q span i { font: normal 600 15px "Cormorant Garamond", serif; color: #FFE0B8; padding: 0 7px; border-radius: 7px; background: rgba(255,255,255,.08); }
+.kin-q small { display: block; color: #FFE0B8; font-size: 15px; }
+
+/* ② 烧窑：气氛开关 + 三张火路牌 */
+.sy .master { left: 56px; top: 130px; bottom: auto; width: 420px; }
+.atmos { position: absolute; left: 520px; top: 112px; width: 1024px; z-index: 6; display: flex; align-items: stretch; gap: 10px; padding: 8px; border-radius: 20px; }
+.atmos .lab { writing-mode: vertical-rl; letter-spacing: .3em; font: 400 18px "ZCOOL XiaoWei", serif; color: var(--mute); padding: 6px 6px; align-self: center; }
+.atmos .at { flex: 1; border: 0; cursor: pointer; text-align: left; padding: 10px 16px; border-radius: 14px; color: var(--paper); font-family: inherit; background: transparent;
+  transition: background .25s, box-shadow .25s, transform .4s var(--spring); }
+.atmos .at:hover { background: rgba(255,255,255,.05); transform: translateY(-2px); }
+.atmos .at.on { background: rgba(229,139,62,.16); box-shadow: inset 0 0 0 1.5px rgba(255, 200, 140, .7), 0 0 22px rgba(229,139,62,.22); }
+.atmos .at > b { font: 400 30px "Ma Shan Zheng"; letter-spacing: .12em; }
+.atmos .at small { margin-left: 12px; font-size: 14px; color: var(--mute); }
+.atmos .at ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; font-size: 15px; }
+.atmos .at li { display: flex; align-items: center; gap: 6px; }
+.atmos .at li i { width: 10px; height: 10px; border-radius: 50%; background: var(--sc); box-shadow: 0 0 6px var(--sc); }
+.atmos .at li b { font-weight: 400; color: #FFE7C0; }
+.atmos .at li em { font-style: normal; font-size: 12px; color: #FFF6EA; background: var(--fire2); padding: 0 6px; border-radius: 7px; }
+.pickfire { position: absolute; left: 560px; top: 290px; display: flex; gap: 26px; z-index: 6; }
+.fcard { position: relative; width: 300px; height: 470px; padding: 26px 28px; text-align: left; cursor: pointer; border: 0; color: var(--paper); font-family: inherit; border-radius: 18px;
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(calc(var(--o, 0) * -12px)); transition: transform .6s var(--spring), box-shadow .3s; --rc: #C9C1B2; }
+.fcard.rare2 { --rc: #86B6FF; } .fcard.rare3 { --rc: #FFD27A; }
+.fcard.hovering, .hit.hovering > .fcard { transition: transform .14s ease-out, box-shadow .3s; box-shadow: 0 24px 50px rgba(0,0,0,.45), 0 0 34px color-mix(in srgb, var(--rc) 35%, transparent); }
+.fcard::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; opacity: calc(.4 + var(--o, 0) * .6);
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 30%), color-mix(in srgb, var(--rc) 22%, transparent), transparent 65%), linear-gradient(180deg, color-mix(in srgb, var(--rc) 16%, transparent), transparent 40%); }
+.fcard .rr { position: relative; z-index: 2; display: inline-block; font-size: 13px; letter-spacing: .2em; padding: 1px 10px; border-radius: 9px; color: var(--rc); box-shadow: inset 0 0 0 1px var(--rc); }
+.fcard h3 { font: 400 56px/1.1 "Ma Shan Zheng"; letter-spacing: .06em; margin-top: 18px; position: relative; z-index: 2; color: #FFE7C0; text-shadow: 0 0 26px rgba(255, 150, 70, .35); }
+.fcard.rare3 h3 { color: #FFD98A; text-shadow: 0 0 30px rgba(255, 200, 90, .6); }
+.fcard p { margin-top: 12px; font-size: 16px; color: var(--mute); position: relative; z-index: 2; line-height: 1.6; }
+.fcard ul { list-style: none; margin-top: 26px; display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 2; font-size: 20px; }
+.fcard li { padding-left: 22px; position: relative; }
+.fcard li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 9px; height: 9px; border-radius: 50%; }
+.fcard li.up { color: #A8E6C0; } .fcard li.up::before { background: #6FCB97; box-shadow: 0 0 8px #6FCB97; }
+.fcard li.dn { color: #EFA690; } .fcard li.dn::before { background: #D9705A; }
+.fcard li.sp { color: #FFD98A; } .fcard li.sp::before { background: #FFD27A; box-shadow: 0 0 8px #FFD27A; }
+.fcard .pick { position: absolute; left: 28px; right: 28px; bottom: 24px; z-index: 2; height: 46px; border-radius: 23px; display: grid; place-items: center; font: 400 20px "ZCOOL XiaoWei", serif; letter-spacing: .3em;
+  color: #FFF6EA; background: radial-gradient(ellipse at 40% 20%, #F2A55C, var(--fire) 50%, var(--fire2)); opacity: calc(.55 + var(--o, 0) * .45); transform: translateY(calc((1 - var(--o, 0)) * 6px)); transition: opacity .3s, transform .4s var(--spring); }
+.tread .cardtag { font: 400 26px "Ma Shan Zheng"; color: #FFE7C0; letter-spacing: .1em; margin-bottom: 8px; }
+.tread .cardtag small { font: 14px "LXGW WenKai", KaiTi, serif; color: var(--mute); margin-right: 8px; letter-spacing: .2em; }
+
+/* 钩火照：v6 看火照、定止火，每膛一片小火照（见 .hzmini），原来的「止火 / 再烧一刻」两张大牌去掉了 */
+.s-kiln .banner { top: 640px; }
+
+/* 出窑：每件下面列词条 */
+.cygrid { gap: 18px 22px; padding: 0 160px; top: 140px; }
+.cyc { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 160px; }
+.cyaff { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 26px; }
+.cyaff span { font-size: 14px; padding: 1px 10px; border-radius: 9px; white-space: nowrap; background: rgba(10, 16, 34, .7); }
+.cyaff .up { color: #A8E6C0; box-shadow: inset 0 0 0 1px rgba(111, 203, 151, .6); }
+.cyaff .dn { color: #EFA690; box-shadow: inset 0 0 0 1px rgba(217, 112, 90, .6); }
+.cyaff .fl { color: #FFD98A; box-shadow: inset 0 0 0 1px rgba(255, 210, 122, .6); }
+.cyaff .none { color: var(--dim); }
+.cylegend { position: absolute; left: 50%; bottom: 118px; transform: translateX(-50%); z-index: 8; display: flex; align-items: center; gap: 12px; padding: 8px 18px; border-radius: 18px; white-space: nowrap; font-size: 15px; }
+.cylegend b { font-weight: 400; color: var(--mute); letter-spacing: .2em; }
+.cylegend span { padding: 0 9px; border-radius: 9px; box-shadow: inset 0 0 0 1px currentColor; }
+.cylegend small { color: var(--dim); font-size: 13px; margin-left: 6px; }
+
+/* ============ v4（11-29 晚）：三步都挑牌、三系搭配、竖排投柴 ============ */
+.kin-sets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 18px; position: relative; z-index: 2; font-size: 15px; color: var(--mute); }
+.kin-sets > b { font: 400 18px "ZCOOL XiaoWei", serif; color: var(--paper); letter-spacing: .12em; }
+.kin-sets .kin-sl { flex-basis: 100%; }
+.kset { display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px 3px 4px; border-radius: 14px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 55%, transparent); }
+.kset i, .dsets i, .fcard .tg, .cycards i, .setrow i, .cxs .cards .tg { font-style: normal; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font: 400 16px "Ma Shan Zheng"; color: #1A1208; background: var(--tc); }
+.kin { padding-top: 26px; padding-bottom: 22px; }
+.kin-cols { margin-top: 18px; }
+
+/* 挑牌界面（满窑牌、开窑牌） */
+.pickshade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(6,9,20,.45), rgba(6,9,20,.82)); }
+.picktitle { position: absolute; left: 0; right: 0; top: 104px; text-align: center; z-index: 6; }
+.picktitle small { font-size: 15px; letter-spacing: .4em; color: var(--fire); }
+.picktitle h3 { font: 400 52px/1.1 "Ma Shan Zheng"; letter-spacing: .2em; margin-top: 4px; }
+.picktitle p { font-size: 16px; color: var(--mute); letter-spacing: .14em; margin-top: 2px; }
+.pickfire.center { left: 50%; top: 228px; transform: translateX(-50%); }
+.pk .master, .pk-m { left: 56px; bottom: 16px; top: auto; width: 380px; }
+.fcard .tg { position: absolute; right: 22px; top: 22px; z-index: 2; width: 38px; height: 38px; font-size: 24px; box-shadow: 0 0 16px color-mix(in srgb, var(--tc) 60%, transparent); }
+.fcard h3 { margin-top: 14px; }
+.fcard ul { margin-top: 18px; }
+.fcard .sethint { position: relative; z-index: 2; margin-top: 16px; font-size: 14px; line-height: 1.5; color: var(--dim); padding-top: 8px; border-top: 1px dashed rgba(214,226,255,.18); }
+.fcard .sethint.on { color: #FFE0B8; border-top-color: color-mix(in srgb, var(--tc) 60%, transparent); }
+
+/* 牌桌：已挑的三张牌 + 三系进度 */
+.kdeck { position: absolute; left: 50%; bottom: 16px; transform: translate(-50%, 20px); z-index: 19; display: flex; align-items: center; gap: 18px; padding: 8px 14px; border-radius: 20px;
+  background: rgba(10, 16, 34, .82); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px var(--line), 0 10px 30px rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .35s, transform .45s var(--spring); }
+.kdeck.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.dslots { display: flex; gap: 8px; }
+.dslot { width: 128px; padding: 4px 10px 6px; border-radius: 12px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(214,226,255,.14); display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 6px; }
+.dslot small { grid-column: 1 / -1; font-size: 12px; color: var(--dim); letter-spacing: .14em; }
+.dslot b { font: 400 17px "ZCOOL XiaoWei", serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dslot b.no { color: var(--dim); font-size: 15px; }
+.dslot i { font-style: normal; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 400 14px "Ma Shan Zheng"; color: #1A1208; background: var(--tc); }
+.dslot.got { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tc) 70%, transparent); background: color-mix(in srgb, var(--tc) 10%, transparent); }
+.dsets { display: flex; flex-direction: column; gap: 3px; }
+.dsets span { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--dim); white-space: nowrap; letter-spacing: 1px; }
+.dsets span i { width: 20px; height: 20px; font-size: 13px; opacity: .55; }
+.dsets span.on { color: var(--paper); } .dsets span.on i { opacity: 1; box-shadow: 0 0 10px var(--tc); }
+.dsets em { font-style: normal; color: #FFE0B8; letter-spacing: 0; margin-left: 4px; }
+.sy .pickfire { top: 252px; }
+.sy .fcard { height: 460px; }
+
+/* 出窑：三张牌和成套 */
+.cycards { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; font-size: 15px; }
+.cycards span { display: inline-flex; align-items: center; gap: 6px; padding: 2px 12px 2px 3px; border-radius: 14px; background: rgba(10,16,34,.6); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 55%, transparent); }
+.cycards i { width: 22px; height: 22px; font-size: 14px; }
+.cycards b { font-weight: 400; color: #FFE0B8; }
+.cycards em { font-style: normal; color: var(--mute); }
+.cygrid { top: 168px; }
+
+/* 烧窑 v6 · 看火照，定止火（11-29 夜用户在三个方向里选了甲；配柴那一套样式去掉了）*/
+.hit { position: relative; flex: none; }
+/* 膛名旁的火苗：大肚三朵、小肚两朵、余堂一朵，火大熟得快 */
+.zone .zl .zf { display: inline-flex; align-items: flex-end; gap: 2px; margin: 0 2px; }
+.zone .zl .zf b { width: 7px; height: 12px; border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%; background: radial-gradient(circle at 50% 75%, #FFE7A0, #F2843C 60%, #B8401E); box-shadow: 0 0 6px rgba(255, 150, 60, .6); }
+/* 满窑：坯下面标这一膛几更熟 */
+.slot .rp { position: absolute; left: 50%; top: 90px; transform: translateX(-50%); padding: 0 8px; border-radius: 9px; white-space: nowrap; font-size: 14px; line-height: 1.55; pointer-events: none;
+  color: #FFE7C0; background: rgba(10, 16, 34, .85); box-shadow: inset 0 0 0 1px rgba(255, 214, 160, .35); }
+.slot .rp.off { display: none; }
+.slot .rp.no { color: #EFA690; box-shadow: inset 0 0 0 1px rgba(217, 112, 90, .6); }
+/* 铜绿和别的釉混在一窑：铜绿坯的标签描金边，悬停写原因 */
+.slot .rp.mix { color: #FFD98A; box-shadow: inset 0 0 0 1.5px rgba(255, 210, 122, .85), 0 0 10px rgba(255, 210, 122, .35); }
+
+/* 看火照：窑里每只瓷器下面是挑的那一更的结果；膛上挂那一更的火照；底下一张五更的表 */
+.kh .master, .kh-m { left: 56px; top: 118px; bottom: auto; width: 400px; }
+.kh .banner { top: 400px; }
+.zone.khz.nil { opacity: .45; }
+.zone .zfire { position: absolute; left: 4%; right: 4%; bottom: 0; height: 230px; pointer-events: none; mix-blend-mode: screen; border-radius: 50% 50% 14px 14px / 70% 70% 14px 14px;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255, 176, 90, .6), rgba(255, 110, 40, .2) 45%, transparent 72%); opacity: 0; transition: opacity .5s; }
+.zone.burn .zfire { opacity: calc(.25 + var(--heat, 0) * .9); animation: zburn 1.3s ease-in-out infinite alternate; }
+@keyframes zburn { from { filter: brightness(1); } to { filter: brightness(1.4); } }
+.slot.khs { cursor: default; }
+.slot.khs:hover { transform: none; }
+.slot .st { position: absolute; left: 50%; top: 90px; transform: translateX(-50%); padding: 0 8px; border-radius: 10px; white-space: nowrap; font-size: 14px; line-height: 1.6;
+  background: rgba(10, 16, 34, .88); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.slot .st.on { opacity: 1; }
+.slot .st b { font: 600 17px/1 "Cormorant Garamond", serif; margin-left: 4px; }
+.slot .st.ok { color: #A8E6C0; box-shadow: inset 0 0 0 1.5px rgba(111, 203, 151, .8); }
+.slot .st.mid { color: #D9E0F0; box-shadow: inset 0 0 0 1px rgba(214, 226, 255, .35); }
+.slot .st.bad { color: #EFA690; box-shadow: inset 0 0 0 1.5px rgba(217, 112, 90, .8); }
+.slot .st.flip { color: #FFD98A; box-shadow: inset 0 0 0 1.5px rgba(255, 210, 122, .8); }
+/* 膛上的火照 */
+.hzmini { position: absolute; top: 196px; z-index: 9; width: 132px; padding: 7px 7px 8px; border-radius: 16px; text-align: center; transform: translateX(-50%);
+  background: rgba(12, 20, 42, .9); box-shadow: inset 0 0 0 1px rgba(255, 214, 160, .4), 0 14px 34px rgba(0, 0, 0, .5); transition: opacity .25s, box-shadow .25s; }
+.hzmini img { width: 118px; height: 92px; object-fit: cover; border-radius: 10px; display: block; }
+.hzmini b { display: block; font: 400 30px/1.15 "Ma Shan Zheng"; color: #FFE7C0; margin-top: 4px; }
+.hzmini.ok { box-shadow: inset 0 0 0 1.5px #6FCB97, 0 0 24px rgba(111, 203, 151, .35), 0 14px 34px rgba(0, 0, 0, .5); }
+.hzmini.bad b { color: #EFA690; }
+.hzmini.off { opacity: 0; }
+/* 五更的表：一格一膛，格里一只瓷器一个色块；点一列就在那一更止火 */
+.khtl { position: absolute; left: 404px; top: 692px; width: 930px; z-index: 7; padding: 8px 14px 10px; border-radius: 20px; }
+.khtl table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 6px 5px; position: relative; z-index: 2; }
+.khtl th { position: relative; height: 30px; font: 400 19px "ZCOOL XiaoWei", serif; letter-spacing: .16em; color: var(--mute); font-weight: 400; border-radius: 8px; cursor: pointer; transition: color .2s, background .2s; }
+.khtl th.rh, .khtl td.rh { width: 92px; text-align: left; font: 400 17px "ZCOOL XiaoWei", serif; color: var(--paper); letter-spacing: .06em; white-space: nowrap; cursor: default; }
+.khtl td.rh i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; background: var(--zc); box-shadow: 0 0 6px var(--zc); }
+.khtl td.c { height: 32px; text-align: center; border-radius: 9px; cursor: pointer; background: rgba(255, 255, 255, .03); box-shadow: inset 0 0 0 1px rgba(214, 226, 255, .1); transition: background .2s, box-shadow .2s; }
+.khtl td.c .b { display: inline-block; width: 18px; height: 18px; margin: 0 2px; border-radius: 5px; vertical-align: middle; }
+.khtl .b.ok { background: #4FA77A; box-shadow: 0 0 8px rgba(111, 203, 151, .55); }
+.khtl .b.mid { background: #5C6680; }
+.khtl .b.bad { background: #A9503D; }
+.khtl .b.flip { background: #D9A441; box-shadow: 0 0 8px rgba(255, 210, 122, .5); }
+.khtl tr.sum td.c { background: none; box-shadow: none; font: 600 24px/1 "Cormorant Garamond", serif; color: var(--paper); height: 28px; }
+.khtl tr.sum td.c.pos { color: #A8E6C0; } .khtl tr.sum td.c.neg { color: #EFA690; }
+.khtl th.on, .khtl td.c.on, .khtl tr.sum td.c.on { background: rgba(255, 231, 192, .1); }
+.khtl th.sel { color: #FFE7C0; }
+.khtl th.sel, .khtl td.c.sel, .khtl tr.sum td.c.sel { box-shadow: inset 0 0 0 2px #FFD27A, 0 0 14px rgba(255, 210, 122, .25); }
+.khtl th.now { color: #FFB070; }
+.khtl.lock th, .khtl.lock td.c { cursor: default; }
+.khrec { display: inline-block; margin-left: 6px; vertical-align: 2px; padding: 0 8px; border-radius: 9px; white-space: nowrap; font: 14px/1.6 "LXGW WenKai", KaiTi, serif; letter-spacing: .04em;
+  color: #2A1A06; background: #FFD27A; box-shadow: 0 0 14px rgba(255, 210, 122, .6); }
+.khpart { font: 13px/1.6 "LXGW WenKai", KaiTi, serif; letter-spacing: .06em; color: #FFE0B8; padding: 1px 8px; border-radius: 9px; background: rgba(229, 139, 62, .2); cursor: help; }
+.khgo { position: absolute; right: 40px; bottom: 64px; z-index: 8; }
+.khgo .btn { min-width: 196px; }
+
+/* 满窑 · 每只坯自己定釉色：坯卡下面四个色点 */
+.rack .tcw { position: relative; flex: none; touch-action: none; }
+.rack .tc { width: 92px; height: 136px; }
+.rack .tc img { width: 100%; height: 82px; }
+.rack .tc .nm { top: 83px; font-size: 13px; }
+.rack .tc .nm em { font-style: normal; color: var(--sc); filter: brightness(.7); margin-left: 2px; }
+.gz4 { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; gap: 5px; }
+.gz4 button { width: 17px; height: 17px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--gc) 40%, #fff), var(--gc) 70%);
+  box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .25s var(--spring), box-shadow .2s; }
+.gz4 button:hover { transform: scale(1.25); }
+.gz4 button.on { box-shadow: 0 0 0 2px #FFF8EC, 0 0 0 4px var(--gc); transform: scale(1.1); }
+.rack-hint { position: absolute; left: 0; right: 0; bottom: 176px; text-align: center; font-size: 15px; letter-spacing: .14em; color: var(--mute); z-index: 6; pointer-events: none; }
+.rack-hint b { color: #FFE0B8; font-weight: 400; }
+
+/* 介绍面板 v5：每一步先讲窑上怎么做（一两句），再讲游戏里（三句）。11-29 夜用户：「太长了……做的简略一点」 */
+.kin-cul, .kin-game { margin-top: 12px; }
+.kin-cul em, .kin-game em { font-style: normal; display: inline-block; padding: 0 9px; border-radius: 8px; font-size: 14px; letter-spacing: .1em; color: #FFF6EA; background: #5A4632; }
+.kin-game em { background: var(--fire2); }
+.kin-cul p { margin-top: 6px; font-size: 15px; line-height: 1.7; color: var(--mute); }
+.kin-game ul { list-style: none; margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+.kin-game li { position: relative; padding-left: 16px; font-size: 15px; line-height: 1.6; color: var(--paper); }
+.kin-game li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: #F2A55C; }

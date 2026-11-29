@@ -1,0 +1,126 @@
+/* 不熄窑 · 局外通用样式：画布、字体、按钮、玻璃面板、转场、粒子、提示 */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #05070D; overflow: hidden; }
+body { font-family: "LXGW WenKai", KaiTi, serif; color: #F3EFE7; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+img { -webkit-user-drag: none; user-select: none; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden; background: #0B1020;
+  --paper: #F3EFE7; --mute: #B3BDD4; --dim: #8592B0; --line: rgba(214, 226, 255, .16);
+  --glass: rgba(20, 33, 66, .50); --glass-hi: rgba(28, 46, 90, .58);
+  --fire: #E58B3E; --fire2: #C2562A; --cobalt: #2B4E9B; --celadon: #A8D0D2; --gold: #E2B252;
+  --q: #3E6FC4; --t: #B3362B; --y: #9CC8C4;
+  --spring: cubic-bezier(.34, 1.56, .64, 1); --out: cubic-bezier(.2, .8, .25, 1);
+}
+#stage * { font-variant-numeric: lining-nums; }
+.screen { position: absolute; inset: 0; overflow: hidden; }
+.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.en { font: italic 500 15px "Cormorant Garamond", serif; letter-spacing: .26em; text-transform: uppercase; color: var(--dim); }
+.num { font-family: "Cormorant Garamond", serif; font-weight: 600; }
+.icon { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.r3 { --rar: #C9C1B2; --lc: #F3EBDC; --deep: #2A231D; } .r4 { --rar: #5B8BDC; --lc: #86B6FF; --deep: #0E1B38; }
+.r5 { --rar: #A274D6; --lc: #C694F4; --deep: #1E1030; } .r6 { --rar: #E2B252; --lc: #FFD27A; --deep: #2A1A06; }
+
+/* ---------- 玻璃面板 ---------- */
+.glassy { background: rgba(14, 24, 50, .55); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255,255,255,.08); }
+.scoop { --r: 14px; position: relative; overflow: hidden;
+  background: linear-gradient(160deg, var(--glass-hi), var(--glass)); backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-mask: radial-gradient(circle at 0 0, #0000 var(--r), #000 calc(var(--r) + .6px)) top left, radial-gradient(circle at 100% 0, #0000 var(--r), #000 calc(var(--r) + .6px)) top right,
+    radial-gradient(circle at 0 100%, #0000 var(--r), #000 calc(var(--r) + .6px)) bottom left, radial-gradient(circle at 100% 100%, #0000 var(--r), #000 calc(var(--r) + .6px)) bottom right;
+  -webkit-mask-size: 51% 51%; -webkit-mask-repeat: no-repeat;
+  mask: radial-gradient(circle at 0 0, #0000 var(--r), #000 calc(var(--r) + .6px)) top left, radial-gradient(circle at 100% 0, #0000 var(--r), #000 calc(var(--r) + .6px)) top right,
+    radial-gradient(circle at 0 100%, #0000 var(--r), #000 calc(var(--r) + .6px)) bottom left, radial-gradient(circle at 100% 100%, #0000 var(--r), #000 calc(var(--r) + .6px)) bottom right;
+  mask-size: 51% 51%; mask-repeat: no-repeat; }
+.scoop > svg.fr { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
+/* 跟着鼠标走的一块光（面板、磁贴通用） */
+.lit::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--o, 0); transition: opacity .35s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 236, 200, .16), transparent 60%); }
+
+/* ---------- 顶栏 ---------- */
+.res { position: absolute; right: 48px; top: 38px; display: flex; gap: 12px; align-items: center; z-index: 20; }
+.pill { height: 48px; border-radius: 24px; padding: 0 20px 0 6px; display: flex; align-items: center; gap: 10px; }
+.pill .ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #F7F1E4, #D9CFBC); color: var(--cobalt); }
+.pill .ic svg { width: 20px; height: 20px; }
+.pill b { font: 600 23px "Cormorant Garamond", serif; min-width: 30px; }
+.pill span { font-size: 15px; color: var(--mute); }
+.pill b.bump { animation: bump .5s var(--spring); }
+@keyframes bump { 0% { transform: scale(1); } 30% { transform: scale(1.35); color: #FFD27A; } 100% { transform: scale(1); } }
+.round { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--paper); cursor: pointer;
+  transition: transform .45s var(--spring), background-color .25s, box-shadow .25s; }
+.round svg { width: 22px; height: 22px; transition: transform .5s var(--spring); }
+.round:hover { transform: translateY(-2px) scale(1.06); background-color: rgba(30, 48, 92, .7); box-shadow: inset 0 0 0 1px rgba(255, 230, 190, .45), 0 0 18px rgba(229, 139, 62, .25); }
+.round:hover svg.gear { transform: rotate(60deg); }
+.round:hover svg.back { transform: translateX(-3px); }
+.round:active { transform: scale(.92); transition-duration: .08s; }
+.topl { position: absolute; left: 48px; top: 36px; display: flex; align-items: center; gap: 18px; z-index: 20; }
+.topl h2 { font: 400 38px/1 "ZCOOL XiaoWei", serif; letter-spacing: .22em; }
+.topl .en { margin-top: 6px; }
+
+/* ---------- 按钮：悬停抬起、扫光；按下压扁；松开回弹 ---------- */
+.btn { height: 62px; padding: 0 44px; border-radius: 31px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; border: 0;
+  font: 400 26px "ZCOOL XiaoWei", serif; letter-spacing: .3em; color: #FFF6EA; position: relative; cursor: pointer; overflow: hidden; isolation: isolate;
+  background: radial-gradient(ellipse at 40% 20%, #F2A55C, var(--fire) 50%, var(--fire2));
+  box-shadow: inset 0 0 0 1px rgba(255,240,220,.38), 0 0 0 5px rgba(229,139,62,.14), 0 10px 28px rgba(194,86,42,.38);
+  transition: transform .45s var(--spring), box-shadow .3s, filter .3s; }
+.btn::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 248, 230, .55), transparent); transform: skewX(-18deg); opacity: 0; }
+.btn:hover { transform: translateY(-3px); filter: brightness(1.08);
+  box-shadow: inset 0 0 0 1px rgba(255,240,220,.55), 0 0 0 7px rgba(229,139,62,.2), 0 16px 34px rgba(194,86,42,.5); }
+.btn:hover::after { animation: sheen .9s ease-out; }
+@keyframes sheen { 0% { left: -60%; opacity: 0; } 15% { opacity: 1; } 100% { left: 130%; opacity: 0; } }
+.btn:active, .btn.pressed { transform: translateY(1px) scale(.95); transition-duration: .08s; filter: brightness(.95); }
+.btn.ghost { background: rgba(14, 24, 50, .55); backdrop-filter: blur(10px); color: var(--paper); box-shadow: inset 0 0 0 1px rgba(214,226,255,.32); }
+.btn.ghost:hover { box-shadow: inset 0 0 0 1px rgba(255, 230, 190, .6), 0 10px 24px rgba(0,0,0,.35); background: rgba(24, 38, 76, .7); }
+.btn.ghost::after { background: linear-gradient(100deg, transparent, rgba(220, 232, 255, .25), transparent); }
+.btn.sm { height: 48px; padding: 0 28px; font-size: 21px; letter-spacing: .2em; }
+.btn .fb { font-family: "LXGW WenKai", KaiTi, serif; font-weight: 700; }
+.btn small { font: 15px "LXGW WenKai", KaiTi, serif; letter-spacing: .04em; opacity: .85; }
+.btn[disabled], .btn.off { filter: grayscale(.8) brightness(.7); cursor: not-allowed; transform: none !important; }
+.btn[disabled]::after, .btn.off::after { display: none; }
+.btn .kb, kbd { font: 600 14px "Cormorant Garamond", serif; letter-spacing: .08em; padding: 1px 8px; border-radius: 6px; color: inherit; box-shadow: inset 0 0 0 1px currentColor; opacity: .8; }
+.btn.breathe { animation: breathe 2.2s ease-in-out infinite; }
+@keyframes breathe { 50% { box-shadow: inset 0 0 0 1px rgba(255,240,220,.5), 0 0 0 10px rgba(229,139,62,.10), 0 0 36px rgba(229,139,62,.55); } }
+.ribbon { position: absolute; top: -16px; right: 18px; font-size: 14px; letter-spacing: .1em; color: #FFF6EA; padding: 3px 12px 3px 14px; z-index: 3;
+  background: #B43A28; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%); }
+
+/* 印章、竖签 */
+.seal { display: inline-grid; place-items: center; background: #B43A28; color: #F6EEE2; font-family: "Ma Shan Zheng"; border-radius: 4px; box-shadow: inset 0 0 0 1.5px rgba(246,238,226,.3); }
+.tag { position: absolute; top: 0; right: 26px; z-index: 4; writing-mode: vertical-rl; letter-spacing: .18em;
+  font: 15px "LXGW WenKai", KaiTi, serif; color: #FFF6EA; padding: 12px 7px 20px; background: linear-gradient(180deg, var(--fire), var(--fire2));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%); }
+
+/* 周师傅 */
+.master { position: absolute; left: 56px; bottom: 52px; width: 400px; padding: 16px 20px; z-index: 18; border-radius: 16px; transition: opacity .3s, transform .4s var(--out); }
+.master .who { font: 400 18px "ZCOOL XiaoWei", serif; letter-spacing: .2em; color: var(--fire); }
+.master p { font-size: 18px; margin-top: 6px; line-height: 1.6; min-height: 1.6em; }
+.master.pop { animation: mpop .45s var(--spring); }
+@keyframes mpop { 0% { transform: translateY(8px) scale(.97); opacity: .4; } 100% { transform: none; opacity: 1; } }
+.keyhint { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 26px; z-index: 18; font-size: 15px; color: var(--mute); pointer-events: none; }
+.keyhint kbd { margin-right: 8px; color: var(--paper); padding: 2px 10px; box-shadow: inset 0 0 0 1px rgba(214,226,255,.4), 0 2px 0 rgba(214,226,255,.25); opacity: 1; }
+
+/* ---------- 点击反馈：波纹、火星 ---------- */
+#fxlayer { position: absolute; inset: 0; pointer-events: none; z-index: 900; overflow: hidden; }
+.ripple { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255, 226, 180, .9), 0 0 14px rgba(255, 190, 110, .6); }
+.spark { position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #FFE3A8; box-shadow: 0 0 6px #FFB050; }
+
+/* ---------- 转场：墨色圆从点击处铺开 ---------- */
+#wipe { position: absolute; inset: 0; z-index: 950; pointer-events: none; visibility: hidden;
+  background: radial-gradient(ellipse at 50% 50%, #18264A 0%, #0B1226 60%, #060912 100%); }
+#wipe .wm { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 400 120px "Ma Shan Zheng"; color: rgba(243, 239, 231, .08); letter-spacing: .2em; }
+
+/* ---------- 提示、弹窗 ---------- */
+#toast { position: absolute; left: 50%; top: 120px; transform: translateX(-50%); z-index: 960; display: flex; flex-direction: column; gap: 10px; align-items: center; pointer-events: none; }
+#toast div { padding: 10px 26px; border-radius: 22px; font-size: 18px; letter-spacing: .08em; background: rgba(12, 20, 42, .86); box-shadow: inset 0 0 0 1px rgba(255, 214, 160, .35), 0 10px 30px rgba(0,0,0,.4); }
+.modal { position: absolute; inset: 0; z-index: 940; display: grid; place-items: center; background: rgba(4, 7, 16, .62); backdrop-filter: blur(3px); }
+.modal .box { width: 560px; padding: 34px 40px 30px; border-radius: 22px; text-align: center; }
+.modal h3 { font: 400 34px "ZCOOL XiaoWei", serif; letter-spacing: .2em; }
+.modal p { margin-top: 14px; font-size: 18px; color: var(--mute); line-height: 1.7; }
+.modal .row { margin-top: 28px; display: flex; gap: 18px; justify-content: center; }
+.modal .row .btn { height: 54px; font-size: 22px; padding: 0 34px; }
+.set-row { display: flex; align-items: center; gap: 18px; margin-top: 18px; font-size: 18px; text-align: left; }
+.set-row span { width: 70px; color: var(--mute); }
+.set-row input[type=range] { flex: 1; accent-color: var(--fire); }
+
+/* 键盘焦点 */
+#stage :focus-visible { outline: 2px solid #FFD27A; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  #stage *, #stage *::before, #stage *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

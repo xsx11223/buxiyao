@@ -1,0 +1,139 @@
+/* ============ 烧窑 ============ */
+.s-kiln { background: #0A0E1A; }
+.s-kiln .kbg { opacity: 0; transition: opacity .9s ease; }
+.s-kiln .kbg.on { opacity: 1; }
+.kshade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8,12,26,.62) 0%, rgba(8,12,26,0) 17%, rgba(8,12,26,0) 74%, rgba(8,12,26,.6) 100%); }
+.klayer { position: absolute; inset: 0; z-index: 5; }
+.ksteps { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); z-index: 19; display: flex; align-items: center; }
+.ksteps span { display: flex; align-items: center; gap: 10px; color: var(--dim); font: 400 19px "ZCOOL XiaoWei", serif; letter-spacing: .12em; white-space: nowrap; }
+.ksteps span i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: normal 400 20px "Ma Shan Zheng";
+  background: rgba(14,24,50,.8); box-shadow: inset 0 0 0 1px rgba(214,226,255,.25); }
+.ksteps span.done { color: var(--mute); } .ksteps span.done i { color: var(--fire); box-shadow: inset 0 0 0 1px rgba(229,139,62,.6); }
+.ksteps span.cur { color: var(--paper); }
+.ksteps span.cur i { color: #FFF6EA; background: radial-gradient(circle at 38% 32%, #F4A65A, var(--fire) 50%, var(--fire2)); box-shadow: 0 0 0 4px rgba(229,139,62,.18), 0 0 18px rgba(229,139,62,.6); animation: curpulse 2s ease-in-out infinite; }
+@keyframes curpulse { 50% { box-shadow: 0 0 0 7px rgba(229,139,62,.1), 0 0 26px rgba(229,139,62,.8); } }
+.ksteps b { width: 34px; height: 1px; background: rgba(214,226,255,.22); margin: 0 12px; }
+.ksteps b.done { background: rgba(229,139,62,.6); }
+.banner { position: absolute; left: 50%; top: 600px; transform: translateX(-50%); z-index: 30; padding: 22px 44px; text-align: center; min-width: 420px; }
+.banner h3 { font: 400 40px "Ma Shan Zheng"; letter-spacing: .16em; position: relative; z-index: 2; }
+.banner p { margin-top: 8px; font-size: 18px; color: var(--mute); position: relative; z-index: 2; }
+.banner p b { color: var(--paper); font-size: 22px; margin: 0 2px; }
+.banner.ok h3 { color: #FFE2A6; } .banner.bad h3 { color: #C9BBA8; }
+.kempty { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 460px; padding: 40px; text-align: center; }
+.kempty h3 { font: 400 44px "Ma Shan Zheng"; letter-spacing: .2em; position: relative; z-index: 2; }
+.kempty p { margin: 12px 0 26px; color: var(--mute); font-size: 18px; position: relative; z-index: 2; }
+
+/* ---------- ① 满窑 ---------- */
+.mz .master, .mz-m { left: 56px; top: 118px; bottom: auto; width: 400px; }
+.zone { position: absolute; z-index: 3; top: 400px; height: 262px; border-radius: 14px; transition: background .3s; }
+.zone .zl { position: absolute; left: 50%; top: 0; transform: translateX(-50%); white-space: nowrap; display: flex; align-items: center; gap: 8px;
+  font: 400 20px "ZCOOL XiaoWei", serif; letter-spacing: .14em; padding: 6px 14px 6px 10px; border-radius: 18px; }
+.zone .zl i { width: 12px; height: 12px; border-radius: 50%; background: var(--zc); box-shadow: 0 0 8px var(--zc); }
+.zone .zl small { font: 600 16px "Cormorant Garamond", serif; color: var(--mute); letter-spacing: .02em; }
+.zone .zl em { font-style: normal; font-size: 14px; color: var(--mute); letter-spacing: .06em; }
+.zone .zl .full { display: none; font-size: 14px; color: #FFF6EA; background: var(--fire2); padding: 1px 9px; border-radius: 10px; letter-spacing: .1em; }
+.zone.isfull .zl .full { display: inline; }
+.zone .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--zc) 40%, transparent), transparent 70%); opacity: .55; transition: opacity .3s; }
+.zone.hot .floor { opacity: 1; }
+.zone.hot::before { content: ""; position: absolute; inset: 40px 0 0; border-radius: 10px; background: linear-gradient(0deg, color-mix(in srgb, var(--zc) 34%, transparent), transparent 85%); animation: zonehot 1.2s ease-in-out infinite; }
+@keyframes zonehot { 50% { opacity: .55; } }
+.slot { position: absolute; z-index: 4; width: 64px; height: 84px; margin-left: -32px; cursor: pointer; transition: transform .35s var(--spring); }
+.slot:hover:not(.empty) { transform: translateY(-4px); }
+.slot .a { position: absolute; inset: 0; border-radius: 32px 32px 7px 7px; overflow: hidden; background: linear-gradient(180deg, #F6F2EA, #E3DBCC);
+  box-shadow: 0 0 0 2px var(--sc), 0 6px 14px rgba(0,0,0,.45); }
+.slot .a img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+.slot.empty { cursor: default; }
+.slot.empty .a { background: none; box-shadow: inset 0 0 0 1.5px rgba(214,226,255,.35); }
+.slot.near .a { box-shadow: inset 0 0 0 2px #FFE2B0, 0 0 22px rgba(255, 210, 140, .7); background: rgba(255, 220, 160, .14); }
+.slot.near { transform: scale(1.12); }
+.slot .w { position: absolute; left: 50%; top: -2px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; color: #FFF6EA; background: var(--fire2); padding: 0 7px; border-radius: 8px; }
+.rack { position: absolute; left: 0; right: 0; bottom: 30px; z-index: 6; display: flex; justify-content: center; align-items: flex-end; gap: 14px; padding: 0 380px 0 60px; }
+.rack .tc { position: relative; width: 84px; height: 112px; border-radius: 42px 42px 9px 9px; background: linear-gradient(180deg, #F6F2EA, #E3DBCC); cursor: grab; flex: none;
+  box-shadow: 0 0 0 2px var(--sc), 0 8px 18px rgba(0,0,0,.4);
+  transform: perspective(600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(calc(var(--o, 0) * -8px)); transition: transform .5s var(--spring), opacity .2s; touch-action: none; }
+.rack .tc.hovering, .rack .tcw.hovering > .tc { transition: transform .12s ease-out; }
+.rack .tc.lifted, .rack .tcw.lifted > .tc { opacity: .25; }
+.rack .tc img { width: 100%; height: 80px; object-fit: cover; object-position: 50% 42%; display: block; border-radius: 42px 42px 0 0; pointer-events: none; }
+.rack .tc .nm { position: absolute; left: 0; right: 0; top: 81px; text-align: center; font-size: 13px; color: #2B2420; }
+.rack .tc .mat { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); display: flex; align-items: center; gap: 5px; white-space: nowrap; border: 0; cursor: pointer;
+  font: 13px "LXGW WenKai", KaiTi, serif; color: var(--paper); background: rgba(12, 20, 42, .9); padding: 3px 10px 3px 6px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--sc); transition: transform .3s var(--spring); }
+.rack .tc .mat:hover { transform: translateX(-50%) scale(1.1); }
+.rack .tc .mat i { width: 10px; height: 10px; border-radius: 50%; background: var(--sc); box-shadow: 0 0 6px var(--sc); }
+.rack-empty { color: var(--mute); font-size: 16px; letter-spacing: .2em; padding-bottom: 40px; }
+.matpop { position: absolute; z-index: 40; display: flex; gap: 8px; padding: 10px; border-radius: 20px; transform: translate(-50%, -100%); }
+.matpop .gs { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 76px; padding: 8px 4px; border-radius: 12px; border: 0; cursor: pointer; background: transparent;
+  font: 14px "LXGW WenKai", KaiTi, serif; color: var(--paper); transition: background .2s, transform .35s var(--spring); }
+.matpop .gs:hover { background: rgba(255,255,255,.08); transform: translateY(-3px); }
+.matpop .gs i { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--sc) 40%, #fff), var(--sc) 70%); }
+.matpop .gs small { font-size: 12px; color: var(--mute); }
+.matpop .gs.on i { box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px rgba(255,255,255,.15); }
+.dragghost { position: absolute; left: 0; top: 0; z-index: 50; width: 80px; height: 108px; border-radius: 40px 40px 9px 9px; overflow: hidden; pointer-events: none;
+  background: linear-gradient(180deg, #F6F2EA, #E3DBCC); box-shadow: 0 0 0 2px var(--sc), 0 22px 36px rgba(0,0,0,.55); }
+.dragghost img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+.mz-btns { position: absolute; right: 56px; bottom: 40px; z-index: 6; display: flex; flex-direction: column; gap: 14px; align-items: flex-end; }
+.door-close { position: absolute; left: 404px; width: 956px; top: 400px; height: 262px; z-index: 20; border-radius: 14px; transform-origin: 50% 50%;
+  background: linear-gradient(180deg, rgba(60,30,18,.92), rgba(30,14,8,.96)), repeating-linear-gradient(0deg, transparent 0 22px, rgba(0,0,0,.3) 22px 24px); box-shadow: 0 0 40px rgba(229,139,62,.4); }
+
+/* ---------- ② 烧窑：投柴 ---------- */
+.fireglow { position: absolute; z-index: 2; width: 360px; height: 360px; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; transform: translate(-50%, -50%); --heat: 0;
+  background: radial-gradient(circle, color-mix(in srgb, #FFF6E0 calc(var(--heat) * 100%), #FFB060) 0%, rgba(255, 150, 70, .35) 30%, transparent 65%); opacity: .55;
+  animation: flicker 1.6s ease-in-out infinite; }
+@keyframes flicker { 0%, 100% { filter: brightness(1); } 30% { filter: brightness(1.15); } 60% { filter: brightness(.92); } }
+.lane { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 8; pointer-events: none; }
+.lane .track { position: absolute; left: 380px; right: 30px; top: 722px; height: 76px; border-radius: 38px;
+  background: linear-gradient(90deg, rgba(12,18,36,.0), rgba(12,18,36,.7) 12%, rgba(12,18,36,.7)); box-shadow: inset 0 0 0 1px rgba(255, 214, 160, .14); }
+.lane .judge { position: absolute; top: 760px; width: 0; height: 0; }
+.lane .judge i { position: absolute; left: -44px; top: -44px; width: 88px; height: 88px; border-radius: 50%; display: block;
+  box-shadow: inset 0 0 0 3px rgba(255, 220, 170, .9), 0 0 24px rgba(255, 170, 90, .6), inset 0 0 22px rgba(255, 170, 90, .35); }
+.lane .notes { position: absolute; left: 0; top: 760px; }
+.note { position: absolute; left: 0; top: -26px; height: 52px; width: 0; will-change: transform; }
+.note i { position: absolute; left: -36px; top: 0; width: 72px; height: 52px; border-radius: 12px;
+  background: linear-gradient(180deg, #A86A3A, #6E3F1E 60%, #4A2A14); box-shadow: inset 0 0 0 2px #C28650, inset 6px 0 0 #E2B07C, 0 4px 12px rgba(0,0,0,.5); }
+.note i::after { content: ""; position: absolute; right: 8px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, #E9C089 0 30%, #B9824E 32% 55%, #8C5A30 57%); }
+.note.hold i { left: -36px; width: calc(100% + 72px); border-radius: 26px; background: linear-gradient(180deg, #C27A3E, #8A4B22); box-shadow: inset 0 0 0 2px #E2A060, 0 4px 12px rgba(0,0,0,.5); }
+.note.hold i::after { display: none; }
+.note.hold span { position: absolute; left: 0; top: 10px; width: 32px; margin-left: -16px; text-align: center; font: 400 24px "Ma Shan Zheng"; color: #FFF1DC; }
+.note.hold.on i { box-shadow: inset 0 0 0 2px #FFE2B0, 0 0 26px rgba(255, 190, 110, .9); filter: brightness(1.3); }
+.note.hit { opacity: 0 !important; transition: opacity .15s; }
+.note.missed i { filter: grayscale(1) brightness(.5); }
+.beatlamp { position: absolute; right: 70px; top: 150px; z-index: 9; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--mute); font-size: 15px; letter-spacing: .3em; }
+.beatlamp i { width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #FFE7B8, #F2913E 55%, #A8461C); box-shadow: 0 0 24px rgba(255,150,70,.7); }
+.tread { position: absolute; right: 64px; top: 520px; z-index: 9; text-align: right; }
+.tread .t { font: 600 74px/1 "Cormorant Garamond", serif; }
+.tread .t small { font-size: 32px; color: var(--mute); margin-left: 4px; }
+.tread p { font-size: 17px; color: var(--mute); margin-top: 8px; letter-spacing: .1em; }
+.tread p i { font-style: normal; color: #FFE0B8; } .tread p b { font: 600 22px "Cormorant Garamond", serif; color: var(--paper); }
+.count { position: absolute; left: 50%; top: 360px; transform: translate(-50%, -50%); z-index: 12; font: 400 160px "Ma Shan Zheng"; color: #FFE7C0; opacity: 0; text-shadow: 0 0 40px rgba(255,160,80,.6); pointer-events: none; }
+.jtext { position: absolute; left: 450px; top: 640px; transform: translateX(-50%); z-index: 12; font: 400 56px "Ma Shan Zheng"; opacity: 0; pointer-events: none; }
+.jp { color: #FFD98A; text-shadow: 0 0 20px rgba(255,190,90,.8); } .jg { color: #F3EFE7; } .jm { color: #8F8778; }
+.flylog { position: absolute; left: 0; top: 0; z-index: 11; width: 44px; height: 18px; margin: -9px 0 0 -22px; border-radius: 6px; pointer-events: none;
+  background: linear-gradient(180deg, #B4743F, #6E3F1E); box-shadow: 0 0 10px rgba(255, 170, 90, .6); }
+
+/* ---------- 歇火、开窑、出窑 ---------- */
+.xh { position: absolute; left: 0; right: 0; top: 330px; text-align: center; z-index: 10; }
+.xh h2 { font: 400 130px/1 "Ma Shan Zheng"; letter-spacing: .3em; padding-left: .3em; color: #F3EFE7; text-shadow: 0 0 40px rgba(0,0,0,.6); }
+.xh p { font-size: 22px; letter-spacing: .6em; color: var(--mute); margin-top: 18px; }
+.xh .ln { width: 280px; height: 1px; margin: 26px auto 0; background: linear-gradient(90deg, transparent, var(--fire), transparent); }
+.xhs { cursor: pointer; background: rgba(4, 6, 14, .55); }
+.sks { position: absolute; inset: 0; z-index: 6; }
+.sk { position: absolute; width: 0; height: 0; cursor: pointer; }
+.sk .hl { position: absolute; left: -58px; top: -46px; width: 116px; height: 120px; border-radius: 50% 50% 14px 14px; transition: box-shadow .3s, background .3s; }
+.sk:hover .hl { background: radial-gradient(ellipse at 50% 30%, rgba(255, 226, 180, .22), transparent 70%); box-shadow: inset 0 0 0 1.5px rgba(255, 220, 170, .5); }
+.sk.open { cursor: default; } .sk.open .hl { display: none; }
+.sk svg { position: absolute; left: -60px; top: -20px; width: 120px; height: 40px; overflow: visible; pointer-events: none; }
+.sk svg path { fill: none; stroke: #FFF1D6; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 4px var(--lc, #FFD27A)) drop-shadow(0 0 10px var(--lc, #FFB050)); }
+.sk .beam { position: absolute; left: -42px; bottom: 10px; width: 84px; height: 420px; transform-origin: 50% 100%; opacity: 0; pointer-events: none;
+  background: linear-gradient(0deg, var(--lc, #fff), color-mix(in srgb, var(--lc, #fff) 30%, transparent) 40%, transparent); filter: blur(12px); mix-blend-mode: screen; }
+.shelf { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.shelf .card { position: absolute; pointer-events: auto; }
+.ky-btns { position: absolute; right: 56px; bottom: 44px; z-index: 8; display: flex; gap: 18px; }
+.ky .master { bottom: 44px; }
+.cy { position: absolute; left: 0; right: 0; top: 42px; text-align: center; z-index: 6; }
+.cy h2 { font: 400 62px/1 "Ma Shan Zheng"; letter-spacing: .3em; padding-left: .3em; }
+.cy p { font-size: 17px; color: var(--mute); margin-top: 10px; letter-spacing: .16em; }
+.cys { background: rgba(6, 9, 20, .62); }
+.cygrid { position: absolute; left: 0; right: 0; top: 150px; display: flex; flex-wrap: wrap; justify-content: center; gap: 26px 30px; padding: 0 300px; z-index: 6; }
+.cy-btns { position: absolute; left: 0; right: 0; bottom: 40px; display: flex; justify-content: center; gap: 22px; z-index: 8; }
+.cy-btns .btn { flex-direction: column; gap: 0; }
+.cy-btns .btn small { font-size: 13px; }

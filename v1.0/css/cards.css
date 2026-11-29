@@ -1,0 +1,94 @@
+/* 卡牌：四档同一个版式（拱顶卡、卡框叠在画上、底部名牌），只换材质；悬停倾斜、光斑跟手，炫彩按星级加码 */
+.card { --cw: 172px; position: relative; width: var(--cw); height: calc(var(--cw) * 1.63); font-size: calc(var(--cw) * .093); flex: none;
+  --o: 0; --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%; --px: 0; --py: 0; cursor: pointer; }
+.card .tw { position: absolute; inset: 0; transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(calc(var(--o) * -7px)) scale(calc(1 + var(--o) * .035));
+  transition: transform .7s var(--spring, cubic-bezier(.34,1.56,.64,1)); }
+.card.hovering .tw { transition: transform .14s ease-out; }
+.card .fl { position: absolute; inset: 0; transform-style: preserve-3d; }
+.card .face { position: absolute; inset: 0; border-radius: calc(var(--cw) / 2) calc(var(--cw) / 2) calc(var(--cw) * .07) calc(var(--cw) * .07);
+  overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.card.flip .front { transform: rotateY(180deg); }
+.card .back { background: #120E0A url("../assets/ui/card/back.webp") 50% 50% / cover; box-shadow: 0 0 0 1px rgba(255,255,255,.18), 0 14px 30px rgba(0,0,0,.45); }
+.card .back .hot { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(255,214,130,.6), transparent 70%); mix-blend-mode: screen; opacity: 0; }
+.card .back svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.card .back svg path { fill: none; stroke: #FFE6A6; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 3px #FFC864) drop-shadow(0 0 8px #FFB040); }
+
+/* 正面的几层：底色 → 画 → 卡框（screen 混合，黑处透明）→ 炫彩 → 跟手光斑 → 扫光 → 名牌 */
+.front { background: var(--deep); box-shadow: 0 14px 30px rgba(0,0,0,.45); transition: box-shadow .4s; }
+.card.hovering .front { box-shadow: 0 22px 44px rgba(0,0,0,.55), 0 0 26px color-mix(in srgb, var(--rar) 55%, transparent); }
+.front .base { position: absolute; inset: 0; background: radial-gradient(ellipse 90% 70% at 50% 38%, color-mix(in srgb, var(--rar) 34%, var(--deep)), var(--deep) 78%); }
+.front .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 36%;
+  transform: translate(calc(var(--px) * -6px), calc(var(--py) * -6px)) scale(1.04); transition: transform .7s var(--spring, ease); }
+.card.hovering .front .art { transition: transform .14s ease-out; }
+/* 烧成的瓷器：棚拍图放进卡框的拱形开窗里 */
+/* 烧成的瓷器：棚拍照片放在卡框里面一圈，四周留一道深色，卡框才看得见 */
+.card.glazed .front .art { left: 10%; top: 7.5%; width: 80%; height: 88%; object-position: 50% 40%;
+  border-radius: calc(var(--cw) * .4) calc(var(--cw) * .4) calc(var(--cw) * .03) calc(var(--cw) * .03); box-shadow: 0 0 0 1px color-mix(in srgb, var(--rar) 40%, transparent); }
+.card.fallback .front .art { object-fit: contain; object-position: 50% 30%; padding: 8% 10% 26%; }
+/* 卡框图 1024×1536，框本身占 x 60–964、y 20–1495：放大并错位，让框正好贴住卡边 */
+.front .frm { position: absolute; left: calc(var(--cw) * -.0664); top: calc(var(--cw) * -.0221); width: calc(var(--cw) * 1.1327); height: calc(var(--cw) * 1.699); max-width: none; mix-blend-mode: screen; z-index: 2; pointer-events: none; }
+.card.noframe .front::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 2; box-shadow: inset 0 0 0 calc(var(--cw) * .03) color-mix(in srgb, var(--rar) 80%, #fff); pointer-events: none; }
+.front .iris { position: absolute; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: color-dodge; opacity: 0;
+  background-size: 300% 300%; background-position: calc(50% + var(--px) * 90%) calc(50% + var(--py) * 90%); }
+.front .glare { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: overlay; opacity: calc(var(--o) * .7); transition: opacity .3s;
+  background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.75), rgba(255,255,255,.12) 28%, transparent 55%); }
+.front .sweep { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+  background: linear-gradient(112deg, transparent 38%, rgba(255,250,228,.75) 47%, color-mix(in srgb, var(--lc) 45%, transparent) 52%, transparent 60%); background-size: 320% 100%; background-position: 130% 0; }
+.front .nm { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .22em; padding-bottom: 11%;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--deep) 82%, transparent) 46%); }
+.front .nm b { font: 400 1.35em/1 "ZCOOL XiaoWei", serif; letter-spacing: .1em; color: color-mix(in srgb, var(--lc) 70%, #fff); text-shadow: 0 1px 6px rgba(0,0,0,.6); white-space: nowrap; }
+.front .stars { display: flex; gap: .08em; font-size: .9em; line-height: 1; }
+.front .stars i { font-style: normal; color: var(--rar); text-shadow: 0 0 .35em color-mix(in srgb, var(--rar) 70%, transparent); }
+.front .role { position: absolute; left: 9%; top: 34%; z-index: 6; font-size: .78em; padding: .05em .55em; border-radius: .7em;
+  color: color-mix(in srgb, var(--lc) 70%, #fff); background: color-mix(in srgb, var(--deep) 70%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rar) 55%, transparent); }
+.front .snew { position: absolute; right: 9%; top: 12%; z-index: 6; width: 1.7em; height: 1.7em; font-size: 1.05em; transform: rotate(-6deg); }
+.front .gseal { position: absolute; right: 8%; top: 46%; z-index: 6; width: 1.9em; height: 1.9em; font-size: 1.05em; transform: rotate(5deg); }
+.front .gseal.zhengpin { background: #3A3F4C; } .front .gseal.shengshao { background: #6B6257; }
+.front .gseal.yaobian { background: linear-gradient(135deg, #7A3FB8, #B3362B 55%, #3E6FC4); box-shadow: inset 0 0 0 1.5px rgba(246,238,226,.4), 0 0 12px rgba(198,148,244,.7); }
+.front .lv { position: absolute; left: 9%; top: 44%; z-index: 6; font: 600 .95em "Cormorant Garamond", serif; color: var(--paper);
+  padding: 0 .4em; border-radius: .5em; background: rgba(0,0,0,.45); }
+.front .lv.hide { display: none; }
+.card.glazed .front .role { top: 50%; }
+.card.glazed .front .lv { top: 60%; }
+
+/* 3 星：素胎，只有光斑 */
+.r3 .front .glare { opacity: calc(var(--o) * .45); }
+/* 4 星：青花，冷光扫过 */
+.r4 .front .iris { opacity: calc(.06 + var(--o) * .18); background-image: linear-gradient(120deg, transparent 20%, rgba(140,190,255,.6) 40%, rgba(255,255,255,.5) 50%, rgba(140,190,255,.6) 60%, transparent 80%); }
+.r4 .front .sweep { animation: sweep 6.5s 1.2s infinite; }
+/* 5 星：紫釉银线，银紫流光 */
+.r5 .front .iris { opacity: calc(.18 + var(--o) * .3); background-image: linear-gradient(120deg, transparent 15%, rgba(210,170,255,.55) 32%, rgba(240,240,255,.6) 45%, rgba(170,140,255,.55) 58%, rgba(255,200,240,.45) 70%, transparent 85%); }
+.r5 .front .sweep { animation: sweep 5s .6s infinite; }
+.r5 .front { box-shadow: 0 0 0 1px rgba(198,148,244,.35), 0 0 22px rgba(148,102,198,.35), 0 14px 30px rgba(0,0,0,.5); }
+/* 6 星：御窑金，彩虹炫彩、扫光、闪点、名字描金 */
+.r6 .front .iris { opacity: calc(.42 + var(--o) * .25);
+  background-image: linear-gradient(125deg, rgba(255,200,110,0) 10%, rgba(255,150,170,.42) 28%, rgba(140,220,255,.4) 42%, rgba(255,236,150,.48) 56%, rgba(190,160,255,.38) 70%, rgba(255,190,110,0) 88%);
+  animation: irisdrift 7s linear infinite; }
+.r6 .front .sweep { animation: sweep 3.6s .3s infinite; }
+.r6 .front { box-shadow: 0 0 0 1px rgba(255,214,130,.55), 0 0 30px rgba(226,178,82,.35), 0 14px 34px rgba(0,0,0,.5); }
+.r6 .front .nm b { font-family: "Ma Shan Zheng", cursive; font-size: 1.55em; letter-spacing: .06em;
+  background: linear-gradient(180deg, #FFF6D6, #F1C66C 55%, #C48A33); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 1px 0 rgba(60,30,0,.6)); }
+.r6 .front .stars i { background: linear-gradient(180deg, #FFF8DC, #F3C25A 60%, #C88A2C); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 .25em rgba(255,200,90,.8)); }
+.front .yu { position: absolute; left: 10%; top: 12%; z-index: 6; writing-mode: vertical-rl; font: 400 .9em "Ma Shan Zheng"; color: #FFF1C8;
+  padding: .35em .18em; border-radius: .18em; background: linear-gradient(180deg, #C9922F, #9A6516); box-shadow: inset 0 0 0 1px rgba(255,236,180,.5); }
+.front .spk { position: absolute; z-index: 6; width: 1.1em; height: 1.1em; margin: -.55em; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, #fff 0 .1em, transparent .2em), linear-gradient(0deg, transparent 46%, rgba(255,246,214,.95) 50%, transparent 54%), linear-gradient(90deg, transparent 46%, rgba(255,246,214,.95) 50%, transparent 54%);
+  filter: drop-shadow(0 0 3px #FFD27A); animation: twinkle 2.6s infinite; }
+@keyframes sweep { 0% { background-position: 130% 0; opacity: 0; } 4% { opacity: 1; } 32% { background-position: -40% 0; opacity: 1; } 36%, 100% { background-position: -40% 0; opacity: 0; } }
+@keyframes irisdrift { 0% { background-position: calc(0% + var(--px) * 90%) calc(0% + var(--py) * 90%); } 50% { background-position: calc(100% + var(--px) * 90%) calc(100% + var(--py) * 90%); } 100% { background-position: calc(0% + var(--px) * 90%) calc(0% + var(--py) * 90%); } }
+@keyframes twinkle { 0% { opacity: 0; transform: scale(.2) rotate(0deg); } 14% { opacity: 1; transform: scale(1.1) rotate(45deg); } 30% { opacity: 0; transform: scale(.2) rotate(90deg); } 100% { opacity: 0; } }
+/* 6 星卡背后常驻一圈金光，慢慢呼吸 */
+.card.r6::before { content: ""; position: absolute; inset: -18%; border-radius: 50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,210,122,.35), transparent 70%); animation: halo 3.2s ease-in-out infinite; }
+.card.r5::before { content: ""; position: absolute; inset: -12%; border-radius: 50%; z-index: -1; pointer-events: none; opacity: .7;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(198,148,244,.28), transparent 70%); }
+.card.flip:not(.shown)::before { opacity: 0; }
+@keyframes halo { 50% { transform: scale(1.08); opacity: .7; } }
+
+/* 卡的几种状态 */
+.card.sel .front { box-shadow: 0 0 0 calc(var(--cw) * .018) #FFE2B0, 0 0 0 calc(var(--cw) * .05) rgba(229,139,62,.35), 0 18px 36px rgba(0,0,0,.5) !important; }
+.card.dim { filter: grayscale(.6) brightness(.55); }
+.card .badge { position: absolute; left: 50%; bottom: -.6em; transform: translateX(-50%); z-index: 8; font-size: .8em; white-space: nowrap; padding: .1em .7em; border-radius: .8em;
+  color: #FFF6EA; background: var(--fire2); box-shadow: 0 4px 10px rgba(0,0,0,.35); }
+.card:active .tw { transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(.96); transition-duration: .08s; }
