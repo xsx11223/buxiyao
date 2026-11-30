@@ -85,6 +85,7 @@
       ${topLeft("烧窑", "Firing")}${resBar()}<div class="kbar"></div><div class="klayer"></div><div class="kdeck"></div>
       <button class="khelp glassy" data-khelp data-tip="景德镇柴窑 · 一窑三步：每一步是什么、怎么做"><i>?</i>怎么烧</button>`;
     L = $(".klayer", el);
+    BXY.Kaixia.preload(["k_sheng", "k_zheng", "k_jing", "k_yao"], "r");   // 开窑敲匣的帧先拉下来
     $("[data-back]", el).addEventListener("click", e => { e.stopImmediatePropagation(); leaveAsk(pt(e)); }, { capture: true });
     $("[data-khelp]", el).addEventListener("click", () => intro());
     const probe = new Image(); probe.onerror = () => { frontBg = "shaoyao"; }; probe.src = "assets/ui/bg/yaoqian.webp";
@@ -107,6 +108,9 @@
       if (ks === "shaohuo" || ks === "huozhao") { kanhuo(); return shaohuo(); }
       if (ks === "kaipick") return kaiPick();
       K.pick.kai = K.offer.kai[0]; computeResults();
+      // 调试：&kgrades=sheng,zheng,jing,yao 把前几只的成色改成这些（看四种开匣光色）
+      const kg = new URLSearchParams(location.search).get("kgrades");
+      if (kg) kg.split(",").forEach((g, i) => { if (K.results[i]) K.results[i].grade = { sheng: "shengshao", zheng: "zhengpin", jing: "jingpin", yao: "yaobian" }[g] || K.results[i].grade; });
       if (ks === "kaiyao") return kaiyao();
       kaiyao(); return chuyao();
     }
@@ -539,38 +543,55 @@
   }
 
   // ======================= ③ 开窑：点一下敲开一只 =======================
-  const GRADE_LIGHT = { shengshao: "#9C9284", zhengpin: "#F3EFE7", jingpin: "#FFD27A", yaobian: "#C694F4" };
+  // 敲匣钵用和挑坯同一套逐帧开匣（js/shell/kaixia.js）：匣钵换成烧过的炭灰匣钵，光色按成色换（生烧暗、正品暖白、精品金、窑变紫带彩）。
+  // 裂缝、崩开、碎块全部来自图片帧（11-30 用户：「不要程序化的裂痕」）；原来代码画的锯齿裂纹、光柱、碎屑粒子都去掉了。
+  const GRADE_SET = { shengshao: "k_sheng", zhengpin: "k_zheng", jingpin: "k_jing", yaobian: "k_yao" };
+  // 背景 kaiyao 里十只匣钵的 [盖顶, 罐底]（舞台像素，从原图量的；和 SK 一一对应）
+  const SK_BAKED = [[569, 697], [563, 693], [560, 689], [557, 687], [556, 683], [558, 685], [561, 688], [565, 693], [571, 700], [577, 710]];
   function kaiyao() {
     const n = K.results.length;
-    setStep(2, "kaiyao", `<div class="shelf"></div><div class="sks">${K.results.map((r, i) => `<div class="sk" data-i="${i}" data-hit data-quiet style="left:${SK[i][0]}px;top:${SK[i][1]}px">
-      <div class="hl"></div><svg viewBox="0 0 120 40"><path pathLength="1" d="M10 20 L30 16 L44 24 L60 14 L76 23 L92 15 L110 21"/><path pathLength="1" d="M60 14 L64 4 M44 24 L40 36 M92 15 L98 30"/></svg><div class="beam"></div></div>`).join("")}</div>
+    // 底图用 kaiyao_kai：背景里画的十只匣钵抹掉了（tools/build_kaiyao_clean.py），匣钵全由帧来画，崩开后才不会从罐口上方露出背景里的盖子
+    setStep(2, "kaiyao_kai", `<div class="shelf"></div><div class="kxw" style="position:absolute;inset:0;z-index:5;pointer-events:none"></div>
+      <div class="sks">${K.results.map((r, i) => `<div class="sk" data-i="${i}" data-hit data-quiet style="left:${SK[i][0]}px;top:${SK[i][1]}px"><div class="hl"></div></div>`).join("")}</div>
       <div class="ky-btns"><button class="btn ghost" data-all>全部敲开<span class="kb">空格</span></button><button class="btn" data-out disabled>出窑</button></div>
       ${masterHTML(K.first ? T("master.kaiyao.first", "点一只匣钵就敲开一只。光是金的是精品，紫的是窑变。") : "开窑。")}`, "ky");
     renderDeck(false);
+    // 匣钵先摆上，停在封着那一帧（hold）；开出来是什么成色，就用那一套帧
+    const jars = [];
+    const lay = () => { const w = $(".kxw", L); if (!w || jars.length || !BXY.Kaixia.meta()) return;
+      K.results.forEach((r, i) => { const [top, bot] = SK_BAKED[i], d = BXY.Kaixia.jar(GRADE_SET[r.grade] || "k_zheng", "r", SK[i][0], top, bot, true); d.style.zIndex = Math.round(bot); w.append(d); jars[i] = d;
+        d._hold = $("img", d).animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1e9 }); });
+      // 十只的第一帧都加载好了再淡入（底图里的匣钵抹掉了，帧没到就是一片空地）
+      w.style.opacity = 0;
+      Promise.all(jars.map(d => BXY.Kaixia.firstFrame(d))).then(() => { w.style.opacity = ""; anim(w, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); }); };
+    lay(); BXY.Kaixia.ready.then(lay);
     let opened = 0;
     const shelfPos = i => { const cols = Math.min(n, 10), w = 104, gap = 14, total = cols * w + (cols - 1) * gap; return [800 - total / 2 + i * (w + gap), 146]; };
     const knock = (i, auto) => {
       const s = $(`.sk[data-i="${i}"]`, L); if (!s || s.classList.contains("open")) return;
       const [x, y] = SK[i];
       s.classList.add("open"); opened++;
-      const r = K.results[i], lc = GRADE_LIGHT[r.grade];
-      s.style.setProperty("--lc", lc);
-      shake(s, 4, 200); burst(x, y - 10, { count: 14, dist: 40, color: "#B8A890", glow: "#6B5D4B" });
+      const r = K.results[i];
+      // 敲一下：裂缝很快爬满（约 0.3 秒），接着崩开；卡在崩开后从匣钵里升起来
+      let rise = 120;
+      if (jars[i]) {
+        const st = BXY.Kaixia.steps(0, 330, .8), tb = BXY.Kaixia.burstAt(st);
+        if (jars[i]._hold) jars[i]._hold.cancel();
+        BXY.Kaixia.seq(jars[i], st); BXY.Kaixia.shake(jars[i], 0, 3, 180); rise = tb + 160;
+      }
       sfx("knock"); sfx("crack", 90);
-      if (r.grade === "jingpin") sfx("chime", 200);
-      if (r.grade === "yaobian") { sfx("purple", 200); burst(x, y - 120, { count: 30, dist: 110, color: "#E8D0FF", glow: "#A274D6" }); }
-      $$("svg path", s).forEach(pa => anim(pa, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 220 }));
-      anim($(".beam", s), [{ opacity: 0, transform: "scaleY(0)" }, { opacity: .9, transform: `scaleY(${r.grade === "yaobian" ? 1.3 : 1})` }, { opacity: 0, transform: "scaleY(1.1)" }], { duration: 900, delay: 80, easing: "ease-out" });
+      if (r.grade === "jingpin") sfx("chime", rise + 80);
+      if (r.grade === "yaobian") sfx("purple", rise + 80);
       const p = BXY.Save.data.porcelains.find(q => q.id === r.id);
       const c = BXY.Card.el(p, { w: 104, hideLv: true }); c.classList.add("rise");
       const [sx2, sy2] = shelfPos(i);
       c.style.left = sx2 + "px"; c.style.top = sy2 + "px";
       $(".shelf", L).append(c);
       anim(c, [{ transform: `translate(${x - sx2 - 52}px, ${y - sy2 - 80}px) scale(.3)`, opacity: 0 }, { transform: `translate(${x - sx2 - 52}px, ${y - sy2 - 260}px) scale(1.1)`, opacity: 1, offset: .45 }, { transform: "none", opacity: 1 }],
-        { duration: auto ? 700 : 1000, delay: 120, easing: "cubic-bezier(.3,.7,.3,1)", fill: "backwards" });
-      const seal = $(".gseal", c);
-      if (seal) anim(seal, [{ transform: "rotate(5deg) scale(2.4)", opacity: 0 }, { transform: "rotate(5deg) scale(.9)", opacity: 1, offset: .8 }, { transform: "rotate(5deg) scale(1)", opacity: 1 }], { duration: 320, delay: auto ? 820 : 1120, easing: "ease-in" });
-      timer(auto ? 820 : 1120, () => sfx("seal"));
+        { duration: auto ? 700 : 1000, delay: rise, easing: "cubic-bezier(.3,.7,.3,1)", fill: "backwards" });
+      const seal = $(".gseal", c), sealAt = rise + (auto ? 700 : 1000);
+      if (seal) anim(seal, [{ transform: "rotate(5deg) scale(2.4)", opacity: 0 }, { transform: "rotate(5deg) scale(.9)", opacity: 1, offset: .8 }, { transform: "rotate(5deg) scale(1)", opacity: 1 }], { duration: 320, delay: sealAt, easing: "ease-in" });
+      timer(sealAt, () => sfx("seal"));
       c.dataset.tip = gradeWhy(r);
       if (opened === n) { const out = $("[data-out]", L); out.disabled = false; out.classList.add("breathe"); say(root, summaryLine()); $("[data-all]", L).disabled = true; }
     };
@@ -604,7 +625,7 @@
     const statText = Object.keys(sum).filter(k => sum[k]).map(k => P.modText({ k, v: sum[k] })).join("、");
     const cardsLine = ["man", "fire", "kai"].map(k => { const Cd = P.cardOf(K.pick[k]); return Cd ? `<span style="--tc:${P.KILN.TAGS[Cd.tag].color}"><i>${P.KILN.TAGS[Cd.tag].name}</i>${Cd.name}</span>` : ""; }).join("");
     const setsLine = Object.keys(K.sets.n).filter(t => K.sets.n[t] >= 2).map(t => `${P.KILN.TAGS[t].name}×${K.sets.n[t]}`).join(" ");
-    setStep(null, "kaiyao", `<div class="cy"><h2>出窑</h2><p>一窑 ${K.results.length} 只 · ${parts}</p>
+    setStep(null, "kaiyao_kai", `<div class="cy"><h2>出窑</h2><p>一窑 ${K.results.length} 只 · ${parts}</p>
       <div class="cycards">${cardsLine}${setsLine ? `<b>成套 ${setsLine}</b>` : ""}${statText ? `<em>整窑：${statText}</em>` : ""}</div></div>
       <div class="cygrid"></div>
       <div class="cylegend glassy"><b>成色</b><span class="g0">生烧 ×0.85</span><span class="g1">正品 ×1</span><span class="g2">精品 ×1.15 · 多 1 条词条</span><span class="g3">窑变 ×1.15 · 多 2 条词条</span><small>鼠标移到瓷器上看成色分怎么来的</small></div>

@@ -381,7 +381,8 @@
   function displayName(p) {
     const K = KINDS[p.kind];
     if (!p.level) return K.name + "坯";
-    return (GLAZES[p.glaze] ? GLAZES[p.glaze].name : "") + K.name;
+    const gz = GLAZES[p.glaze] ? GLAZES[p.glaze].name : "";
+    return (gz && K.name.startsWith(gz) ? "" : gz) + K.name;   // 器型名已经带釉名的（青花大盘）不再叠一遍，免得「青花青花大盘」（11-30 总控）
   }
   function img(p) {
     if (!p.level || !p.glaze) return `assets/ui/porcelain/pi_${p.kind}.webp`;

@@ -12,6 +12,25 @@
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
   const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
   let playSeq = 0;                                       // 第几次开匣钵，首抽指引用来判断还是不是同一次
+
+  // ===== 开匣：逐帧图片动画（js/shell/kaixia.js，和开窑敲匣共用）=====
+  // 用户（11-30）：「不要程序化的裂痕，要直接做图片……看起来最自然」，看过两版样片选了逐帧版。原来代码画的裂纹、盖光、光柱（.sags 里的 svg、beam、lid）不再用，
+  // .sags 只留没开始时鼠标移上去封泥发亮的热点。
+  // 修偏移：匣钵帧放在 .xbw 里，和背景 .bgw 用同一个推近动画，一起放大，不再错位。
+  const KX = BXY.Kaixia;
+  const KX_SET = { 3: "white", 4: "blue", 5: "purple", 6: "gold" };   // 星级 → 哪套光色（同一套动作，像一个系列）
+  // 背景 bg_tiaopi 里十只匣钵的 [盖顶, 罐底]（舞台像素，从原图量的；和 SAG 一一对应）
+  const XB_BAKED = [[565, 683], [556, 672], [549, 663], [544, 656], [542, 653], [544, 657], [547, 662], [554, 672], [563, 683], [571, 697]];
+  function xbStyle() {
+    if (document.getElementById("xb-style")) return;
+    const s = document.createElement("style"); s.id = "xb-style";
+    s.textContent = `.xbw{position:absolute;inset:0;z-index:3;pointer-events:none;transform-origin:50% 64%}
+      .show .xbhero{position:absolute;inset:0;z-index:6;pointer-events:none;background:#000;overflow:hidden}
+      .show .xbflash{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 45% 55% at 50% 45%,#FFF4D6,rgba(255,196,92,.5) 35%,transparent 75%)}
+      .show .xbbloom{position:absolute;left:0;top:0;width:1600px;height:900px;z-index:7;pointer-events:none;opacity:0;transform-origin:800px 470px;
+        background:radial-gradient(ellipse 50% 50% at 800px 470px,#FFF8E6 0,#FFE9B8 38%,rgba(255,206,120,.85) 58%,rgba(255,180,80,0) 100%)}`;
+    document.head.append(s);
+  }
   const rnd = () => (seedRng || Math.random)();
 
   function idleHTML(d) {
@@ -45,8 +64,7 @@
     const sags = $(".sags", el);
     SAG.forEach(([x, y], i) => {
       const s = h("div", "sag"); s.style.left = x + "px"; s.style.top = y + "px";
-      s.innerHTML = `<div class="pulse"></div><div class="beam"></div><div class="lid"></div><div class="idleglow"></div>
-        <svg viewBox="0 0 100 28"><path pathLength="1" d="M8 14 L24 11 L34 16 L50 12 L62 17 L78 12 L92 15"/><path pathLength="1" d="M50 12 L54 4 M34 16 L30 24 M78 12 L82 22"/></svg>`;
+      s.innerHTML = `<div class="idleglow"></div>`;   // 开匣动画是逐帧图片（kaixia.js），这里只留没开始时的悬停发亮
       sags.append(s);
     });
     $$("[data-pull]", el).forEach(b => b.addEventListener("click", e => pull(el, +b.dataset.pull, pt(e))));
@@ -60,7 +78,7 @@
     const r = P.commitPull(n, seedRng || undefined);
     if (r.error) { toast(r.error); return; }
     refreshRes(true);
-    play(el, r.items);
+    KX.ready.then(() => { if (el.isConnected) play(el, r.items); });   // 开匣帧的 meta 一般进挑坯时早就到了；没到就等它（几十毫秒）
   }
 
   // 时间轴（毫秒），按抽到几只、最高几星算出来
@@ -74,7 +92,8 @@
     const gold = flip + Math.max(0, lows - 1) * flipStep + (lows ? 900 : 200);
     const sixes = items.filter(p => p.star === 6).length;
     const goldGap = 1500;
-    const end = sixes ? gold + (sixes - 1) * goldGap + 1600 : flip + Math.max(0, lows - 1) * flipStep + 700;
+    // 有 6 星：第一张 6 星卡背抖到最热（gold + 700）就切到特写开匣，后面几张在特写底下照常翻开，回来时都已翻好
+    const end = sixes ? gold + 700 : flip + Math.max(0, lows - 1) * flipStep + 700;
     return { n, max, step, crack, omen, flash, fly, flip, flipStep, gold, goldGap, end };
   }
 
@@ -98,28 +117,34 @@
     // ① 界面退下，推近
     anim(idle, [{ opacity: 1 }, { opacity: 0 }], { duration: 420 });
     anim(bgw, [{ transform: "scale(1)" }, { transform: "scale(1.07)" }], { duration: T.flash, easing: "cubic-bezier(.3,.1,.3,1)" });
-    // ② 封泥依次裂开，裂缝透出星级的光
-    items.forEach((p, i) => {
-      const s = sagEls[sagIdx(i)], t0 = T.crack + i * T.step;
-      s.querySelectorAll("svg path").forEach((pa, k) => anim(pa, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { delay: t0 + k * 60, duration: 260, easing: "ease-out" }));
-      anim($(".lid", s), [{ opacity: 0 }, { opacity: .95, offset: .4 }, { opacity: .7 }], { delay: t0 + 80, duration: 500 });
-      const hgt = p.star === 6 ? 1.25 : p.star === 5 ? .9 : p.star === 4 ? .66 : .5;
-      anim($(".beam", s), [{ opacity: 0, transform: "scaleY(0)" }, { opacity: p.star >= 5 ? .95 : .55, transform: `scaleY(${hgt})` }], { delay: t0 + 120, duration: 520, easing: "cubic-bezier(.2,.7,.3,1)" });
-      later(t0, () => sfx(p.star >= 5 ? "crack" : "rim"));
-    });
-    // ③ 预兆：出了 5 星以上，最高那几只再亮一下、画面一震
-    if (T.omen) {
+    // ② 开匣：十只（单抽一只）匣钵换成逐帧开匣（kaixia.js），和背景同一个推近。按星级用那一套光色
+    //    开裂一只接一只（裂缝爬开、透光，停在裂满那一帧等）；崩开几乎同时（从左到右差 28ms），赶在满屏闪光之前让人看清，但不早于本只裂完
+    $$(".xbw", el).forEach(x => x.remove()); $(".sags", el).style.display = "none";
+    if (KX.meta()) {
+      xbStyle();
+      const w = h("div", "xbw"); W.append(w);
       items.forEach((p, i) => {
-        if (p.star !== T.max) return;
-        anim($(".pulse", sagEls[sagIdx(i)]), [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "scale(1.1)", offset: .35 }, { opacity: .55, transform: "scale(.9)", offset: .6 }, { opacity: 1, transform: "scale(1.25)" }], { delay: T.omen, duration: 520 });
+        const j = sagIdx(i), [top, bot] = XB_BAKED[j], d = KX.jar(KX_SET[p.star] || "white", "r", SAG[j][0], top, bot, true);
+        d.style.zIndex = Math.round(bot); w.append(d);
+        const t0 = T.crack + i * T.step, tb = Math.max(T.flash - 450 + i * 28, t0 + 560);
+        KX.seq(d, KX.steps(t0, tb));
+        // 预兆：最高星那几只崩开前抖一下（只动位置，画面还是图片帧）
+        if (T.omen && p.star === T.max) KX.shake(d, T.omen + 120, 4);
       });
+      anim(w, [{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
+      anim(w, [{ transform: "scale(1)" }, { transform: "scale(1.07)" }], { duration: T.flash, easing: "cubic-bezier(.3,.1,.3,1)" });
+      anim(w, [{ filter: "brightness(1)" }, { filter: "brightness(.5)" }], { delay: T.flash + 120, duration: 500 });   // 跟背景一起压暗，卡才是主角
+      anim(w, [{ opacity: 1 }, { opacity: 0 }], { delay: T.fly + 300, duration: 500 });   // 卡飞出来以后匣钵退下（背景已经虚化压暗）
+    }
+    items.forEach((p, i) => later(T.crack + i * T.step, () => sfx(p.star >= 5 ? "crack" : "rim")));
+    // ③ 预兆：出了 5 星以上，画面一震
+    if (T.omen) {
       const amp = T.max === 6 ? 7 : 4;
       anim(W, [0, -1, .86, -.57, .43, 0].map(x => ({ transform: `translate(${x * amp}px, ${x * amp * .4}px)` })), { delay: T.omen + 300, duration: 320, easing: "linear" });
       later(T.omen, () => sfx("knock")); later(T.omen + 300, () => sfx(T.max === 6 ? "crack" : "knock"));
     }
-    // ④ 满屏一闪，背景虚化
-    anim(flash, [{ opacity: 0 }, { opacity: T.max >= 5 ? .95 : .6, offset: .32 }, { opacity: 0 }], { delay: T.flash, duration: 760 });
-    anim($(".sags", el), [{ opacity: 1 }, { opacity: 0 }], { delay: T.flash + 180, duration: 300 });
+    // ④ 满屏一闪，背景虚化（闪得比原来淡：崩开那几帧本身就亮，闪太白会把它盖掉）
+    anim(flash, [{ opacity: 0 }, { opacity: T.max >= 5 ? .55 : .4, offset: .32 }, { opacity: 0 }], { delay: T.flash, duration: 760 });
     anim(bg, [{ filter: "blur(0px) brightness(1)" }, { filter: "blur(8px) brightness(.5) saturate(.9)" }], { delay: T.flash + 120, duration: 500 });
     anim(dim, [{ opacity: 0 }, { opacity: 1 }], { delay: T.flash + 120, duration: 500 });
     later(T.flash, () => sfx("whoosh"));
@@ -151,12 +176,12 @@
       }
       if (p.star === 4) anim($(".aura", c), [{ opacity: 0 }, { opacity: .5, offset: .3 }, { opacity: 0 }], { delay: t0 + 200, duration: 700 });
     });
-    // ⑦ 6 星：卡背爬满金纹 → 发烫抖动 → 炸开 → 六星落下。几张就演几次
+    // ⑦ 6 星：卡背发烫抖动 → 切到特写演开匣（showSixes）→ 回来时这张已经翻开。几张就演几次
+    //    卡背上原来代码画的金纹不画了（11-30 用户：裂痕不要程序化的）
     const sixIdx = items.map((p, i) => p.star === 6 ? i : -1).filter(i => i >= 0);
     sixIdx.forEach((i, j) => {
       const c = cards[i], fl = $(".fl", c), back = $(".back", c), G = T.gold + j * T.goldGap, burstT = G + 700;
       anim(c, [{ zIndex: 2 }, { zIndex: 9 }], { delay: G - 10, duration: 1 });
-      back.querySelectorAll("svg path").forEach(pa => anim(pa, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { delay: G, duration: 620, easing: "ease-in" }));
       anim($(".hot", back), [{ opacity: 0 }, { opacity: 1 }], { delay: G + 200, duration: 500 });
       anim(c, [{ transform: "rotate(0deg)" }, { transform: "rotate(-1.4deg) scale(1.04)", offset: .3 }, { transform: "rotate(1.5deg) scale(1.06)", offset: .5 }, { transform: "rotate(-1.4deg) scale(1.08)", offset: .7 }, { transform: "rotate(1deg) scale(1.1)", offset: .86 }, { transform: "rotate(0deg) scale(1)" }],
         { delay: G + 120, duration: 640, easing: "linear", composite: "add" });
@@ -209,27 +234,53 @@
     showSixes(el, items, 0);
   }
 
-  // 出金特写：每张 6 星一屏，点一下下一张
-  function showSixes(el, items, from) {
+  // 出金特写：每张 6 星一屏，先放大演一遍开匣（约 2.7 秒，整段是图片帧），罐口的光涨满一屏，退开时瓷器已经在了；点一下下一张
+  // 开匣那段随时能跳：点画面或点「跳过」，直接到出瓷器（noHero）。特写里的定时器都绑在这一屏的序号上，跳过后旧的不再响
+  function showSixes(el, items, from, noHero) {
     const six = items.filter(p => p.star === 6);
-    const show = $(".show", el);
-    if (from >= six.length) { show.classList.remove("on"); anim(show, [{ opacity: getComputedStyle(show).opacity }, { opacity: 0 }], { duration: 350 }); if (el._afterShows) { const f = el._afterShows; el._afterShows = null; f(); } return; }
+    const show = $(".show", el), skip = $(".skip", el);
+    const tok = show._tok = (show._tok || 0) + 1, at = (ms, fn) => later(ms, () => { if (show._tok === tok) fn(); });
+    if (from >= six.length) { show.classList.remove("on"); skip.style.display = "none"; anim(show, [{ opacity: getComputedStyle(show).opacity }, { opacity: 0 }], { duration: 350 }); if (el._afterShows) { const f = el._afterShows; el._afterShows = null; f(); } return; }
     const p = six[from], K = P.KINDS[p.kind];
     show.getAnimations({ subtree: true }).forEach(a => a.cancel());
-    $$(".dust", show).forEach(d => d.remove());
+    $$(".dust, .xbhero, .xbbloom", show).forEach(d => d.remove());
     const img = $(".bg", show); img.src = SHOW[p.kind] || P.cardArt(p.kind); img.classList.toggle("contain", !SHOW[p.kind]);
     $(".crumb", show).textContent = `御窑坯 · ${P.ROLES[K.role].name} · ${BXY.UI.placeOf(p.kind) === "high" ? "高台" : "地面"}`;   // 站位按器型（11-30 灯笼尊站路上）
     $("h2", show).textContent = K.name + "坯";
     $(".bigstars", show).innerHTML = BXY.Card.STARS(6);
-    const S = 0;
-    anim(show, [{ opacity: 0 }, { opacity: 1 }], { delay: S, duration: 500 });
+    const hero = !noHero && KX.meta();
+    const S = hero ? 2700 : 0;
+    if (hero) {
+      xbStyle();
+      // 匣钵在特写里高约 470（舞台像素），罐底在 y=820；整幅帧比屏幕宽，左右边在屏幕外
+      const hb = h("div", "xbhero"), d = KX.jar("gold", "h", 800, 818 - 470 / 1.04, 818, false), fl = h("div", "xbflash"), bl = h("div", "xbbloom");
+      hb.append(d, fl); show.append(hb, bl);
+      anim(show, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+      anim(d, [{ transform: "scale(.97)" }, { transform: "scale(1.02)" }], { duration: 2400, easing: "ease-out" });
+      const st = KX.steps(320, 1080, 1.15), tb = KX.burstAt(st);
+      KX.seq(d, st, 55);
+      KX.shake(d, tb - 300, 5);                           // 崩开前憋一下：轻抖（只动位置）
+      anim(fl, [{ opacity: 0 }, { opacity: .5, offset: .3 }, { opacity: 0 }], { delay: tb + 160, duration: 800 });   // 光柱最亮时轻轻一闪，不盖住开匣
+      // 收尾：罐口的光涨满一屏（S-280 到 S+20 全白盖满），匣钵换瓷器就在这段里的 S-100，不让匣钵和瓷器叠着淡入淡出
+      anim(bl, [{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "scale(1.4)", offset: .35 }, { opacity: 1, transform: "scale(2.6)", offset: .6 }, { opacity: 0, transform: "scale(3.2)" }],
+        { delay: S - 700, duration: 1200, easing: "linear" });
+      anim(hb, [{ opacity: 1 }, { opacity: 0 }], { delay: S - 100, duration: 60 });
+      anim(img, [{ opacity: 0 }, { opacity: 1 }], { delay: S - 100, duration: 60 });
+      at(320, () => sfx("crack")); at(tb - 300, () => sfx("knock")); at(tb, () => sfx("gold"));
+      // 开匣这段「跳过」照样能点
+      skip.getAnimations().forEach(a => a.cancel()); skip.style.display = ""; skip.onclick = () => showSixes(el, items, from, true);
+      at(S - 100, () => { skip.style.display = "none"; });
+    } else {
+      skip.style.display = "none";
+      anim(show, [{ opacity: noHero ? 1 : 0 }, { opacity: 1 }], { duration: noHero ? 1 : 500 });
+    }
     anim(img, [{ transform: "scale(1.08)" }, { transform: "scale(1)" }], { delay: S, duration: 2600, easing: "cubic-bezier(.2,.7,.3,1)" });
     anim($(".crumb", show), [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { delay: S + 300, duration: 500 });
     anim($("h2", show), [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }], { delay: S + 420, duration: 800, easing: "cubic-bezier(.5,0,.3,1)" });
-    $$(".bigstars i", show).forEach((s, j) => { anim(s, [{ opacity: 0, transform: "scale(2.4) translateY(-6px)" }, { opacity: 1, transform: "scale(.92)", offset: .7 }, { opacity: 1, transform: "scale(1)" }], { delay: S + 1250 + j * 120, duration: 340, easing: "ease-out" }); later(S + 1250 + j * 120, () => sfx("rim")); });
+    $$(".bigstars i", show).forEach((s, j) => { anim(s, [{ opacity: 0, transform: "scale(2.4) translateY(-6px)" }, { opacity: 1, transform: "scale(.92)", offset: .7 }, { opacity: 1, transform: "scale(1)" }], { delay: S + 1250 + j * 120, duration: 340, easing: "ease-out" }); at(S + 1250 + j * 120, () => sfx("rim")); });
     anim($(".yuseal", show), [{ opacity: 0, transform: "rotate(4deg) scale(2.2)" }, { opacity: 1, transform: "rotate(4deg) scale(.94)", offset: .75 }, { opacity: 1, transform: "rotate(4deg) scale(1)" }], { delay: S + 2050, duration: 360, easing: "ease-in" });
-    later(S + 2250, () => sfx("seal"));
-    later(S + 200, () => sfx("chime"));
+    at(S + 2250, () => sfx("seal"));
+    at(S + 200, () => sfx("chime"));
     anim($(".line", show), [{ opacity: 0 }, { opacity: 1 }], { delay: S + 2300, duration: 500 });
     $(".hint", show).animate([{ opacity: 0 }, { opacity: 0, offset: .01 }, { opacity: .9, offset: .5 }, { opacity: .3 }], { duration: 1800, iterations: Infinity, delay: S + 2800, fill: "backwards" });
     for (let j = 0; j < 34; j++) {
@@ -239,19 +290,23 @@
         { duration: 3000 + rnd() * 2500, iterations: Infinity, delay: S + rnd() * 2500, fill: "backwards" });
     }
     show.classList.add("on");
-    show.onclick = () => { if (show.dataset.lock) return; showSixes(el, items, from + 1); };
-    show.dataset.lock = 1; later(700, () => delete show.dataset.lock);
+    // 开匣那段点画面 = 跳到出瓷器；出瓷器后 0.7 秒内点不算（防手快连点跳过整张），之后点一下下一张
+    let heroOn = !!hero; if (hero) at(S - 100, () => { heroOn = false; });
+    show.onclick = () => { if (heroOn) return showSixes(el, items, from, true); if (show.dataset.lock) return; showSixes(el, items, from + 1); };
+    show.dataset.lock = 1; at(S + 700, () => delete show.dataset.lock);
   }
 
   function enter(el, params) {
     const q = new URLSearchParams(location.search);
     if (q.get("seed")) { let s = +q.get("seed"); seedRng = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
     build(el);
-    // 调试和截图：?go=gacha&auto=10&t=4000 自动抽并冻结在 4 秒那一帧
+    KX.preload(["white", "blue", "purple", "gold"], "r"); KX.preload(["gold"], "h");   // 开匣帧先拉下来
+    // 调试和截图：?go=gacha&auto=10&t=4000 自动抽并冻结在 4 秒那一帧；&stars=3456 把抽到的前几只改成这些星级（看四档光色）
     const auto = +q.get("auto");
     if (auto) {
       const r = P.commitPull(auto, seedRng || undefined);
-      if (!r.error) { refreshRes(); play(el, r.items, q.get("t") != null ? +q.get("t") : null); if (q.get("final")) finish(el, r.items); }
+      if (q.get("stars")) [...q.get("stars")].forEach((c, i) => { if (r.items && r.items[i]) r.items[i] = Object.assign({}, r.items[i], { star: +c }); });
+      if (!r.error) { refreshRes(); KX.ready.then(() => { play(el, r.items, q.get("t") != null ? +q.get("t") : null); if (q.get("final")) finish(el, r.items); }); }
     }
   }
   BXY.UI.register("gacha", { enter, leave() { clearTimers(); } });

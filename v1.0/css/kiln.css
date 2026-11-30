@@ -121,10 +121,7 @@
 .sk .hl { position: absolute; left: -58px; top: -46px; width: 116px; height: 120px; border-radius: 50% 50% 14px 14px; transition: box-shadow .3s, background .3s; }
 .sk:hover .hl { background: radial-gradient(ellipse at 50% 30%, rgba(255, 226, 180, .22), transparent 70%); box-shadow: inset 0 0 0 1.5px rgba(255, 220, 170, .5); }
 .sk.open { cursor: default; } .sk.open .hl { display: none; }
-.sk svg { position: absolute; left: -60px; top: -20px; width: 120px; height: 40px; overflow: visible; pointer-events: none; }
-.sk svg path { fill: none; stroke: #FFF1D6; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 4px var(--lc, #FFD27A)) drop-shadow(0 0 10px var(--lc, #FFB050)); }
-.sk .beam { position: absolute; left: -42px; bottom: 10px; width: 84px; height: 420px; transform-origin: 50% 100%; opacity: 0; pointer-events: none;
-  background: linear-gradient(0deg, var(--lc, #fff), color-mix(in srgb, var(--lc, #fff) 30%, transparent) 40%, transparent); filter: blur(12px); mix-blend-mode: screen; }
+/* 敲开匣钵的动画是逐帧图片（js/shell/kaixia.js），原来代码画的锯齿裂纹 svg 和光柱 .beam 11-30 去掉了 */
 .shelf { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
 .shelf .card { position: absolute; pointer-events: auto; }
 .ky-btns { position: absolute; right: 56px; bottom: 44px; z-index: 8; display: flex; gap: 18px; }
