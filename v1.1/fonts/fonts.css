@@ -1,0 +1,7 @@
+/* 试玩包本地字体：只裁出游戏里用到的字（tools/pack_release.py 生成）。四种都是 SIL OFL 1.1，授权见同目录 OFL_*.txt */
+@font-face{font-family:'Ma Shan Zheng';src:url('MaShanZheng-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'ZCOOL XiaoWei';src:url('ZCOOLXiaoWei-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Cormorant Garamond';src:url('CormorantGaramond-VF.woff2') format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
+@font-face{font-family:'Cormorant Garamond';src:url('CormorantGaramond-Italic-VF.woff2') format('woff2');font-weight:300 700;font-style:italic;font-display:swap}
+@font-face{font-family:'LXGW WenKai';src:url('LXGWWenKai-Regular.woff2') format('woff2');font-weight:100 500;font-style:normal;font-display:swap}
+@font-face{font-family:'LXGW WenKai';src:url('LXGWWenKai-Medium.woff2') format('woff2');font-weight:501 900;font-style:normal;font-display:swap}

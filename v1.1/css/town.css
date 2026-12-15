@@ -1,0 +1,35 @@
+/* 原窑场保持青花背景。只有亲手选过的镇窑器才占用左侧陈设区。 */
+.s-home .home-collection { z-index:3; }
+.home-collection.live img, .home-collection.live:after { display:none; }
+.home-turntable {
+  position:absolute; left:14px; top:84px; width:624px; height:669px;
+  visibility:hidden; pointer-events:none; touch-action:none; cursor:grab;
+  filter:drop-shadow(0 18px 16px #020b1a73);
+}
+.home-collection.live .home-turntable { visibility:visible; pointer-events:auto; }
+.home-turntable canvas { width:100%; height:100%; display:block; pointer-events:none; }
+.home-turntable:active { cursor:grabbing; }
+.home-turntable:focus-visible, .keep.can-see:focus-visible { outline:2px solid #e8c18c; outline-offset:3px; border-radius:16px; }
+.s-gallery .ga-halo {
+  box-shadow:inset 0 0 75px #c0fde90d,0 0 0 1px #abe6d845;
+  outline:1px solid #eed29d80; outline-offset:9px;
+}
+.s-gallery .ga-info blockquote, .s-home .home-m p { text-wrap:balance; }
+/* 镇窑器像原来的梅瓶一样铺在底图，右沿和底部融入靛蓝。 */
+.s-home.has-piece .home-collection{
+  inset:0 auto 0 0;width:730px;height:900px;overflow:hidden;z-index:0;
+  background:radial-gradient(ellipse at 17% 33%,#56647788,transparent 64%),linear-gradient(90deg,#142139,#0b1428);
+  mask-image:linear-gradient(90deg,#000 67%,transparent 100%),linear-gradient(0deg,transparent 0%,#000 20%);mask-composite:intersect;
+}
+.s-home .home-collection:before,.s-home .home-collection:after{display:none}
+.s-home .home-collection img,.s-home .home-turntable{
+  width:946px;height:1014px;left:-141px;top:-4px;object-fit:contain;
+  filter:saturate(.86) brightness(.97) contrast(1.07);
+  mask-image:linear-gradient(105deg,#000 26%,#000e 47%,#0005 66%,transparent 81%);
+}
+.s-home.has-piece>.shade{z-index:1;opacity:.94}
+.s-home.has-piece .home-m{top:150px;width:380px}
+.s-home .home-turntable:focus-visible{outline:0}
+.s-home:has(.home-turntable:focus-visible) .keep{outline:2px solid #efc57a}
+.s-home .home-collection.live .home-turntable{clip-path:inset(0 165px 0 0)}
+.s-home .home-collection{isolation:isolate}

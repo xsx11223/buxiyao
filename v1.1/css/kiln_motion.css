@@ -1,0 +1,134 @@
+.yaoLab{position:absolute;inset:0;z-index:25;overflow:hidden;background:#071123;color:#f7ebcf;font:26px/1.42 YaoKai,KaiTi,serif;isolation:isolate;pointer-events:auto}
+.yaoLab *{box-sizing:border-box}
+.yaoLab .labSky,.yaoLab .labGlass,.yaoLab canvas{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none}
+.yaoLab .labSky{background:linear-gradient(#071122b3,#0d2540c9),url(../assets/ui/bg/kaiyao_kai.webp) center/cover}
+.yaoLab .labGlass{background:linear-gradient(180deg,#071223fa,transparent 18%,transparent 58%,#061127ea 74%,#071021),linear-gradient(90deg,#051124d9,transparent 27%,transparent 83%,#081428ad)}
+.yaoLab .labHead,.yaoLab .labLabel,.yaoLab .labFoot{position:absolute;left:64px;right:64px}
+.yaoLab .labHead,.yaoLab .labTools,.yaoLab .labSkills,.yaoLab .labGlaze,.yaoLab .labControls,.yaoLab button{display:flex;align-items:center;gap:16px}
+.yaoLab .labHead{top:34px}
+.yaoLab .labHead b,.yaoLab .labLabel strong{font:52px YaoBrush,KaiTi,serif;letter-spacing:4px}
+.yaoLab .labHead span{margin:0 auto;color:#afc5d9;letter-spacing:2px}
+.yaoLab button{justify-content:center;font:inherit;cursor:pointer;color:#e4e9ee;background:#12223de8;border:1px solid #b8cada5e;border-radius:36px;padding:9px 24px;outline-offset:5px;pointer-events:auto}
+.yaoLab button:hover{filter:brightness(1.2)}
+.yaoLab button:disabled{opacity:.45;cursor:default}
+.yaoLab button[aria-pressed=true]{border-color:#ffce7d;color:#ffde98;background:linear-gradient(150deg,#735036bb,#2d292c);box-shadow:0 0 17px #edb36929}
+.yaoLab .labLabel{top:167px;pointer-events:none}
+.yaoLab .labLabel div{color:#efcb87;letter-spacing:3px;margin-bottom:14px}
+.yaoLab .labLabel strong{font-size:48px;text-shadow:0 3px 12px #010b1b}
+.yaoLab .labFoot{bottom:36px}
+.yaoLab .labText{text-shadow:0 2px 9px #000;text-align:center;font-size:25px;line-height:1.5;margin-bottom:12px}
+.yaoLab .labTools{justify-content:space-between;border-block:1px solid #ffe1ab42;padding:20px 0}
+.yaoLab .labGlaze i{display:block;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 30% 20%,white,transparent 26%),var(--m);box-shadow:inset -4px -6px 8px #0005;border:1px solid #fff6}
+.yaoLab [data-lab=play]{color:#2b130c;background:linear-gradient(#ffbf75,#dd6d25);border:2px solid #ffc477}
+.yaoLab .labSkills{margin-top:21px;gap:15px}
+.yaoLab .labSkills button{text-align:left;flex:1;gap:8px;padding:13px 0;border-radius:11px;height:100px;font-size:27px}
+.yaoLab .labSkills img{width:76px;height:73px;object-fit:contain}
+.yaoLab .labSkills small{display:block;font-size:18px;color:#d6e1ed}
+.s-gacha.kf-open .world .bgw{filter:brightness(.42) blur(6px);transition:filter .5s}
+.s-gacha.kf-open .dim{opacity:1;background:radial-gradient(ellipse,#ab622a44,#071329a8 67%,#060f21e0)}
+.s-gacha.kf-open .show{background:transparent}
+.s-gacha .kf-pull,.s-gacha .kf-pull canvas,.s-gacha .kf-turn{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none}
+.s-gacha .kf-pull{z-index:3}
+.s-gacha .kf-gold{position:absolute;top:257px;left:860px;letter-spacing:2px;font:30px YaoKai,KaiTi,serif;color:#ffe0a6}
+.s-gacha .kf-gold h2{font:113px/1.23 YaoBrush,KaiTi,serif;letter-spacing:6px}
+.s-gacha .kf-gold p{color:#e6dfd2;margin:26px 0 56px;font-size:26px}
+.s-gacha .kf-alt{position:absolute;left:242px;top:138px;width:400px;height:600px;object-fit:contain}
+.s-gacha .reveal-title h2{font:58px YaoBrush,KaiTi,serif;letter-spacing:.15em;color:#ffe8bb}
+.s-gacha .reveal-title p{font:24px YaoKai,KaiTi,serif;letter-spacing:2px;color:#e1e4ed;margin-top:4px}
+.s-gacha .tp-hint{bottom:9px;font:18px YaoKai,KaiTi,serif;letter-spacing:1px}
+.cx-real{position:absolute;top:10px;right:12px;color:#ffdfaa;background:#102035c9;font:20px YaoKai,KaiTi,serif;border-radius:25px;border:1px solid #ffdeab8c;padding:5px 16px;cursor:pointer;z-index:6}
+#wipe .wm{display:none}
+.s-gacha .kf-open .cards .card{transition:none}
+.s-gacha .kf-gold .btn{min-width:210px}
+.s-gacha .pool h3,.s-home h2,.s-result .rs h2{font-family:YaoBrush,KaiTi,serif}
+.yaoLab button:focus-visible{outline:3px solid #fee4ac}
+.yaoLab .labSkills span{min-width:120px}
+.kudemo .hd{display:grid;grid-template-columns:1fr auto auto;gap:12px 20px}
+.kudemo .hd h3{font-size:32px;letter-spacing:.06em}
+.kudemo .modes{grid-row:2;grid-column:1/-1;gap:12px}
+.kudemo .modes .md{display:flex;align-items:baseline;justify-content:center;gap:14px;white-space:nowrap;padding:11px 8px}
+.kudemo .modes .md small{font-size:16px}
+.yaoLab.cb{font-family:YaoKai,KaiTi,serif;isolation:isolate}
+.cb .labSky{background:linear-gradient(80deg,#071527f7 8%,#0e243ad6 48%,#111f38de),url(../assets/ui/bg/kaiyao_kai.webp) center/cover}
+.cb .cbNebel{position:absolute;inset:0;background:radial-gradient(ellipse 42% 54% at 60% 46%,#37a7c045,transparent),linear-gradient(180deg,#071020d6,transparent 32%,transparent 68%,#081326)}
+.cb[data-page="1"] .cbNebel{background:radial-gradient(ellipse 46% 53% at 60% 48%,#d88f384b,transparent),linear-gradient(180deg,#071020d6,transparent 68%,#081326)}
+.cb canvas{pointer-events:auto;cursor:grab;touch-action:none}
+.cb canvas:active{cursor:grabbing}
+.cb .labHead nav{margin:auto;display:flex;gap:24px}
+.cb .labHead nav button,.cb .cbRow button{background:none;border:none;box-shadow:none;border-radius:0;position:relative}
+.cb nav button[aria-pressed=true]:after,.cb .cbRow button[aria-pressed=true]:after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#ffdc89,transparent)}
+.cb .labHead nav button{font-size:32px;letter-spacing:6px}
+.cb .labHead button[aria-pressed=true],.cb .cbRow button[aria-pressed=true]{color:#ffde98;text-shadow:0 0 24px #e09e42}
+.cbLabel{position:absolute;left:95px;width:358px;top:238px;pointer-events:none;text-shadow:0 3px 14px #061520}
+.cbLabel small{color:#e2ba79;font-size:23px;letter-spacing:5px}
+.cbLabel h1{font:84px/1.43 YaoBrush,KaiTi,serif;letter-spacing:3px;color:#fff1d3}
+.cbLabel h2{font:34px/1.6 YaoKai,KaiTi,serif;color:#ffcb83}
+.cbLabel p{font-size:26px;margin-top:13px;line-height:1.75;color:#c7d6de}
+.cbRow,.cbControls{position:absolute;left:64px;right:64px;display:flex;gap:18px;align-items:center;justify-content:center}
+.cbRow{bottom:38px;padding-top:20px;border-top:1px solid #e3bb7240}
+.cb .cbRow button{font-size:30px;min-width:124px;padding:14px 21px;letter-spacing:2px;white-space:nowrap}
+.cb[data-page="2"] .cbRow{gap:4px;justify-content:space-between}
+.cb[data-page="2"] .cbRow button{font-size:27px;padding:14px 13px}
+.cb .cbControls{bottom:160px;left:93px;justify-content:start}
+.cb .cbControls span{margin-left:auto;color:#d0e1e7;font-size:23px;letter-spacing:3px}
+.cb .cbControls button[data-cmd=mode]{background:linear-gradient(#ffcf81,#df8136);color:#3c2319;padding:12px 33px;border-color:#fed591}
+.cb .cbControls button i{width:22px;height:22px;border-radius:50%;border:1px solid #fff6}
+.foed .fart{position:relative}
+.foed .fart [data-study]{top:auto;bottom:26px;right:calc(50% - 77px);font-size:22px}
+.yaoLab .labSkills{gap:7px}
+.yaoLab .labSkills button{font-size:20px;gap:4px;justify-content:center;line-height:1.33}
+.yaoLab .labSkills img{width:52px;height:65px}
+.yaoLab .labSkills small{font-size:15px}
+.yaoLab .labText{font-size:22px}
+.yaoLab .trial-err{position:absolute;top:46%;left:10%;right:10%;text-align:center;color:#fedca8;font-size:20px}
+.yaoLab.inline-trial{z-index:1}
+.inline-trial [hidden]{display:none!important}
+.yaoLab.inline-trial canvas,.inline-trial .labSky,.inline-trial .labGlass{width:100%;height:100%}
+.inline-trial .labGlass{background:linear-gradient(180deg,#0713257a,transparent 21%,transparent 80%,#07132794)}
+.inline-trial .trial-tag,.inline-trial .trial-replay{position:absolute;color:#ffe1b1;top:12px;font:18px YaoKai,KaiTi,serif;border-radius:16px;background:#0a192dcc;padding:6px 15px}
+.inline-trial .trial-tag{left:13px;pointer-events:none}
+.inline-trial .trial-replay{right:13px;height:36px}
+.cx-lab-buttons{display:flex;gap:9px}
+.cx-lab-buttons .dspd{color:#d7e5fb;font-size:17px}
+.cx-lab-buttons [data-full]{color:#ffdc9d}
+.s-codex .cxexp{font-size:18px;line-height:1.6}
+.s-codex .cxexp b{color:#ffdaa0}
+.s-codex .cxs.full .tl li{font-size:18px}
+.grow .gn{margin-right:auto}
+.gbub p{font-size:19px;line-height:1.58}
+.gbub .grow{align-items:center}
+.yaoLab .labSkills{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.yaoLab .labSkills button{min-width:0;width:100%;padding:6px 2px;font-size:18px;white-space:nowrap}
+.yaoLab .labSkills img{width:46px}
+.yaoLab .labSkills small{font-size:14px}
+.yaoLab .labSkills button span{min-width:0}
+.yaoLab .labGlaze button,.yaoLab .labControls button{padding-inline:20px}
+
+/* 师傅赠器按解锁顺序排列，四件可见，窄窗保留滚动。 */
+.gift-book{max-height:610px;overflow-y:auto;padding:0 9px}
+.gift-book section{padding:10px 0;gap:14px}
+.gift-book img{width:81px;height:96px}
+.gift-book section p{margin:4px 0;line-height:1.35}
+.gift-book section button{margin-top:6px;font-size:16px;padding:6px 15px}
+.yaoLab .labSkills{grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}
+.yaoLab .labSkills button{gap:1px;font-size:17px}
+.yaoLab .labSkills img{width:39px}
+.mvp .rs-keeper{color:#bfe7db;text-align:center;font:19px/1.45 'LXGW WenKai',serif}
+@media (prefers-reduced-motion:no-preference){
+  .gift-book section{animation:gift-reveal .36s ease-out backwards}
+  .gift-book section:nth-child(2){animation-delay:.055s}
+  .gift-book section:nth-child(3){animation-delay:.11s}
+  .gift-book section:nth-child(4){animation-delay:.165s}
+  @keyframes gift-reveal{from{opacity:0;translate:-13px 0}to{opacity:1;translate:0 0}}
+}
+
+.strow .stw:focus-visible {outline:3px solid #ffe59d;outline-offset:5px;border-radius:18px}
+.strow .stw .stdesc {font-size:17px;color:#ffe5ae;letter-spacing:0;line-height:1.45;text-wrap:balance}
+@media (prefers-reduced-motion:no-preference){
+  .stw .stdesc{transition:color .25s,translate .28s}
+  .stw:is(:hover,:focus-visible) .stdesc{color:#fff0d6;translate:0 -2px}
+  .stw:is(:hover,:focus-visible) .go-btn svg{animation:flow-forward .55s ease-in-out}
+  @keyframes flow-forward{0%,100%{translate:0 0}45%{translate:5px 0}}
+  .tmside .sum .plan{animation:explain-stage .36s ease-out both}
+  @keyframes explain-stage{from{opacity:0;translate:-5px 0}to{opacity:1;translate:0 0}}
+}
