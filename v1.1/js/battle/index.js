@@ -780,7 +780,10 @@ function mount(container, opts) {
     renderer.setSize(SW, SH, false);
     camera.aspect = SW / SH; camera.updateProjectionMatrix();
   }
-  const ro = new ResizeObserver(fit); ro.observe(root); fit();
+  // 外层舞台只改变 transform 时，ResizeObserver 看到的尺寸始终是 1600×900。
+  // 同步更新三维缓冲区，避免竖屏进入战斗后转到横屏时仍沿用小画面。
+  const ro = new ResizeObserver(fit); ro.observe(root);
+  addEventListener('resize', fit); fit();
 
   // 屏幕坐标 ↔ 世界
   const v3 = new THREE.Vector3();
@@ -2455,7 +2458,7 @@ function mount(container, opts) {
 
   return {
     destroy() {
-      alive = false; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', onKey);
+      alive = false; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('resize', fit); removeEventListener('keydown', onKey);
       removeEventListener('keydown', onPauseKey); clearTimeout(endTimer); clearTimeout(banner._t); clearTimeout(showBossEntry._t); clearTimeout(comboTimer);
       tutorial?.destroy();coach?.destroy(); yard?.destroy(); disposeRoutes();
       for(const m of Object.values(hiMat))m.dispose();

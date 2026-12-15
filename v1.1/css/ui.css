@@ -3,7 +3,15 @@
 html, body { height: 100%; background: #05070D; overflow: hidden; }
 body { font-family: "LXGW WenKai", KaiTi, serif; color: #F3EFE7; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
 img { -webkit-user-drag: none; user-select: none; }
-#stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden; background: #0B1020;
+@media (pointer: coarse) and (orientation: portrait) {
+  body::after {
+    content: "横屏游玩，布阵更清楚";
+    position: fixed; top: calc(50% + 28.125vw + 24px); left: 0; right: 0;
+    pointer-events: none; text-align: center; letter-spacing: .12em;
+    font-size: clamp(14px, 3.6vw, 19px); color: #dfc699;
+  }
+}
+#stage { position: fixed; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden; background: #0B1020;
   --paper: #F3EFE7; --mute: #B3BDD4; --dim: #8592B0; --line: rgba(214, 226, 255, .16);
   --glass: rgba(20, 33, 66, .50); --glass-hi: rgba(28, 46, 90, .58);
   --fire: #E58B3E; --fire2: #C2562A; --cobalt: #2B4E9B; --celadon: #A8D0D2; --gold: #E2B252;

@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon/yao_32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icon/yao_180.png">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/ui.css?v=1215b">
 <link rel="stylesheet" href="css/cards.css">
 <link rel="stylesheet" href="css/screens.css">
 <link rel="stylesheet" href="css/screens2.css">
@@ -27,7 +27,7 @@
 <script src="js/shared/porcelain_data.js" onerror="this.remove()"></script>
 <script src="js/shared/porcelain.js"></script>
 <script src="js/shared/dutao.js"></script>
-<script src="js/shell/core.js"></script>
+<script src="js/shell/core.js?v=1215b"></script>
 <script src="js/shell/motion.js"></script>
 <script src="js/shell/card.js"></script>
 <script src="js/shell/copy.js"></script>
@@ -87,16 +87,7 @@
     BXY.UI.go('kiln');
   } else {
     BXY.Save.load();
-    // 调试：?go=gacha 直接进某个界面；?reset=1 清空存档
-    if (q.get("reset")) BXY.Save.reset();
-    if (q.get("pull")) BXY.Porcelain.commitPull(+q.get("pull"), (() => { let s = +(q.get("seed") || 7); return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })());
-    if (q.get("autoteam")) BXY.Save.mut(d => { d.team = d.porcelains.filter(p => p.level > 0).slice(0, 8).map(p => p.id); });
-    // 调试：?go=collection&kind=jingping 进瓷器库时选中这种器型
-    const pk = q.get("kind") && BXY.Save.data.porcelains.find(p => p.kind === q.get("kind") && p.level > 0);
-    // 调试：?go=codex&tab=foe|terms&kind=meiping&mode=skill|ult 直接看图鉴某一页
-    const gp = pk ? { uid: pk.id } : {};
-    ["kind", "tab", "mode"].forEach(k => { if (q.get(k)) gp[k] = q.get(k); });
-    BXY.UI.go(q.get("go") || "home", gp);
+    BXY.UI.go('home');
   }
 </script>
 </body>

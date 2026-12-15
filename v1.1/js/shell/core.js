@@ -12,7 +12,10 @@
   const stage = $("#stage");
   let scale = 1;
   function fit() {
-    scale = Math.min(innerWidth / 1600, innerHeight / 900);
+    // 手机浏览器可能把尚未缩放的 1600px 舞台计入 innerWidth。
+    // 始终按实际排版视口计算，避免横竖屏切换时用上一次的溢出宽度放大。
+    const viewport = document.documentElement;
+    scale = Math.min(viewport.clientWidth / 1600, viewport.clientHeight / 900);
     stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
     stage.style.transformOrigin = "50% 50%";
   }
