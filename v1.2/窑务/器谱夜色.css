@@ -1,0 +1,32 @@
+#stage .s-stages .route-land{filter:saturate(.72) sepia(.14) brightness(1.08)}
+#stage .s-stages .route-wash{background:linear-gradient(#231b15f2,#291d17c9 16%,transparent 42%,#20180e11 60%,#251c17eb 85%,#231a16fc),
+ radial-gradient(ellipse at 47% 43%,transparent 51%,#2b211b96)}
+#stage .s-stages{--dp-gold:#ffda97;--dp-ash:#e7dbca}
+#stage .s-stages :is(.route-brief b,.route-label b){font-family:var(--calligraphy);letter-spacing:.12em}
+#stage .s-stages .route-line{filter:drop-shadow(0 1px 2px #734b18)}
+#stage .s-stages .route-enemy{filter:drop-shadow(2px 7px 7px #3d1b0859)}
+#stage .s-stages .route-aura{filter:sepia(.35) saturate(.84)}
+#stage .bp-wrap,#stage .rv-wrap{background:linear-gradient(123deg,#2a201add,#22201bde 37%,#142528f0),url(kiln/road.webp) center/cover;
+ --bp-gold:#ffd698;--bp-muted:#decebd;--paper:#fff3df;--mute:#dfd1be;--amber:#ffcb86;--jade:#acdfd8;color:var(--paper)}
+#stage .bp-wrap .bp-field{box-shadow:0 7px 25px #1f120a57}
+#stage .outcome .out-shade{background:linear-gradient(90deg,#30231a28,#2b1c11be 55%,#231812ee 91%),linear-gradient(#281b11b9,transparent 34%,#301e12af 88%,#251711ed)}
+#stage .outcome:not(.with-hero) .out-shade{background:radial-gradient(ellipse at 45% 34%,#573423be,#221710ed),url(kiln/road.webp) center/cover}
+#stage .outcome.with-hero>.bg{content:url(kiln/road.webp)}
+#stage .outcome.failure .out-shade{background:linear-gradient(145deg,#35231fe6,#231a19d9),url(kiln/studio.webp) center/cover}
+#stage .outcome .out-hero:before{filter:blur(2px);opacity:.68}
+#stage .ap-rail:before{background:linear-gradient(transparent,#241b159e 31%,#1f1914ef)}
+#stage .ap-rail .ap-copy p{text-shadow:0 1px 5px #281409}
+#stage .ap-rail img{filter:sepia(.08) drop-shadow(0 0 15px #e8923821)}
+#stage .s-gacha .world .bgw{opacity:1}
+#stage .s-gallery .ga-controls :is(button,span){color:#ffe8c3}
+#stage .s-collection .at-info .at-stat small{color:#d1e2cc}
+
+#stage .s-team .tm-scenery:after{
+ background:radial-gradient(ellipse 31% 22% at 88% 8%,#f9ecd2cf,transparent),
+ linear-gradient(180deg,transparent 42%,#faefd690 61%,#f9eed6d5 82%,#f8eccfbd 95%,transparent 115%)}
+#stage .s-codex .cxshade:after{background:linear-gradient(180deg,#faedd699,transparent 46%,#f6e7c69e 60%,#f8edd5e3 90%,#f7eacda8),
+ linear-gradient(90deg,#faedd7cf,transparent 29%)}
+#stage .s-team .tm-piece .badge svg{color:#fff3da}
+#stage .s-team .tm-map span:last-child,#stage .s-team [data-plan]{color:#873925;text-shadow:none}
+#stage .s-team .tm-none{color:#634832;text-shadow:none}
+#stage .s-team .tm-map .tm-land{filter:saturate(.83)}

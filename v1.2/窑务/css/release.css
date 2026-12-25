@@ -1,0 +1,59 @@
+/* 正篇 / 峻考，以及恢复和试学状态。与窑场使用同一块 1600 x 900 画布。 */
+button:focus-visible, [role=button]:focus-visible {outline:3px solid #ffdf94; outline-offset:4px}
+button:focus:not(:focus-visible){outline:none}
+#stage.quiet-motion :is(.glassy,.stc,.btn,.tile,.scoop,.sstar i){transition-duration:.01ms!important}
+#stage.quiet-motion .tile, #stage.quiet-motion .ch-stars{animation:none!important}
+.set-motion input{width:22px;height:22px;accent-color:var(--fire)}
+.set-motion small{color:var(--mute);font-size:16px}
+.set-motion span {width:82px}
+#save-warning,#end-training{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:310;cursor:pointer;background:#322217f7;border:1px solid #e9b473;border-radius:34px;padding:9px 25px;font:20px/1.1 "LXGW WenKai",serif;color:#ffe1a3;box-shadow:0 4px 25px #0007}
+#end-training{bottom:auto;top:6px;left:29%;font-size:17px;padding:6px 17px;color:#fbdfad;background:#10273aeb;border-color:#e4ba7299;z-index:185}
+#save-warning:hover,#end-training:hover {filter:brightness(1.27)}
+#stage:has(.modal) :is(#save-warning,#end-training){visibility:hidden}
+.stage-options,.stage-mode,.stage-drill{display:flex;align-items:center}
+.stage-options{gap:24px}
+.stage-mode{border:1px solid #ffe1a042;border-radius:26px;background:#0a1525c9;padding:4px}
+.stage-options button{cursor:pointer;color:#e2ebfc;font:21px/1 "LXGW WenKai",serif;letter-spacing:.1em}
+.stage-mode button{background:none;border:0;border-radius:22px;padding:11px 26px;min-width:106px}
+.stage-options button:hover{color:#ffe3a9;filter:brightness(1.14)}
+.stage-mode button[aria-pressed=true]{color:#241709;background:linear-gradient(#fbd89c,#dd9956);box-shadow:inset 0 0 0 1px #ffe2b7}
+.show-ordeals .stage-mode button[aria-pressed=true]{color:#ffe9c6;background:linear-gradient(#a7492f,#672116);box-shadow:inset 0 0 0 1px #f9b37e}
+.stage-options .stage-drill{height:52px;gap:10px;border:1px solid #b0d4ec66;border-radius:28px;padding:0 23px;background:#132334c2}
+.stage-drill span{color:#f6b95e;font-size:24px}
+.s-stages.show-ordeals .stc .ssn{font-size:21px;white-space:nowrap;letter-spacing:0;width:56px;height:56px;line-height:1;background:#752c1eed;color:#ffe4ac;border:1px solid #eca9608f}
+.s-stages.show-ordeals .stc .tx h3{font-size:42px;letter-spacing:.08em;margin-top:8px}
+.s-stages.show-ordeals .has-finale .stc .tx h3{font-size:38px}
+.s-stages.show-ordeals .stc:not(.locked) .veil{background:linear-gradient(0deg,#190e13 1%,#2d171af7 27%,#27161c4f 55%,transparent 83%)}
+.s-stages.show-ordeals .stc .go-btn{background:linear-gradient(130deg,#bf6237,#813323);color:#ffeac0}
+.s-stages.show-ordeals .stc .stdesc{white-space:normal;text-wrap:balance}
+.s-stages.show-ordeals .stc.locked .stage-foe{opacity:.6}
+.s-result .rs-btns{gap:15px;flex-wrap:wrap}
+.s-result .rs-btns .btn{padding-inline:27px;min-width:140px;font-size:23px;letter-spacing:.065em}
+.s-result .rs-btns .rs-ordeal-link{color:#ffda9e;border-color:#ecad6d9e;background:#7a372c80}
+.s-result .rs-ordeal h2{color:#ffe0a7;text-shadow:0 7px 36px #d5581bad}
+.bt-recover{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:linear-gradient(#0e162ada,#051127e8),url(../assets/battle/l1_kiln.webp) center/cover}
+.bt-recover>div{width:750px;background:#0c1729e8;border:1px solid #e9c38f63;border-radius:26px;padding:50px;box-shadow:0 20px 80px #0009}
+.bt-recover small{font-size:20px;color:#e8b97a;letter-spacing:.24em}
+.bt-recover h2{font:52px/1.4 "ZCOOL XiaoWei",serif;color:#ffe2b2;margin:12px 0 19px;letter-spacing:.08em}
+.bt-recover p{color:#dce6fc;font-size:25px;line-height:1.65;text-wrap:balance}
+.bt-recover p+p{color:var(--mute);font-size:20px;margin-top:14px}
+.bt-recover footer{display:flex;gap:22px;margin-top:34px;justify-content:center}
+/* 改釉沿用实物预览，各色的战斗效果在确认前可见。 */
+.kiln-actions{display:flex;gap:12px}
+.kiln-actions .cl-link{flex:1;min-width:0}
+.kiln-actions [data-reglaze]{flex:0 0 114px;color:#ffd69a;border-color:#d3ac7099}
+.modal .box:has(.glaze-select){width:820px;padding:35px 40px;background:linear-gradient(#14263c,#081326)}
+.glaze-select h3,.glaze-select .new-effect{color:#ffdaa3}
+.glaze-select>small{display:block;margin-top:16px;color:var(--mute);font-size:17px}
+.glaze-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:22px 0}
+.glaze-grid button{color:#f8f1dc;display:grid;justify-items:center;padding:12px 10px;gap:6px;position:relative;background:radial-gradient(ellipse farthest-side at 50% 35%,color-mix(in srgb,var(--ink) 30%,transparent),transparent),#0c1726;border:1px solid #bfd0e14d;border-radius:13px;font:22px "LXGW WenKai",serif}
+.glaze-grid button[aria-pressed=true]{border-color:#ffdc95;box-shadow:0 0 0 2px #f3bd6259,inset 0 0 15px #ffd27d30}
+.glaze-grid img{width:122px;height:134px;object-fit:contain}
+.glaze-grid small{position:absolute;top:6px;right:10px;font-size:15px;color:#ffe4b1;text-shadow:0 1px 3px #000}
+.glaze-grid span{font-size:18px;color:var(--mute)}
+.glaze-grid button:hover{filter:brightness(1.22)}
+.glaze-select .new-effect{margin-top:0;font-size:21px;min-height:42px}
+.glaze-select .row{margin-top:10px}
+.fp .glaze-route{color:var(--honey);font-size:23px}
+.home-honor{position:absolute;z-index:4;left:901px;top:38px;writing-mode:vertical-rl;pointer-events:none;padding:5px;border:1px solid #f1ba7e;box-shadow:inset 0 0 0 2px #822d1f,inset 0 0 0 3px #f6c9898f;background:#882e1f;color:#ffe6c1;font:16px/1.1 "Ma Shan Zheng",serif;transform:rotate(4deg);border-radius:4px}
+.s-home .tile:focus-visible{outline:4px solid #ffd386;outline-offset:4px}

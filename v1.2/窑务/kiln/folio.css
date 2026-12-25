@@ -1,0 +1,77 @@
+/* 编队与器谱共用绢本；图像的留白区域用于落字。 */
+#stage :is(.s-codex,.s-team){
+ --paper:#2d3638;--mute:#5b5141;--dim:#6e5a42;--hair:#79502c40;--amber:#a33d21;--jade:#175759;--sea:#175159;
+ --dp-white:#283233;--dp-gold:#90391b;--dp-jade:#175658;--dp-ash:#604c39;
+ background:#f4e3c4;color:var(--paper)}
+#stage :is(.s-codex,.s-team) :is(.topl,.res,.topl .round,.res .round){color:#372e23;text-shadow:0 1px 5px #fff3ce}
+#stage :is(.s-codex,.s-team) .res :is(.pill,.pill span:not(.ic)){color:#493a2b}
+#stage :is(.s-codex,.s-team) .res .round:first-of-type:before{background:#77472463}
+#stage :is(.s-codex,.s-team) :is(.topl,.res) svg{filter:none}
+#stage :is(.s-codex,.s-team) :focus-visible{outline-color:#93432a}
+#stage .s-team .tm-scenery,#stage .s-codex .cxshade{
+ filter:none;inset:0;background:linear-gradient(#fff5e45c,#fcf3df8f 22%,#fbeed672 58%,#f7e7ce44),var(--silk);
+ background-image:linear-gradient(#fff6e599,#f9f3e19c 30%,#f9ebcf66 68%,#f5e8ce87),url(scroll.webp)!important;opacity:1}
+#stage .s-codex .cxshade:before{display:none}
+#stage .s-team .tm-lineup:before{background:linear-gradient(90deg,#a36a377e,#a5683d38 80%,transparent)}
+#stage .s-team .tm-star,#stage .s-team .tm-cost,#stage .s-team .tm-meta{font-weight:500;text-shadow:0 1px 1px #fff9e1}
+#stage .s-team .tm-piece[aria-pressed=true] b{color:#154a50}
+#stage .s-team .tm-piece:before,#stage .s-team .tm-order:before{background:radial-gradient(ellipse,#52341778 6%,#6e502725 55%,transparent 76%)}
+#stage .s-team .tm-piece[aria-pressed=true]:after{background:radial-gradient(ellipse at 50% 68%,#9ebbb96b,transparent 71%)}
+#stage .s-team .tm-piece[aria-pressed=true] .badge{background:#215550;color:#fff7d9;box-shadow:0 1px 4px #693c1c33}
+#stage .s-team .tm-vessel{filter:drop-shadow(2px 6px 5px #693f202c)}
+#stage .s-team :is(.tm-alert,.tm-ordeal){color:#973923}
+#stage .s-team .tm-empty{color:#857257}
+#stage .s-team .tm-empty:after{border-color:#90725873}
+#stage .s-team .tm-lineup [data-auto]{letter-spacing:.08em}
+#stage .s-team .tm-destination{padding-left:10px}
+#stage .s-team .tmtabs button[aria-pressed=true]:after,#stage .s-codex :is(.cxtabs,.cx-moves) button.on:after{
+ background:linear-gradient(90deg,transparent,#a63d23 26% 74%,transparent)}
+#stage .s-codex :is(.cxhd p,.cx-appear span,.cx-glaze,.cxtabs button[data-tab],.cx-moves button.md,.cxdetail .cxexp p+p,.cx-lab-buttons button[data-tryout]){
+ color:#4e4639}
+#stage .s-codex .cxtabs [data-travel-book],#stage .s-codex :is(.cxtabs,.cx-moves) button:is(.on,:hover),
+#stage .s-codex .cxk i,#stage .s-codex .cx-glaze[aria-pressed=true]{color:#91381d}
+#stage .s-codex :is(.cxlist,.cx-index) button:is([aria-pressed=true],.on,:hover){
+ background:linear-gradient(90deg,#ab532820,#bc8a4f0a,transparent);color:#893318}
+#stage .s-codex :is(.cxlist,.cx-index) button:after{background:linear-gradient(90deg,#a578402e,transparent)}
+#stage .s-codex :is(.cxlist,.cx-index){scrollbar-color:#8c693c89 transparent}
+#stage .s-codex :is(.cxk,.cx-index) img{filter:drop-shadow(0 5px 5px #53351b4d)}
+#stage .s-codex :is(.cx-tags,.cx-page,.cx-sheet,.cxexp,.cx-rule,.fin){text-shadow:none}
+#stage .s-codex .cxstage{background:radial-gradient(ellipse,#e7c89055,transparent 78%)}
+#stage .s-codex .yaoLab{--paper:#fff3d2;--amber:#ffda97;--jade:#b3e1ce;--mute:#d8d8c5;color:var(--paper)}
+#stage .s-codex .yaoLab.inline-trial :is(.labSky,.labGlass){filter:saturate(.6) sepia(.16)}
+#stage .s-codex .cx-lab-buttons button[data-tryout]{color:var(--red)}
+#stage .s-codex :is(.cx-tags .tg,.cxg){color:#145858}
+#stage .s-codex :is(.cx-page,.cx-sheet,.fin) :is(p,li,dt,dd,small){color:#524331}
+#stage .s-codex :is(.cx-page,.cx-sheet,.fin) :is(h2,h3,b,strong){color:#70361c}
+#stage .s-stages .route-land{filter:saturate(.72) sepia(.14) brightness(1.08)}
+#stage .s-stages .route-wash{background:linear-gradient(#231b15f2,#291d17c9 16%,transparent 42%,#20180e11 60%,#251c17eb 85%,#231a16fc),
+ radial-gradient(ellipse at 47% 43%,transparent 51%,#2b211b96)}
+#stage .s-stages{--dp-gold:#ffda97;--dp-ash:#e7dbca}
+#stage .s-stages :is(.route-brief b,.route-label b){font-family:var(--calligraphy);letter-spacing:.12em}
+#stage .s-stages .route-line{filter:drop-shadow(0 1px 2px #734b18)}
+#stage .s-stages .route-enemy{filter:drop-shadow(2px 7px 7px #3d1b0859)}
+#stage .s-stages .route-aura{filter:sepia(.35) saturate(.84)}
+#stage .bp-wrap,#stage .rv-wrap{background:linear-gradient(123deg,#2a201add,#22201bde 37%,#142528f0),url(road.webp) center/cover;
+ --bp-gold:#ffd698;--bp-muted:#decebd;--paper:#fff3df;--mute:#dfd1be;--amber:#ffcb86;--jade:#acdfd8;color:var(--paper)}
+#stage .bp-wrap .bp-field{box-shadow:0 7px 25px #1f120a57}
+#stage .outcome .out-shade{background:linear-gradient(90deg,#30231a28,#2b1c11be 55%,#231812ee 91%),linear-gradient(#281b11b9,transparent 34%,#301e12af 88%,#251711ed)}
+#stage .outcome:not(.with-hero) .out-shade{background:radial-gradient(ellipse at 45% 34%,#573423be,#221710ed),url(road.webp) center/cover}
+#stage .outcome.with-hero>.bg{content:url(road.webp)}
+#stage .outcome.failure .out-shade{background:linear-gradient(145deg,#35231fe6,#231a19d9),url(studio.webp) center/cover}
+#stage .outcome .out-hero:before{filter:blur(2px);opacity:.68}
+#stage .ap-rail:before{background:linear-gradient(transparent,#241b159e 31%,#1f1914ef)}
+#stage .ap-rail .ap-copy p{text-shadow:0 1px 5px #281409}
+#stage .ap-rail img{filter:sepia(.08) drop-shadow(0 0 15px #e8923821)}
+#stage .s-gacha .world .bgw{opacity:1}
+#stage .s-gallery .ga-controls :is(button,span){color:#ffe8c3}
+#stage .s-collection .at-info .at-stat small{color:#d1e2cc}
+
+#stage .s-team .tm-scenery:after{
+ background:radial-gradient(ellipse 31% 22% at 88% 8%,#f9ecd2cf,transparent),
+ linear-gradient(180deg,transparent 42%,#faefd690 61%,#f9eed6d5 82%,#f8eccfbd 95%,transparent 115%)}
+#stage .s-codex .cxshade:after{background:linear-gradient(180deg,#faedd699,transparent 46%,#f6e7c69e 60%,#f8edd5e3 90%,#f7eacda8),
+ linear-gradient(90deg,#faedd7cf,transparent 29%)}
+#stage .s-team .tm-piece .badge svg{color:#fff3da}
+#stage .s-team .tm-map span:last-child,#stage .s-team [data-plan]{color:#873925;text-shadow:none}
+#stage .s-team .tm-none{color:#634832;text-shadow:none}
+#stage .s-team .tm-map .tm-land{filter:saturate(.83)}

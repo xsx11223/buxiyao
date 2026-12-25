@@ -1,0 +1,68 @@
+/* 窑火与青瓷。字号、色阶和留白划分信息，强色只用于选中与主要操作。 */
+#stage{
+  --ink:#0b1b25;--paper:#f7efdc;--mute:#b2c4cc;--dim:#94abb6;
+  --amber:#f0c47e;--jade:#96d5c6;--cinnabar:#ab4131;--hair:#d7e7ea38;
+  --calligraphy:"Ma Shan Zheng",KaiTi,serif;--song:"ZCOOL XiaoWei","LXGW WenKai",serif;
+  --glow:linear-gradient(108deg,#f8d799,#e9b469);
+}
+:where(button,a,[role="button"],input,select,[tabindex]):focus-visible{outline:3px solid #ffdc9f;outline-offset:5px}
+button{touch-action:manipulation}
+.topl{top:32px;left:52px;gap:18px;color:var(--paper);text-shadow:0 2px 10px #020d17}
+.topl h2{font:40px/1.14 var(--song);letter-spacing:.105em}
+.topl .en,.screen .en{display:none}
+.topl .round,.res .round,.topl .round:hover,.res .round:hover{
+  width:56px;height:56px;border:none;background:none;box-shadow:none;backdrop-filter:none;
+  border-radius:4px;color:var(--paper)
+}
+.topl .round svg,.res .round svg{width:28px;height:28px;filter:drop-shadow(0 1px 3px #03111e8c)}
+.topl .round:hover,.res .round:hover{color:var(--amber);transform:none}
+.res{top:32px;right:48px;gap:10px;align-items:center;text-shadow:0 1px 7px #03131f}
+.res .pill{gap:9px;color:var(--paper);background:none;box-shadow:none;backdrop-filter:none;border:0;border-radius:0;padding:0 14px 0 0;height:46px}
+.res .pill .ic{background:none;width:28px;height:32px;color:var(--amber)}
+.res .pill:nth-child(2) .ic{color:var(--jade)}
+.res .pill .ic svg{width:26px;height:26px;stroke-width:1.65;filter:drop-shadow(0 1px 3px #03111e8c)}
+.res .pill b{font:24px/1.18 var(--song);min-width:0;letter-spacing:.018em}
+.res .pill span:not(.ic){font-size:17px;color:#c1cfd2}
+.res .round.codexbtn,.res .round.codexbtn:hover{display:inline-grid;place-items:center;padding:0;width:56px}
+.res .codexbtn span{display:none}
+.res .round:first-of-type{margin-left:7px}
+.res .round:first-of-type:before{content:"";width:1px;height:23px;background:#e5dec24a;position:absolute;left:-9px}
+.res .round{position:relative}
+:is(.screen,.modal,.bt-recover) .btn{
+  border-radius:5px;border:0;background:var(--glow);letter-spacing:.11em;font-family:var(--song);
+  color:#252019;box-shadow:0 4px 16px #0a0c1559,inset 0 1px #fff5cf6b;text-shadow:none;transition:filter .18s,background .2s,transform .23s var(--out)
+}
+:is(.screen,.modal,.bt-recover) .btn:not(.ghost):enabled:hover{box-shadow:0 4px 26px #f5c57b35;transform:translateY(-2px)}
+:is(.screen,.modal,.bt-recover) .btn:not(.ghost):enabled:active{transform:translateY(1px)}
+:is(.screen,.modal,.bt-recover) .btn.ghost{background:#182e3f9c;color:var(--paper);box-shadow:none;backdrop-filter:none}
+:is(.screen,.modal,.bt-recover) .btn.ghost:enabled:hover{color:#ffdf9f;background:#294657b5;box-shadow:none}
+:is(.screen,.modal,.bt-recover) .btn.ghost:after{display:none}
+.btn.breathe{animation:none}
+:is(.screen,.modal,.bt-recover) .btn[disabled]{box-shadow:none;filter:saturate(.25) brightness(.8);cursor:not-allowed}
+.modal{background:#040c15ad;backdrop-filter:blur(9px)}
+.modal .box.scoop{
+  -webkit-mask:none;mask:none;border-radius:8px;backdrop-filter:none;box-shadow:0 22px 100px #0007;
+  background:radial-gradient(ellipse 90% 50% at 45% 0%,#2a425348,transparent),linear-gradient(125deg,#142939,#091925)
+}
+.modal .box.scoop>svg.fr{display:none}
+.modal .box .row{gap:20px}
+.modal .archive button{background:none;color:var(--jade);border:0;padding:9px 13px;border-radius:4px}
+.modal .archive button:hover{background:#9bbebb12;color:var(--amber)}
+.modal .archive div{gap:6px}
+.modal .archive [data-resume]{color:var(--amber);background:#a9804333}
+.modal .archive small{font-size:16px}
+.modal .set-row{border:0;min-height:34px;font-size:21px}
+.modal .set-row span{width:88px}
+.modal .set-row output{min-width:60px;font:19px Georgia,serif;text-align:right;color:var(--amber)}
+.modal .set-row input[type=range]{accent-color:var(--amber);min-height:30px}
+.modal .set-row input[type=checkbox]{accent-color:var(--amber)}
+.modal .archive p{font-size:18px}
+.modal .archive button{font-size:19px}
+.modal .box:has(.archive){width:608px;padding:37px 52px 40px}
+.modal .box:has(.archive) h3{margin-bottom:25px}
+.modal .row [data-reset]{color:#e9b2a3;background:transparent}
+.modal .row [data-reset]:hover{color:#ffcfba}
+.modal .box h3{letter-spacing:.115em}
+.modal .box .btn{min-width:140px}
+#toast>div{background:#0c1c28f2;border:0;border-radius:4px;box-shadow:0 7px 28px #0005;color:var(--paper)}
+#stage.quiet-motion .btn{transition:none}

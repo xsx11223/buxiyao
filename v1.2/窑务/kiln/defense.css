@@ -1,0 +1,65 @@
+/* 守窑 · 窑口、釉牌、观阵。所有遮色只落在信息区，地面和警戒线保持原有对比。 */
+#stage .bx-battle{--soot:#261e1b;--faint:#f6d092;--river:#24494b;--patina:#316467;--burnt:#98351f}
+#stage .bx-battle[data-climate^="winter"]{--soot:#24242d;--river:#263f54;--patina:#395a6c}
+#stage .bx-hud:before{height:102px;background:linear-gradient(to bottom,color-mix(in srgb,var(--soot) 93%,transparent),color-mix(in srgb,var(--soot) 70%,transparent) 36%,transparent)}
+#stage .bx-hud:after{background:radial-gradient(ellipse 65% 99% at 21% 100%,#211813f2,#231c18aa 50%,transparent)}
+#stage .bx-hud :is(.left,.wave,.ctl,.dp){color:#fff5dc;letter-spacing:.06em;text-shadow:0 2px 4px #180c06,0 1px 11px #21160f}
+#stage .bx-hud .wave{font-family:"ZCOOL XiaoWei",serif;font-size:24px;font-weight:400;letter-spacing:.11em}
+#stage .bx-hud .field-count{color:var(--faint);border-color:#f3e5c477}
+#stage .bx-hud .fires{gap:6px}
+#stage .bx-hud .fires i:not(.off){background:radial-gradient(ellipse at 52% 83%,#ffffd6 9%,#ffc14e 43%,#ea641e 76%,#c54516);box-shadow:0 0 7px #fc9627a1}
+#stage .bx-hud .ctl button:enabled:hover{background:#f9ddb425;color:#fff3cc}
+#stage .bx-hud .dp b{color:#ffdc98;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:47px}
+#stage .bx-hud .bx-volley:enabled{background:var(--lacquer);box-shadow:inset 0 0 0 2px #ffe2ae8c,inset 0 -3px #e7af62;clip-path:var(--cut)}
+#stage .bx-hud .bx-volley:enabled:focus-visible{box-shadow:inset 0 0 0 4px #fff2af}
+#stage .bx-hud .bx-volley:enabled svg{filter:drop-shadow(0 1px 3px #512012)}
+#stage .bx-intro{background:linear-gradient(98deg,#27231ff0,var(--river) 120%);color:#fff2cf}
+#stage .bx-intro .seal{background:var(--lacquer);box-shadow:inset 0 0 0 1px #ffd39a91;color:#ffecc8;border-radius:4px;rotate:-5deg}
+#stage .bx-intro>svg{opacity:.52}
+#stage .bx-banner{font-family:var(--calligraphy);color:#fff5d8;text-shadow:0 2px 1px #683619,0 2px 12px #261409,0 0 26px #46270b}
+#stage .bx-boss-card{background:linear-gradient(110deg,#271d19f5,#64291ef5,#30201af0);border-color:#d1a66a}
+#stage .bx-boss-card h3{font:38px/1.2 var(--calligraphy);color:#ffe2a3}
+#stage .bx-stone{background:linear-gradient(110deg,#221e1df5,#42251bed);border-radius:3px;border-color:#dbb879a8}
+#stage .bx-stone .ritual button:enabled{background:var(--lacquer);border-color:#ebc17c}
+#stage .bx-num{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;text-shadow:0 1px 2px #281c17,0 0 5px #2c211c}
+#stage .bx-num.crit{color:#ffe392;text-shadow:0 1px 1px #7a230c,0 2px 5px #9c2f0e,0 0 12px #fff1c0}
+#stage .bx-bar.foe.crossfire{box-shadow:0 0 0 1px #5c2714,0 0 8px #ffa231}
+#stage .bx-bar.ult-ready{outline-color:#ffe08a}
+#stage .bx-pop .details,#stage .bx-pop .ult-box{background:linear-gradient(125deg,#221e1af7,#253337eb);color:#ffedcf;border-color:#d1ae71aa}
+#stage .bx-pop .details strong,#stage .bx-pop .ult-title{color:#ffdea3}
+#stage .bx-pop .ult-box button:is(:hover:enabled,[aria-pressed=true]),#stage .bx-pop>button.stoke:enabled{background:var(--lacquer);color:#fff5db}
+
+/* 釉色沿口收边，费用签、在场签、冷却遮罩各自保留原有语义。 */
+#stage .bx-battle .tray .tcard{--pigment:#214e70;--mist:#d0e4e9;--shade:#7899a8}
+#stage .bx-battle .tray [data-glaze=tonghong]{--pigment:#88341f;--mist:#f3d5b4;--shade:#cd996c}
+#stage .bx-battle .tray [data-glaze=tonglv]{--pigment:#175244;--mist:#cce7d2;--shade:#72a393}
+#stage .bx-battle .tray [data-glaze=yingqing]{--pigment:#25555d;--mist:#d2e8e3;--shade:#82afad}
+#stage .bx-battle .tray .tcard .front{
+ border-radius:5px 5px 3px 3px;
+ background:radial-gradient(ellipse 86% 44% at 50% 33%,var(--mist),transparent 89%),
+ linear-gradient(176deg,var(--shade),var(--mist) 51%,#fff4da 71%,#f3e3c5);
+ box-shadow:inset 0 1px #fffaf6a8,inset 0 -4px var(--pigment),0 3px 10px #24150863}
+#stage .bx-battle .tray .tcard .front:before{background:radial-gradient(ellipse 46% 5% at 50% 66%,#43322363,transparent)}
+#stage .bx-battle .tray .tcard.glazed .front .art{filter:drop-shadow(1px 4px 3px #28221e5e)}
+#stage .bx-battle .tray .tcard .nm{bottom:7px;text-shadow:none}
+#stage .bx-battle .tray .tcard .nm b{color:#251f1b;text-shadow:none}
+#stage .bx-battle .tray .tcard .nm span{color:var(--pigment);text-shadow:none;font-weight:600}
+#stage .bx-battle .tray .tcard .cost,#stage .bx-battle .tray .tcard:not([data-state=ready]):after{border:0;border-radius:2px;box-shadow:0 1px 4px #231d1880,inset 0 0 0 1px #ffdf9c61}
+#stage .bx-battle .tray .tcard .cost{background:#a33920;color:#fff4d5}
+#stage .bx-battle .tray .tcard.poor .cost{background:#383633;color:#eddbc0}
+#stage .bx-battle .tray .tcard:not([data-state=ready]) .front{background:linear-gradient(#928c7d,#dfd6c2 68%,#dbd3c0);box-shadow:inset 0 -3px #6f7162,0 2px 8px #2716094f}
+#stage .bx-battle .tray .tcard[data-state=deployed]:after{background:#1a5952}
+#stage .bx-battle .tray .tcard.ok:is(:hover,.picked) .front{box-shadow:inset 0 -4px #ae3d21,inset 0 0 0 2px #fff3c5,0 3px 16px #4a22058f}
+#stage .bx-battle .tray .tcard:focus-visible{outline:3px solid #ffe4a2;outline-offset:4px}
+
+/* 观阵与暂停共用茶褐的半透遮幅，始终留得见原来的阵脚。 */
+#stage .bx-scout{background:linear-gradient(#2b221d7a,transparent 32% 65%,#2b221d8a)}
+#stage .bx-scout .sc-top{background:linear-gradient(to bottom,#201912fa,#241811da 45%,transparent)}
+#stage .bx-scout footer:not(:has(.sc-step[hidden])){background:linear-gradient(110deg,#281f19ed,#1f3739ed);border-color:#e5c59261}
+#stage .bx-scout .sc-top button,#stage .bx-pause .pp button.hot{background:var(--lacquer);color:#fff1d1;clip-path:var(--cut);box-shadow:inset 0 0 0 2px #f1c17466}
+#stage .bx-scout .sc-dot.focus{background:#ffe3a3;color:#5c2b17;border-color:#fff4d4;outline-color:#d275295e}
+#stage .bx-pause{background:linear-gradient(105deg,#1e1b19b0,#261f1de8 49%,#172220ba);backdrop-filter:blur(8px)}
+#stage .bx-pause .pp .tt{color:#fff1cf;font-family:var(--calligraphy);letter-spacing:.14em}
+#stage .bx-pause .pp button:not(.hot):not([data-k=keys]){background:linear-gradient(to right,transparent,#e5c69529 30% 70%,transparent);border-radius:0}
+#stage .bx-pause .pp button:enabled:hover{color:#ffdfa2;filter:brightness(1.15)}
+#stage .bx-pause .pp button.hot:focus-visible,#stage .bx-scout .sc-top button:focus-visible{box-shadow:inset 0 0 0 4px #fff4b1}

@@ -1,0 +1,4 @@
+不熄窑  /  第三方组件
+Three.js r160（含 GLTFLoader、BufferGeometryUtils、SkeletonUtils），MIT，见 Three.txt。
+霞鹜文楷、马善政和站酷小薇体用于游戏网页字形显示，随附各自的 SIL OFL 1.1 许可文件。
+游戏源码、图像、声音等不因随附第三方许可而自动适用该许可。

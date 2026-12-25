@@ -1,0 +1,99 @@
+/* 陶阳里。窑烟是题字最后一笔，版心落在江面，案上的器物可以直接把玩。 */
+.s-home.yard{background:#332116;isolation:isolate}
+.yard .yard-title{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px}
+.yard .river-shade{background:
+ radial-gradient(ellipse 32% 10% at 50% 74%,#29171089,#2e201753 53%,transparent 100%),
+ radial-gradient(ellipse 30% 15% at 51% 100%,#1e120bbd,transparent),
+ radial-gradient(ellipse 25% 18% at 93% 0,#1b11098c,transparent)}
+.yard .yard-porcelain{transition:opacity .46s}
+.yard .yard-thaw{animation:yard-thaw 3.35s .2s var(--out) both}
+.s-home.yard .vessel{left:1196px;top:336px;width:436px;height:468px;z-index:2;transition:opacity .42s}
+.yard .vessel:before{top:92%;width:60%;background:radial-gradient(ellipse,#24120ad6,transparent 70%)}
+.yard .vessel .turntable,.yard .vessel>img{filter:drop-shadow(9px 8px 8px #26140f6b)}
+.yard .vessel .turntable{clip-path:inset(0 34px 0 60px);outline:0}
+.yard .vessel-label{top:813px;left:1434px;min-height:54px;max-width:314px;white-space:nowrap;
+ color:#fff1cc;text-shadow:0 1px 6px #281207;opacity:0;transition:opacity .3s}
+.yard .vessel-label b{font-size:24px;color:inherit}
+.yard .vessel-label :is(span,em){font-size:17px}
+.yard .vessel-label svg{display:none}
+.yard .vessel-label:is(:hover,:focus-visible),.yard .vessel:is(:hover,:focus-within)+.vessel-label{opacity:1;outline:none}
+.yard-painted .vessel{opacity:0}
+.yard-painted:has(.turntable:is(:hover,:focus-visible,:active)) .vessel{opacity:1}
+.yard-painted:has(.turntable:is(:hover,:focus-visible,:active)) .yard-porcelain{opacity:0}
+.yard .yard-corner,.yard .yard-work,.yard .yard-paths{position:absolute;z-index:5;display:flex;align-items:center;justify-content:center}
+.yard :is(.yard-paths,.yard-work,.yard-corner) button,.yard :is(.yard-bell,.yard-lamp,[data-spring]){
+ position:relative;display:flex;justify-content:center;align-items:center;cursor:pointer;gap:12px;
+ border:0;box-shadow:none;background:none;padding:0;color:#fff5d9;text-shadow:0 2px 5px #261508bd,0 1px 20px #2a190a80;
+ font:30px/1.2 var(--song);letter-spacing:.18em;transition:color .25s,transform .3s var(--out),filter .3s}
+.yard :is(.yard-paths,.yard-work,.yard-corner) button:is(:hover,:focus-visible),.yard [data-spring]:hover{
+ color:#ffe1a0;filter:drop-shadow(0 1px 9px #ffb44d6b)}
+.yard .yard-corner{right:35px;top:21px;gap:40px}
+.yard .yard-corner button{height:70px;padding:0 5px;font-size:33px;letter-spacing:.25em}
+.yard-corner [data-settings]{width:59px}
+.yard-corner [data-settings] .icon{width:39px;height:39px;color:inherit;stroke-width:1.35;transition:transform .6s}
+.yard-corner [data-settings]:hover .icon{transform:rotate(42deg)}
+.yard .yard-paths{left:404px;top:601px;width:764px;gap:32px}
+.yard .yard-paths .yard-path{width:365px;height:136px;display:grid;justify-items:center;align-items:start;
+ align-content:start;gap:0;padding-top:10px;text-shadow:0 3px 6px #3c2218a1,0 2px 28px #281611af}
+.yard .yard-path strong{font:400 73px/1.2 var(--song);letter-spacing:.13em;padding-left:.13em;white-space:nowrap;transition:transform .3s var(--out)}
+.yard-path:is(:hover,:focus-visible) strong{transform:translateY(-3px)}
+.yard .yard-path:focus-visible{outline:0}
+.yard .yard-path .flame-rule{display:flex;gap:10px;align-items:center;justify-content:center;position:absolute;
+ bottom:7px;color:#ffdb70;filter:drop-shadow(0 0 6px #f80);transition:transform .32s var(--out),opacity .2s;
+ width:302px;height:31px;opacity:0;transform:scaleX(.65)}
+.yard .flame-rule:before,.yard .flame-rule:after{content:"";flex:1;height:8px;
+ background:linear-gradient(90deg,transparent,#ffd161 81%,#ffed9c);clip-path:polygon(0 48%,94% 37%,97% 0,100% 50%,97% 100%,94% 63%,0 56%)}
+.yard .flame-rule:after{transform:scaleX(-1)}
+.yard .flame-rule .icon{height:33px;width:33px}
+.yard .yard-paths:not(:has(.yard-path:is(:hover,:focus-visible))) [data-guard] .flame-rule,
+.yard .yard-paths .yard-path:is(:hover,:focus-visible) .flame-rule{opacity:1;transform:none}
+.yard .yard-paths:has(.yard-path:hover) .yard-path:not(:hover) .flame-rule{opacity:0}
+.yard .yard-path span,.yard .yard-paths [data-restart]{position:absolute;white-space:nowrap;letter-spacing:.12em;
+ font:22px/1.25 YaoKai,KaiTi,serif;text-shadow:0 1px 6px #321b0c;color:#fff2cc}
+.yard .yard-path span{top:140px;left:44px}
+.yard .yard-paths [data-restart]{right:36px;top:130px;height:46px;padding:0 7px;color:#ffe3aa}
+.yard [data-restart]:before{content:"";width:1px;height:19px;background:#fff0c67a;margin-right:5px}
+.yard .yard-work{left:365px;right:365px;bottom:33px;gap:47px}
+.yard .yard-work button{height:70px;gap:13px;font-size:28px;letter-spacing:.19em;white-space:nowrap;padding:0 7px}
+.yard .yard-work button:is(:hover,:focus-visible){transform:translateY(-3px)}
+.yard-work .icon{width:39px;height:39px;stroke-width:1.65;color:#ffe7ba}
+.yard-work i{position:absolute;width:9px;height:9px;background:#cf4322;box-shadow:0 0 0 1px #ffd999;transform:rotate(45deg);right:0;top:11px}
+.yard .yard-bell,.yard .yard-lamp,.yard [data-spring]{position:absolute;z-index:4}
+.yard .yard-bell{left:104px;top:-2px;width:69px;height:197px;transform-origin:50% 0;
+ filter:drop-shadow(2px 4px 6px #20140c88);animation:yard-breeze 8s ease-in-out infinite}
+.yard-bell svg{width:100%;height:100%;transform-origin:50% 0}
+.yard-bell:is(:hover,:focus-visible,.just-hung) svg{animation:yard-chime 2.4s ease-out}
+.yard .yard-lamp{top:650px;left:215px;width:126px;height:155px;border-radius:46%}
+.yard .yard-lamp:after,.yard-flame{position:absolute;pointer-events:none;mix-blend-mode:screen}
+.yard .yard-lamp:after{content:"";inset:-22%;background:radial-gradient(ellipse at 50% 39%,#ff9f324f,transparent 66%)}
+.yard-lamp:is(.just-lit,:hover):after{animation:yard-lit 1.2s}
+.yard-flame{left:260px;top:656px;width:39px;height:50px;
+ background:radial-gradient(ellipse 12% 44% at 50% 69%,#fffcda,#f9ab34af 56%,transparent 92%);
+ filter:drop-shadow(0 -7px 12px #ffa333);transform-origin:50% 98%;animation:yard-wick 1.9s infinite}
+.yard [data-spring]{top:27px;left:211px;font:26px var(--song);padding:16px 25px}
+.yard-ember,.yard-windows,.yard-air{position:absolute;pointer-events:none;inset:0;overflow:hidden}
+.yard .hearth-light,.yard-ember{background:radial-gradient(ellipse 5% 6% at 71.4% 59%,#ff902fb8,transparent 83%),
+ radial-gradient(ellipse 4% 9% at 71% 66%,#ffae3173,transparent);animation:yard-hearth 2.75s infinite alternate;mix-blend-mode:screen}
+.yard-ember{filter:blur(9px);transform:scale(1.025)}
+.yard-windows i{position:absolute;width:9px;height:12px;box-shadow:0 0 20px 7px #ffae4bc4;
+ background:#ffdaa0;filter:blur(6px);mix-blend-mode:screen;animation:yard-hearth 3s alternate infinite}
+.yard-air i{position:absolute;height:2px;background:linear-gradient(90deg,transparent,#ffe698,transparent);opacity:0;animation:yard-glint 5s infinite}
+.yard-air b{position:absolute;opacity:0;width:10px;height:6px;border-radius:75% 12% 70% 25%;animation:yard-fall linear infinite;
+ background:linear-gradient(120deg,#ffd9c1,#fff2df 55%,#cd8367);box-shadow:1px 2px 5px #b36e451f}
+@keyframes yard-glint{0%,55%,100%{opacity:0;transform:scaleX(.2)}20%{opacity:.7;transform:translate(8px,2px) scaleX(1.2)}50%{transform:translate(13px,3px) scaleX(.5)}}
+@keyframes yard-fall{0%{transform:rotate(0)}9%{opacity:.85}32%{transform:translate(33px,102px) rotate(96deg) rotateX(44deg)}
+ 58%{transform:translate(143px,207px) rotate(286deg) rotateX(126deg)}85%{opacity:.65}100%{opacity:0;transform:translate(var(--drift),460px) rotate(515deg) rotateX(225deg)}}
+@keyframes yard-breeze{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes yard-chime{0%{transform:rotate(0)}10%{transform:rotate(10deg)}27%{transform:rotate(-7deg)}44%{transform:rotate(5deg)}61%{transform:rotate(-3deg)}78%{transform:rotate(1.5deg)}100%{transform:rotate(0)}}
+@keyframes yard-wick{0%,100%{transform:rotate(-5deg)}28%{transform:scale(.96,1.14) rotate(4deg)}56%{transform:scale(1,.87)}76%{transform:rotate(-6deg)}}
+@keyframes yard-hearth{0%,100%{opacity:.4}39%{opacity:1}46%{opacity:.7}58%{opacity:.91}}
+@keyframes yard-thaw{0%,20%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes yard-lit{50%{transform:scale(1.5);filter:brightness(2)}}
+#stage.quiet-motion .yard-thaw,#stage.quiet-motion .yard-air{display:none}
+#stage.quiet-motion .yard :is(.yard-bell,.yard-bell svg,.yard-flame,.yard-windows i,.yard-ember,.hearth-light,.yard-lamp:after){animation:none}
+#stage.quiet-motion .yard *{transition:none}
+@media(max-width:1000px),(pointer:coarse){
+ #stage .yard .yard-work{gap:33px}
+ #stage .yard .yard-paths [data-restart]{top:126px;height:57px;font-size:25px;right:21px}
+ #stage .yard .yard-path span{left:22px;font-size:25px}
+}

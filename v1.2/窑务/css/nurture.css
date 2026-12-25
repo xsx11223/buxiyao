@@ -1,0 +1,58 @@
+/* 瓷器库 · 养器与复烧 */
+.kudetail:has(.nu-link) .see-piece { top:596px; height:50px; }
+.nu-link {
+  position:absolute; left:0; top:659px; width:300px; height:78px; padding:0 32px 0 18px;
+  display:grid; align-content:center; gap:4px; text-align:left;
+  color:#ffdc98; font:inherit; cursor:pointer; border-radius:12px; border:1px solid #edbc6996;
+  background:linear-gradient(108deg,#614629cf,#222535ea);
+}
+.nu-link:hover,.nu-link:focus-visible { border-color:#ffda8e; box-shadow:inset 0 0 20px #e0a85330; }
+.nu-link b { font:400 22px "ZCOOL XiaoWei",serif; white-space:nowrap; }
+.nu-link small { color:#f1e6d2; font-size:16px; }
+.nu-link::after { content:"›"; position:absolute; top:50%; right:15px; transform:translateY(-55%); font-size:32px; }
+
+.modal .box:has(.nu-sheet) { width:920px; }
+.nu-sheet { text-align:left; font-size:19px; color:#c8dbdf; }
+.nu-sheet header,.nu-track,.nu-refire,.nu-tale { display:flex; align-items:center; gap:20px; }
+.nu-sheet header { border-bottom:1px solid #afcfdd40; padding-bottom:22px; }
+.nu-sheet header span { color:#f8d798; letter-spacing:.08em; }
+.nu-sheet h3 { color:var(--paper); letter-spacing:.08em; }
+.nu-sheet strong { margin-left:auto; font:400 34px "Ma Shan Zheng",serif; color:#f7d592; }
+.nu-track { margin:24px 0 16px; justify-content:space-between; }
+.nu-track b,.nu-refire b,.nu-tale b { font-weight:500; color:#ffda93; font-size:22px; }
+.nu-sheet ol { display:grid; grid-template-columns:repeat(5,1fr); list-style:none; gap:8px; margin:0; padding:0; }
+.nu-sheet li {
+  position:relative; display:grid; justify-items:center; gap:7px; padding:12px 0;
+  border:1px solid #abccdd41; border-radius:8px; background:#0f223059; color:#aec1ce; font-size:17px;
+}
+.nu-sheet li small { font-size:16px; }
+.nu-sheet li b { font:400 29px "ZCOOL XiaoWei",serif; letter-spacing:.1em; }
+.nu-sheet li.earned { background:#30716f5c; color:#abebd8; border-color:#81ccbd91; }
+.nu-sheet li[aria-current] { color:#ffe3a6; border-color:#ebbd74; background:linear-gradient(#9e652358,#d5973c12); }
+.nu-note { font-size:17px; color:#b6cacf; margin-top:12px; }
+.nu-boost { color:#9ee4d1; }
+.nu-tale { margin-top:20px; border-block:1px solid #afcfdd40; padding:20px 0; line-height:1.65; }
+.nu-tale b { flex:none; letter-spacing:.1em; }
+.nu-refire { margin-top:22px; justify-content:space-between; align-items:start; }
+.nu-refire div:last-child { flex:none; text-align:right; }
+.nu-refire span { display:block; margin-top:8px; font-size:17px; line-height:1.55; }
+
+/* 边釉区分品质，原卡框仍表示星级。 */
+.card.jingpin .gseal.jingpin { background:#12524d; color:#dbfff0; box-shadow:inset 0 0 0 1px #95efd3,0 0 12px #70e6c485; }
+.card.jingpin .front::before,.card.yaobian .front:has(.base)::before {
+  content:""; position:absolute; inset:0; border-radius:inherit; z-index:4; pointer-events:none;
+  box-shadow:inset 0 0 0 1.5px #a0efdd,inset 0 0 1em #46e3cc71;
+}
+.card.yaobian .front:has(.base)::before {
+  box-shadow:inset 0 0 0 2px #ffe8a6,inset 0 0 1.3em #f7a340c9;
+  background:radial-gradient(ellipse at top,#ffeaa771,transparent 30%);
+}
+.nu-stamp,.card.nu-heirloom .gseal::before {
+  display:inline-block; font:400 19px/1.1 "Ma Shan Zheng",serif; letter-spacing:.06em; vertical-align:middle;
+  color:#fff4cc; padding:3px 5px; margin-left:14px; background:#a82d21; border-radius:4px;
+  box-shadow:inset 0 0 0 1px #f4cf92,0 0 0 2px #87291c; transform:rotate(-4deg); pointer-events:none;
+}
+.card.nu-heirloom .gseal::before {
+  content:"传世"; position:absolute; bottom:133%; left:4%; font-size:1em;
+  writing-mode:vertical-rl; padding:.2em .25em; margin:0; transform:rotate(-9deg);
+}

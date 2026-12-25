@@ -1,0 +1,93 @@
+/* 匣开见彩。三维舞台跟随游戏原有 1600 × 900 正交坐标。 */
+.yr-reveal {
+  --yr-x:800px; --yr-ink:#102f62; --yr-tint:#6ab8ff; --gold-ink:#ffdf9d;
+  position:absolute; inset:0; z-index:936; overflow:hidden; isolation:isolate;
+  color:var(--paper); background:var(--ink); animation:yr-in .32s both;
+}
+.yr-reveal::before { content:""; position:absolute; pointer-events:none; inset:0; opacity:.45; background:linear-gradient(0deg,#081a26 6%,#081a2645 52%,#081a26ad),
+  url("../assets/ui/bg/kaiyao_kai.webp") center/cover; }
+.yr-reveal button { background:transparent; color:inherit; cursor:pointer; font:inherit; border:0; }
+.yr-reveal button:disabled { opacity:.49; cursor:default; }
+.yr-reveal button:hover:not(:disabled) { color:#ffe1a7; }
+.yr-aura { position:absolute; inset:0; background:radial-gradient(ellipse 420px 412px at var(--yr-x) 393px,
+  var(--yr-tint),var(--yr-ink) 55%,transparent),linear-gradient(90deg,transparent 16%,#0b1b25cd 64%,#0b1b25f3); }
+.yr-ornament,.yr-rays { color:var(--yr-tint);position:absolute; left:calc(var(--yr-x) - 360px);top:23px; width:720px;height:720px; opacity:0; pointer-events:none; }
+.yr-ornament svg { width:100%;height:100%;animation:yr-turn 90s linear infinite; }
+.yr-many .yr-ornament { width:650px;height:650px;left:calc(var(--yr-x) - 325px); }
+.yr-reveal[data-glaze="qinghua"] .yr-ornament path { stroke-dasharray:420;animation:yr-write 2s 1.52s both; }
+.yr-reveal[data-glaze="tonghong"] .yr-ornament path { animation:yr-flame 1.5s ease-in-out infinite alternate; }
+.yr-reveal[data-glaze="tonghong"] .yr-ornament g:nth-child(odd) path { animation-delay:-1s }
+.yr-reveal[data-glaze="tonglv"] .yr-ornament path { animation:yr-fan 1.35s 1.65s ease-out both; }
+.yr-reveal[data-glaze="yingqing"] .yr-ornament path { stroke-dasharray:720;animation:yr-write .81s 1.87s both; }
+.yr-reveal.yr-brief .yr-ornament path,.yr-reveal.yr-ready .yr-ornament path { animation-delay:0s; }
+.yr-seam { position:absolute;pointer-events:none;left:calc(var(--yr-x) - 219px);top:212px;width:438px;height:69px;
+  opacity:var(--yr-lit,0);border-radius:50%; border-bottom:5px solid #fff5cc;filter:drop-shadow(0 0 6px var(--yr-tint)) drop-shadow(0 0 18px var(--yr-tint)); }
+.yr-model,.yr-model canvas { position:absolute; inset:0; height:100%; width:100%; pointer-events:none; }
+.yr-model { filter:drop-shadow(0 0 20px color-mix(in srgb,var(--yr-tint) 45%,transparent)); }
+.yr-ware,.yr-jar { position:absolute; width:420px; height:420px; object-fit:contain; transform:translateX(-50%); filter:drop-shadow(0 16px 11px #0007); }
+.yr-rays { opacity:1; }
+.yr-rays i { position:absolute; left:50%;top:50%;width:4px;height:8px; transform-origin:center;
+  opacity:0; background:var(--yr-tint); box-shadow:0 0 12px var(--yr-tint);border-radius:80%; }
+.yr-rays i:nth-child(3n) { background:var(--gold-ink); width:6px; height:6px; }
+.yr-burst .yr-rays i { animation:yr-rays 1.89s var(--lag) ease-out both; }
+.yr-ready .yr-rays i { animation:yr-float 4.5s calc(-7 * var(--lag)) ease-in-out infinite; }
+.yr-calligraphy { position:absolute; opacity:0; top:292px; left:0; width:100%;color:#ffedbe;
+  font:400 196px/1.18 "Ma Shan Zheng",KaiTi,serif; text-align:center; letter-spacing:.11em;
+  text-shadow:0 8px 30px #3d180c,0 0 72px #f7c779,0 0 10px #432616; }
+.yr-title .yr-calligraphy { animation:yr-call .99s ease-out both; }
+.yr-ready .yr-calligraphy,.yr-ready .yr-whisper,.yr-brief .yr-whisper { display:none; }
+.yr-whisper { position:absolute;bottom:100px;left:0;width:100%; text-align:center; font-size:32px;
+  text-shadow:0 3px 8px #030815;animation:yr-caption 2.82s both; }
+.yr-whisper b { color:var(--gold-ink);font-weight:400; margin-right:28px; letter-spacing:.08em; }
+.yr-reveal .yr-skip { position:absolute; top:53px; right:60px; padding:12px 20px; font-size:25px; color:#e4d3c0; }
+.yr-result { position:absolute;inset:0;animation:yr-in .42s both; }
+.yr-copy { position:absolute;top:137px;left:834px;right:60px;text-shadow:0 3px 14px #040b1c; }
+.yr-overline { color:var(--gold-ink); font-size:24px;letter-spacing:.1em; }
+.yr-overline span { color:#ffd889; letter-spacing:.15em; }
+.yr-copy h2 { margin:18px 0 24px; display:flex;gap:22px;align-items:center; font:400 75px/1.22 "Ma Shan Zheng",KaiTi,serif; letter-spacing:.045em; }
+.yr-copy h2 small { writing-mode:vertical-rl; font:400 25px/1.1 var(--calligraphy);
+  background:var(--cinnabar);color:#fff0cb;border-radius:3px;padding:5px;
+  box-shadow:inset 0 0 0 1px #e8b08496;transform:rotate(-5deg);letter-spacing:.09em;text-shadow:none; }
+.yr-gift { display:flex;align-items:center;gap:22px;padding:22px 0 14px;color:var(--yr-tint);
+  font:42px/1.25 var(--song);letter-spacing:.07em; }
+.yr-gift small { font-size:22px; color:var(--mute); letter-spacing:.12em; }
+.yr-copy p { font-size:26px;line-height:1.56;text-wrap:balance;color:#dae7e6; }
+.yr-affix { display:flex;gap:38px;font-size:24px;color:var(--amber);padding-top:23px; }
+.yr-actions { position:absolute;top:594px;left:834px;display:flex;align-items:center;gap:38px; }
+.yr-actions button { position:relative;min-height:64px;font:25px/1.25 var(--song);letter-spacing:.05em; }
+.yr-actions button:after { content:"";display:inline-block;width:8px;height:8px;
+  border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;
+  transform:rotate(45deg);vertical-align:4px;margin-left:11px;color:var(--amber); }
+.yr-choose { position:absolute;left:78px;width:680px;top:648px;display:flex;gap:15px;justify-content:center; }
+.yr-choose button { position:relative;height:94px;width:92px;display:grid;place-items:center;opacity:.68; }
+.yr-choose button:is([aria-pressed=true],:hover) { opacity:1; }
+.yr-choose button[aria-pressed=true]:after { content:"";position:absolute;bottom:0;left:4px;right:4px;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold-ink),transparent); }
+.yr-choose img { width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 4px 6px #03182791); }
+.yr-footer { position:absolute;left:60px;right:60px;bottom:0;height:148px;
+  display:flex;gap:20px;align-items:center; }
+.yr-footer div { flex:1; }
+.yr-footer img { width:84px;height:84px;object-fit:cover;border-radius:50%; }
+.yr-footer b { font:23px/1.25 var(--song);color:var(--amber);letter-spacing:2px; }
+.yr-footer p { font-size:24px;margin-top:4px; }
+.yr-reveal .yr-footer button:hover:not(:disabled) { color:#252019; }
+@keyframes yr-in { from { opacity:0 } }
+@keyframes yr-turn { to {transform:rotate(360deg)} }
+@keyframes yr-write { from { stroke-dashoffset:740;fill-opacity:0 } to { stroke-dashoffset:0 } }
+@keyframes yr-flame { from { opacity:.52;transform:scaleY(.88) } to { opacity:1;transform:scaleY(1.015) } }
+@keyframes yr-fan { from {transform:scaleY(.32);opacity:0} to {transform:scaleY(1);opacity:1} }
+@keyframes yr-rays {
+  0% { opacity:0;transform:rotate(var(--angle)) translateY(100px) scale(.4) }
+  18% { opacity:1 }
+  100% { opacity:0;transform:rotate(var(--angle)) translateY(var(--reach)) scale(1.3) }
+}
+@keyframes yr-float {
+  0%,100% { opacity:0;transform:rotate(var(--angle)) translateY(var(--reach)) scale(.1) }
+  48% { opacity:.8; transform:rotate(var(--angle)) translateY(calc(var(--reach) + 21px)) scale(.73) }
+}
+@keyframes yr-call {
+  0% { opacity:0;transform:scale(1.32) }
+  24%,62% { opacity:1;transform:scale(1) }
+  100% { opacity:0;transform:scale(1.04) }
+}
+@keyframes yr-caption { 0%,100% {opacity:0} 14%,82% {opacity:1} }

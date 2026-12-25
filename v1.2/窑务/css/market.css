@@ -1,0 +1,67 @@
+/* 窑市。玻璃柜和说明栏让位给木案上的实物。 */
+.s-gacha .shade{background:linear-gradient(90deg,transparent 36%,#07192324 49%,#06141ebb 65%,#081a23ab),linear-gradient(#0d161eab,transparent 20%,transparent 78%,#0d1721c4)}
+.market-piece{position:absolute;top:207px;left:216px;width:474px;height:508px;pointer-events:none}
+.market-piece:before{width:77%;opacity:.9}
+.market-piece>div,.market-piece img,.market-piece canvas{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.market-piece>div,.market-piece img{filter:drop-shadow(11px 9px 15px #24130877)}
+.market-piece.lit-up img{display:none}
+.s-gacha .idleui[hidden],.s-gacha .market-buy[hidden]{display:none}
+.market-detail,.market-tabs button,.market-kind,.market-offer,.market-policy{
+  background:none;color:inherit;font:inherit;border:0;cursor:pointer;padding:0;transition:color .2s,opacity .2s}
+.market-detail{position:absolute;top:765px;left:453px;transform:translateX(-50%);
+  display:flex;align-items:center;gap:20px;font:24px/1.2 var(--song);text-shadow:0 3px 5px #101820;white-space:nowrap;height:65px}
+.market-detail b{font:32px var(--song);letter-spacing:.12em}
+.market-detail span{font:21px "LXGW WenKai",serif;letter-spacing:.04em;color:#ebd5ae}
+.market-detail .icon{width:21px;height:21px;transform:rotate(180deg);color:#efcc95}
+.market-tabs{display:flex;position:absolute;top:31px;left:320px;gap:50px}
+.market-tabs button{position:relative;font:27px var(--song);color:#ebe8da;height:57px;letter-spacing:.1em;min-width:92px;text-shadow:0 1px 9px #060c11}
+.market-tabs button[aria-pressed=true],.market-detail:hover,.market-policy:hover,.market-tabs button:hover{color:#ffda97}
+.market-tabs button[aria-pressed=true]:before{content:"";position:absolute;left:-16px;right:-16px;height:2px;bottom:0;background:linear-gradient(90deg,transparent,#ffdc98,transparent)}
+.market-tabs button[aria-pressed=true]:after{content:"";position:absolute;bottom:-3px;height:8px;width:8px;transform:rotate(45deg);left:calc(50% - 4px);background:currentColor}
+.market-buy{position:absolute;left:938px;top:151px;width:574px;height:644px;display:flex;flex-direction:column}
+.market-head{display:flex;align-items:center;justify-content:space-between}
+.market-head h3{font:64px/1.15 var(--calligraphy);letter-spacing:.045em;margin-left:-6px}
+.market-policy{display:flex;align-items:center;gap:11px;color:#e8d5ac;padding:12px 0 12px 23px;font-size:22px}
+.market-policy .icon{width:26px;height:26px}
+.market-preview{display:grid;grid-template-columns:repeat(4,1fr);gap:21px 16px;margin-block:32px 20px}
+.market-kind{position:relative;height:154px;display:flex;flex-direction:column;place-content:center;align-items:center;gap:10px;color:#e7e4db;font:22px var(--song);letter-spacing:.04em}
+.market-kind img{object-fit:contain;width:120px;height:100px;transition:transform .25s;filter:drop-shadow(0 7px 7px #01071199)}
+.market-kind[aria-pressed=true],.market-kind:hover,.market-offer[aria-pressed=true],.market-offer:hover{color:#ffda8d}
+.market-kind[aria-pressed=true]:before,.market-offer[aria-pressed=true]:before{content:"";position:absolute;inset:-5px 0;z-index:-1;background:radial-gradient(ellipse,#e6ba622b,transparent 72%)}
+.market-kind:hover img{transform:translateY(-5px)}
+.market-kind[aria-pressed=true]:after{content:"";position:absolute;bottom:-3px;width:50%;height:2px;background:linear-gradient(90deg,transparent,#ffdd98,transparent)}
+.market-kind>span>span{font:20px/1 system-ui;color:var(--lc);display:block;letter-spacing:.16em;margin:13px 0 0}
+.market-rate{font-size:21px;letter-spacing:.02em;color:var(--mute);display:flex;gap:12px;align-items:center;margin-top:auto;border-top:1px solid var(--hair);padding-top:23px}
+.market-rate em{font-style:normal;font-size:20px;margin-left:auto}
+.market-rate b{font:26px var(--song);color:#ffda90}
+.market-actions{display:flex;gap:18px;margin-top:26px}
+.market-actions .btn{height:74px;padding:0 16px;flex:1;gap:24px;font-size:27px}
+.market-actions small,.market-offer small{display:flex;align-items:center;gap:8px;font:23px/1.2 var(--song)}
+.market-actions small svg,.market-offer small svg{width:24px;height:24px}
+.market-actions .btn.ghost{box-shadow:inset 0 0 0 1px #b1c7cc72;background:#1b3141b8}
+.market-actions .btn.ghost small,.market-offer small{color:#ecc686}
+.opening .market-buy{top:191px;height:553px}
+.opening .market-head h3{font-size:75px}
+.pair-due{display:flex;gap:24px;align-items:center;color:#e2ceb0;font:22px var(--song);letter-spacing:.23em;margin:50px 0 5px}
+.pair-due:after,.pair-due:before{content:"";height:1px;background:linear-gradient(90deg,transparent,#debf845e);flex:1}
+.pair-due:after{transform:rotate(180deg)}
+.market-preview.tp-pair{display:flex;justify-content:space-evenly;margin-top:6px;margin-bottom:0}
+.tp-pair .market-kind{width:239px;height:263px;font-size:27px;gap:13px}
+.tp-pair .market-kind img{width:158px;height:148px}
+.tp-pair .market-kind[aria-pressed=true]:after{display:none}
+.opening .market-actions{margin-top:auto}
+.opening .market-actions .btn{font-size:30px}
+.market-list{display:flex;flex-direction:column;flex:1;margin-block:24px 5px}
+.market-offer{display:grid;grid-template-columns:76px 100px 1fr 83px 113px;align-items:center;flex:1;position:relative;text-align:left;
+  border-bottom:1px solid #d0dfe21a;padding-inline:12px 18px}
+.market-offer[aria-pressed=true]:before{background:linear-gradient(90deg,#d9ae6133,transparent);border-left:3px solid var(--amber);inset:0}
+.market-offer img{width:64px;height:70px;object-fit:contain;filter:drop-shadow(0 3px 6px #0008)}
+.market-offer b{font:26px var(--song);letter-spacing:.09em}
+.market-offer span{font:19px system-ui;color:var(--lc);letter-spacing:.12em}
+.market-offer em{font:21px "LXGW WenKai";color:var(--mute)}
+.market-offer small{justify-self:end}
+.market-receipt img{width:145px;height:155px;object-fit:contain;margin:0 auto 20px}
+.s-gacha .kf-gold .btn{margin-top:56px}
+.s-gacha .tp-res-btns .btn:not(.ghost){border-radius:5px;color:#2e2119;text-shadow:none}
+.s-gacha .skip{border-radius:4px;background:#0b1b25b3;color:var(--paper);box-shadow:none}
+.modal .tp-rules .rates div b{font:23px var(--song)}

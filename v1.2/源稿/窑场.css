@@ -1,0 +1,25 @@
+#courtyard,#venture{position:fixed;inset:0;isolation:isolate;z-index:1080;background:#f8f3e8;color:#192c48;font:2.5vmin "LXGW WenKai",serif;overflow:hidden;--brush:"Ma Shan Zheng",KaiTi,serif;--song:"ZCOOL XiaoWei","LXGW WenKai",serif;--ink:#172b48;--red:#ae331d;--blue:#204676;--thin:#2d466535;--soft:#526475;--paper:#f8f3e8;--u:min(1vw,1.88vh)}
+#courtyard[hidden],#courtyard [hidden],#venture[hidden],#venture [hidden],#escapeShell[hidden]{display:none!important}
+#courtyard button,#venture button,#escapeShell{display:flex;align-items:center;justify-content:center;border:0;outline:0;margin:0;background:none;color:inherit;font:inherit;cursor:pointer;letter-spacing:.08em;touch-action:manipulation;position:relative;transition:color .2s,filter .2s,transform .25s}
+#courtyard button:focus-visible,#venture button:focus-visible,#escapeShell:focus-visible{outline:2px solid #b83720;outline-offset:3px}
+#courtyard button:active:not(:disabled),#venture button:active{scale:.975}
+#courtyard button:hover:not(:disabled){color:var(--red)}
+#courtyard svg,#venture svg{width:1.48em;height:1.48em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;pointer-events:none}
+#courtyard b,#courtyard strong,#courtyard h1,#courtyard i,#courtyard em,#courtyard h2{font-style:normal;font-weight:400}
+#courtyard button>*{pointer-events:none}
+#courtyard .quiet *,#courtyard.quiet *{animation:none!important;transition:none!important}
+#courtyard,#venture{--fine:clamp(13px,min(1.5vw,2.6vh),34px)}
+#courtyard #prefSheet,#venture #loading,#venture iframe{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;background:#130f0c85;z-index:5;border:0}
+#courtyard #prefSheet div{width:min(410px,88vw);padding:min(4vh,36px) 32px;display:grid;gap:1vh;background:#172d36;border:1px solid #dfbc82;font-size:clamp(17px,2.7vh,23px);box-shadow:0 12px 50px #100e0a69}
+#courtyard #prefSheet h2{font:1.65em var(--brush);text-align:center;padding-bottom:.5em}
+#courtyard #prefSheet button:not(#prefClose){padding:.64em .1em;border-top:1px solid #d9bf863b;justify-content:space-between}
+#courtyard #prefSheet span{color:var(--gold)}
+#courtyard #yardNote{position:absolute;left:50%;top:14%;transform:translateX(-50%);padding:.7em 1.2em;font:clamp(14px,2.65vh,28px) var(--song);color:#ffebc1;z-index:6;background:#192b32ed;border-block:1px solid #f3d697b5;pointer-events:none;width:max-content;max-width:90vw;text-align:center;box-shadow:0 4px 15px #2d241329}
+#venture iframe{z-index:0}
+#venture #loading{display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(#10233050,#071824c4),url('../窑务/kiln/road.webp') 50% 50%/cover;gap:1em;text-shadow:0 1px 6px #231710;font-size:clamp(17px,3vh,32px)}
+#venture[data-area="1"] #loading{background-image:linear-gradient(#10233050,#071824c4),url('../字体/横首帧.jpg')}
+#venture #loading strong{font:3em var(--brush);letter-spacing:.15em}
+#venture #stopLoad,#escapeShell{font-size:17px;border:1px solid #f7d59e82;color:#ffdfac;background:#182c39e6;padding:.55em 1.2em}
+#venture #exitRun{position:absolute;left:max(env(safe-area-inset-left),1.7vw);top:46%;width:clamp(38px,5.4vh,57px);height:clamp(38px,5.4vh,57px);background:#132b38bf;border-radius:50%;border:1px solid #ffffffac;color:#fff2d9}
+#venture #exitRun svg{height:65%;width:65%}
+#escapeShell{position:fixed;top:50%;left:1vw;font-size:clamp(13px,1.7vh,18px);z-index:999}

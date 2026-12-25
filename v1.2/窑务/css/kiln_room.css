@@ -1,0 +1,246 @@
+/* 柴窑。共用 ink.css 的字号与色阶，保留器物和火路的独立操作层。 */
+.fp :is(header,.brand,.ops,.nav,.step,footer,.talk,.action,.cta,.roundBtn,.kf-try,.kf-row,.kf-line,.kf-route,.kf-note,.kf-inspect,.kf-pager){
+  display:flex;align-items:center
+}
+.fp header{left:52px;right:48px;top:32px;height:56px;justify-content:space-between;text-shadow:0 2px 10px #020d17}
+.fp .brand{gap:18px}
+.fp .kilnName{font:40px/1.14 var(--song);letter-spacing:.105em}
+.fp .stamp{
+  display:inline-grid;place-items:center;vertical-align:middle;writing-mode:vertical-rl;
+  color:#fff0cb;background:#ad392b;box-shadow:inset 0 0 0 1px #e8b08496;
+  font:21px/1.05 var(--brush);letter-spacing:2px;padding:5px 4px;border-radius:3px;transform:rotate(-5deg)
+}
+.fp .nav{position:absolute;left:50%;transform:translateX(-50%);gap:18px;white-space:nowrap}
+.fp .step{position:relative;letter-spacing:4px;color:#9fb1b6;font-size:24px;line-height:44px}
+.fp .step.on{color:var(--amber)}
+.fp .step.on:after{
+  content:"";position:absolute;bottom:-4px;left:-5%;width:105%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--amber) 30% 70%,transparent)
+}
+.fp .step.past{color:var(--jade)}
+.fp .rule{width:46px;height:1px;background:linear-gradient(90deg,#c7d3d71c,#ccdcde75,#c7d3d71c)}
+.fp .ops{gap:10px}
+.fp .roundBtn{width:56px;height:56px;justify-content:center}
+.fp .roundBtn svg{filter:drop-shadow(0 1px 3px #03111e8c)}
+.fp [data-act=sound][aria-pressed=false]{color:var(--dim)}
+.fp footer{left:60px;right:60px;bottom:0;height:148px;justify-content:space-between;gap:24px}
+.fp .talk{gap:20px;min-width:0;text-shadow:0 2px 6px #030d13}
+.fp .portrait{width:84px;height:84px;object-fit:cover;border-radius:50%}
+.fp .talk b{font:23px/1.25 var(--song);color:var(--amber);letter-spacing:2px}
+.fp .words{font-size:24px;margin-top:4px;line-height:1.42;text-wrap:pretty}
+.fp .words em{color:var(--amber)}
+.fp .words .kr-inline{font-size:21px;color:var(--mute)}
+.fp .action{gap:34px}
+.fp .cta{height:62px;justify-content:center;gap:12px;font:25px/1.2 var(--song);letter-spacing:2px;white-space:nowrap}
+.fp .cta small{font:20px/1.2 YaoKai,KaiTi,serif;letter-spacing:0;color:var(--mute)}
+.fp .cta.main,.yr-reveal .yr-footer button,.kr-lesson .kr-actions .btn{
+  border:0;border-radius:5px;background:var(--glow);color:#252019;
+  min-width:174px;padding:0 32px;letter-spacing:.11em;height:62px;
+  font:26px/1.2 var(--song);box-shadow:0 4px 16px #0a0c1559,inset 0 1px #fff5cf6b
+}
+.fp .cta.main svg{width:23px;height:23px;stroke-width:1.8}
+.fp .cta.main:enabled:hover,.yr-reveal .yr-footer button:enabled:hover{filter:brightness(1.09);transform:translateY(-2px)}
+.fp .cta.main:disabled{filter:saturate(.3)}
+.fp .cta.quiet{font:25px/1.3 YaoKai,KaiTi,serif;letter-spacing:1px}
+.fp :is(.cta:not(.main),.roundBtn,.kf-try):enabled:hover{color:var(--amber)}
+#stage .fp .kr-suggest{box-shadow:none}
+#stage .fp .kr-suggest:not(.main){color:var(--amber)}
+
+/* 左边看器形，右边先选坯、再定主烧与釉色。翻页、清空与更换主烧时位置不跳动。 */
+.fp .kf-ware,.fp .kf-wait{position:absolute;left:60px;width:656px;text-align:center;text-shadow:0 3px 12px #020c11}
+.fp .kf-ware{top:649px}
+.fp .kf-wait{top:409px;font:34px var(--song);color:var(--paper)}
+.fp .kf-ware h1,.fp .kf-caption h1{display:flex;align-items:center;gap:16px;font:58px/1.2 var(--brush);letter-spacing:4px}
+.fp .kf-ware h1{justify-content:center}
+.fp .kf-ware p{margin-top:10px;font-size:23px;color:#e0e7df}
+.fp .kf-shelf{position:absolute;left:756px;right:60px;top:137px}
+.fp .kf-line{min-height:50px;gap:20px}
+.fp .kf-line b{margin-right:auto;font:30px/1.2 var(--song);letter-spacing:3px}
+.fp .kf-line b small{margin-left:17px;font:24px/1.4 YaoKai,KaiTi,serif;letter-spacing:1px;color:var(--amber)}
+.fp .kf-shelf .kf-line{gap:24px}
+.fp .kf-order{position:relative;display:flex;align-items:center}
+.fp .kf-order svg{position:absolute;right:0;width:20px;height:20px;color:var(--mute);pointer-events:none}
+.fp .kf-line .kf-sort,.fp .kf-shelf .kf-try{
+  background:none;border:0;border-radius:0;color:var(--mute);font:23px/1.3 YaoKai,KaiTi,serif;
+  height:52px;padding:0;white-space:nowrap
+}
+.fp .kf-line .kf-sort{appearance:none;padding:0 26px 0 5px}
+.fp .kf-line .kf-sort option{background:var(--ink);color:var(--paper)}
+.fp .kf-shelf .kf-try{gap:6px;color:var(--amber)}
+.fp .kf-try svg{width:23px;height:23px}
+.fp .kf-try:enabled:hover{filter:brightness(1.18)}
+.fp .kf-pager{gap:1px}
+.fp .kf-pager small{min-width:52px;text-align:center;font-size:21px;color:var(--mute)}
+.fp .kf-pager .cta{width:46px;height:50px}
+.fp .kf-pager svg{width:22px;height:22px}
+.fp .kf-shelf .kf-slots{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:21px 10px;align-content:start;
+  min-height:305px;margin:15px 0 24px
+}
+.fp .kf-shelf .kf-pick,.fp .kf-item{
+  position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;
+  align-items:center;gap:9px;height:142px;color:#c8d3d5;font-size:22px;line-height:1.18;
+  padding:0 0 8px;--choice:var(--jade)
+}
+.fp .kf-shelf .kf-pick img,.fp .kf-item img{
+  width:108px;height:94px;object-fit:contain;filter:drop-shadow(0 6px 7px #010c17a8);
+  transition:transform .2s,filter .2s,opacity .2s
+}
+.fp .kf-pick[aria-pressed=false] img{opacity:.78;filter:saturate(.7) drop-shadow(0 5px 6px #010c17a8)}
+.fp :is(.kf-pick,.kf-item):is(:enabled:hover,:focus-visible,.kf-peer) img{transform:translateY(-5px);opacity:1;filter:brightness(1.12) drop-shadow(0 6px 7px #081018)}
+.fp .kf-pick span{display:flex;align-items:baseline;gap:7px}
+.fp .kf-pick .kf-star{
+  font:18px/1.2 YaoKai,KaiTi,serif;
+  letter-spacing:-.4px;color:#e9cf9e;text-shadow:0 2px 4px #0009
+}
+.fp .kf-pick[aria-pressed=true]{color:var(--paper)}
+.fp .kf-pick.lead[aria-pressed=true]{border:0;box-shadow:none;--choice:var(--amber)}
+.fp :is(.kf-pick,.kf-item)[aria-pressed=true]:before{
+  content:"";position:absolute;inset:-6px 0 0;z-index:-1;
+  background:radial-gradient(ellipse 50% 50% at 50% 52%,color-mix(in srgb,var(--choice) 26%,transparent),transparent)
+}
+.fp :is(.kf-pick,.kf-item)[aria-pressed=true]:after{
+  content:"";position:absolute;bottom:0;left:16%;right:16%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--choice) 33% 67%,transparent)
+}
+.fp .kf-pick i{
+  position:absolute;top:1px;right:6px;display:grid;place-items:center;width:26px;height:26px;color:var(--jade)
+}
+.fp .kf-pick i svg{stroke-width:2.6;width:22px;height:22px}
+.fp .kf-pick.lead[aria-pressed=true] i,.fp .kf-item .stamp{
+  background:var(--cinnabar);color:#ffedc6;transform:rotate(-5deg);border-radius:3px;
+  font:20px/1.25 var(--brush);box-shadow:inset 0 0 0 1px #ebbd9194
+}
+.fp .kf-solo{grid-column:1/-1;padding:108px 12px;text-align:center;color:var(--mute)}
+.fp .kf-tune{border-top:1px solid var(--hair);padding-top:17px}
+.fp .kf-leads,.fp .set{display:grid;align-items:center;grid-template-columns:89px repeat(5,1fr);gap:6px}
+.fp .kf-leads b,.fp .set b{font:25px/1 var(--song);letter-spacing:3px;color:var(--paper)}
+.fp .kf-leads button,.fp .glaze{
+  position:relative;display:flex;align-items:center;justify-content:center;height:57px;
+  gap:9px;color:var(--mute);font-size:23px;white-space:nowrap
+}
+.fp .kf-leads i,.fp .glaze:before{
+  content:"";width:15px;height:15px;border-radius:50%;background:var(--tone);
+  box-shadow:inset 0 0 0 1px #fff6
+}
+.fp .kf-leads button[aria-pressed=true],.fp .glaze[aria-pressed=true]{color:var(--amber)}
+.fp .kf-leads svg{width:18px;height:18px;flex:none}
+.fp .kf-marks{color:var(--mute);font-size:22px}
+.fp .kf-leads button[aria-pressed=true]:after{
+  content:"";position:absolute;left:15%;right:15%;bottom:2px;
+  border-bottom:2px solid var(--amber)
+}
+.fp .set{grid-template-columns:89px repeat(4,1fr);margin-top:11px}
+.fp .glaze{gap:16px;height:64px;font-size:25px}
+.fp .glaze:before{
+  height:34px;width:34px;
+  background:radial-gradient(circle at 27% 22%,#ffffffe0,transparent 21%),
+             radial-gradient(circle at 47% 26%,#fff2,transparent 50%),var(--tone);
+  box-shadow:inset 0 1px 2px #ffffff94,inset 0 -6px 10px #07142361
+}
+.fp .glaze[aria-pressed=true]:before{outline:2px solid var(--amber);outline-offset:4px}
+.fp .glaze:disabled[aria-pressed=true]{opacity:1}
+.fp .kf-leads button:is(:enabled:hover,.kf-peer),.fp .glaze:enabled:hover{color:#ffe0a6}
+.fp .kf-tune .kf-note{gap:28px;margin-top:26px}
+.fp .kf-note em{font-size:21px;color:var(--mute)}
+.fp .kf-rate,.fp .kf-note .kf-rate{gap:12px;color:var(--mute);font-size:23px;height:54px}
+.fp .kf-rate strong{color:var(--amber);font:30px/1.15 var(--song)}
+.fp .kf-rate i{
+  display:grid;place-items:center;height:23px;width:23px;line-height:21px;font-size:18px;
+  color:var(--mute);border:1px solid currentColor
+}
+.fp .kf-rate:enabled:hover{color:var(--paper)}
+
+/* 火路。路径与火印由画布绘制，浮层只交代当前状态。 */
+.fp .kf-route{position:absolute;top:96px;width:100%;justify-content:center;color:var(--mute);font-size:23px;gap:26px;text-shadow:0 2px 6px #120300}
+.fp .kf-route .yes{color:var(--jade)}
+.fp .kf-route .kf-rate{height:48px;position:relative;border:0;padding-left:26px}
+.fp .kf-route .kf-rate:before{content:"";position:absolute;left:0;height:21px;width:1px;background:var(--hair)}
+.fp .edge{position:absolute;top:529px;letter-spacing:4px;color:#ffe4ae;font:24px/1.3 var(--song);text-shadow:0 2px 7px #210807}
+.fp .left{left:67px}.fp .right{right:60px}
+.fp .glaze-route{color:var(--amber)}
+
+/* 开窑后，能力与成品同时可见。六项战斗属性可单独展开。 */
+.fp .kf-caption{position:absolute;left:815px;right:60px;top:145px}
+.fp [data-grade=zhengpin]{--quality:#dee6e2}
+.fp [data-grade=jingpin]{--quality:var(--jade)}
+.fp [data-grade=yaobian]{--quality:var(--amber)}
+.fp .kf-caption .kf-line b{font:24px/1.3 YaoKai,KaiTi,serif;color:var(--mute);letter-spacing:1px}
+.fp .kf-caption h1{font-size:66px;margin:7px 0 28px}
+.fp .kf-caption h1 .stamp{font-size:23px}
+.fp .kf-caption:not([data-grade=yaobian]) h1 .stamp{background:none;color:var(--quality);box-shadow:inset 0 0 0 1px currentColor}
+.fp .kf-trait{display:flex;align-items:baseline;gap:23px;font-size:25px;line-height:1.54;color:#dbe4e6;text-wrap:pretty}
+.fp .kf-trait em{flex-shrink:0;color:var(--quality);font:30px/1.3 var(--song);letter-spacing:2px}
+.fp .kf-aff{display:flex;gap:32px;margin-top:15px;color:var(--quality);font-size:24px}
+.fp .kf-inspect{gap:44px;margin-top:15px;color:var(--amber)}
+.fp .kf-inspect .cta{font-size:24px}
+.fp .kf-inspect svg{width:24px;height:24px}
+.fp .kf-caption .kf-line:not(:first-child){position:absolute;top:402px;left:0;right:0;min-height:40px}
+.fp .kf-row{position:absolute;top:449px;left:0;right:0;gap:13px}
+.fp .kf-row .kf-item{flex:0 1 138px;min-width:0;height:154px;gap:11px;white-space:nowrap;color:var(--quality);--choice:var(--quality)}
+.fp .kf-item .stamp{position:absolute;top:0;right:3px;font-size:18px;padding:3px 4px}
+.fp .kf-item[aria-pressed=false]{opacity:.8}
+.fp .kf-item[aria-pressed=false]:enabled:hover{opacity:1}
+.fp .kf-item[aria-pressed=true]{opacity:1}
+
+/* 窑工手记与概率详情不占常驻画面。 */
+.fp .scrim{z-index:15;display:grid;place-items:center;background:#040c15ad;backdrop-filter:blur(9px)}
+.fp .book{
+  position:relative;width:820px;padding:45px 55px 42px;box-shadow:0 22px 100px #0007;border-radius:8px;
+  background:radial-gradient(ellipse 90% 50% at 45% 0%,#2a425348,transparent),linear-gradient(125deg,#142939,#091925)
+}
+.fp [data-source=help] .book{width:940px}
+.fp .book h2{font:42px/1.28 var(--song);letter-spacing:4px;margin-bottom:24px}
+.fp .book .closer{position:absolute;right:28px;top:32px}
+.fp .book p{font-size:24px;line-height:1.55;color:#dce5e6;margin-top:16px;text-wrap:pretty}
+.fp .book p b,.fp .kf-breakdown b{color:var(--amber)}
+.fp [data-source=help] p{display:flex;gap:25px}
+.fp [data-source=help] p b{flex:none;letter-spacing:2px}
+.fp .kf-breakdown{padding:12px 0;border:0;font-size:25px;color:#dbe4e6}
+.fp .kf-breakdown:last-of-type{color:var(--paper)}
+.fp .kf-breakdown+.kf-breakdown:has(+p){margin-top:12px;padding-top:21px;border-top:1px solid var(--hair)}
+.fp .book .action{justify-content:flex-end;margin-top:32px}
+.fp .kf-stats{display:grid;grid-template-columns:1fr 1fr;gap:25px 59px;padding:17px 0 23px}
+.fp .kf-stats span{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:24px}
+.fp .kf-stats b{font:28px/1.4 var(--song);color:var(--paper)}
+.kr-lesson:not(.kr-replay) article{
+  border:0;border-radius:8px;color:var(--paper);box-shadow:0 20px 70px #0006;
+  background:linear-gradient(125deg,#142939f7,#091925fa)
+}
+.kr-lesson:not(.kr-replay) .kr-author img{border:0}
+.kr-lesson:not(.kr-replay) h2{font:44px/1.2 var(--song)}
+.kr-lesson:not(.kr-replay) p{font-size:25px;color:#dce5e6}
+.kr-lesson:not(.kr-replay) .kr-actions .btn{min-width:150px;font-size:24px;height:56px}
+
+/* 仅限开窑后的试招台。其他界面也会调用相同的三维场景。 */
+.fp .yaoLab{background:var(--ink);color:var(--paper)}
+.fp .yaoLab .labGlass{
+  background:linear-gradient(180deg,#091923f5,transparent 21%,transparent 55%,#0b1b25e6 73%,#0b1b25),
+             linear-gradient(90deg,#061621c9,transparent 29%,transparent 83%,#06162170)
+}
+.fp .yaoLab .labHead{left:52px;top:32px;right:54px;gap:18px}
+.fp .yaoLab .labHead b{font:40px/1.14 var(--song);letter-spacing:.105em;margin-right:auto}
+.fp .yaoLab .labHead span{display:none}
+.fp .yaoLab button,.fp .yaoLab button[aria-pressed=true]{
+  min-height:56px;position:relative;padding:0 12px;border:0;border-radius:0;
+  color:var(--mute);background:none;box-shadow:none;font-size:24px
+}
+.fp .yaoLab button[aria-pressed=true],.fp .yaoLab button:enabled:hover{color:var(--amber)}
+.fp .yaoLab button[aria-pressed=true]:after{
+  content:"";position:absolute;bottom:0;left:14%;right:14%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--amber) 33% 67%,transparent)
+}
+.fp .yaoLab [data-lab=exit]{width:56px;color:var(--paper)}
+.fp .yaoLab .labLabel{left:60px;top:153px}
+.fp .yaoLab .labLabel div{color:var(--amber);font-size:23px}
+.fp .yaoLab .labFoot{left:60px;right:60px;bottom:34px}
+.fp .yaoLab .labText{color:var(--paper);text-wrap:balance}
+.fp .yaoLab .labTools{border:0;padding:8px 0}
+.fp .yaoLab .labControls,.fp .yaoLab .labGlaze{gap:25px}
+.fp .yaoLab [data-lab=play],.fp .yaoLab [data-lab=play]:enabled:hover{
+  background:var(--glow);color:#252019;font:24px/1.2 var(--song);border-radius:5px;padding-inline:24px
+}
+.fp .yaoLab .labSkills{margin-top:17px}
+.fp .yaoLab .labSkills button{padding:0;gap:5px;font-size:18px}
+.fp .yaoLab .labSkills button[aria-pressed=true]{font-size:18px}
+.fp .yaoLab .labSkills small{color:var(--dim)}

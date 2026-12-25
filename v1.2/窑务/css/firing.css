@@ -1,0 +1,74 @@
+/* 柴窑的舞台、交互层及动画。火路、命中区域和三维镜头共用 1600 × 900 坐标。 */
+.fp{
+  position:absolute;inset:0;isolation:isolate;overflow:hidden;user-select:none;-webkit-user-select:none;
+  --brush:YaoBrush,"STXingkai",KaiTi,serif;--honey:var(--amber,#f0c47e);
+  color:var(--paper,#f7efdc);font:25px/1.4 YaoKai,"STKaiti",KaiTi,serif;background:var(--ink,#0b1b25)
+}
+.fp *{box-sizing:border-box;margin:0;padding:0;font:inherit;color:inherit}
+.fp [hidden]{display:none!important}
+.fp button{
+  border:0;background:none;cursor:pointer;touch-action:manipulation;
+  transition:color .16s,filter .16s,background-color .16s,transform .18s
+}
+.fp button:active:not(:disabled){transform:translateY(1px)}
+.fp button:focus-visible,.fp select:focus-visible{outline:2px solid #ffe2ab;outline-offset:3px}
+.fp button:disabled{opacity:.42;cursor:default}
+.fp img{pointer-events:none;-webkit-user-drag:none}
+.fp svg{display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;width:28px;height:28px}
+.fp :is(.stage,.chamber,.world,.hud,.board,.items,.objects,.veil,.pieces,.scrim,.film,.kilnFlash){
+  position:absolute;inset:0;pointer-events:none
+}
+.fp .stage{height:900px;top:50%;margin-top:-450px}
+.fp :is(.board,.film,.objects,.objects canvas,.kilnFlash){width:1600px;height:900px}
+.fp .world,.fp .chamber{background:center/cover no-repeat;transition:opacity .45s}
+.fp .world:after,.fp .chamber:after{content:"";position:absolute;inset:0}
+.fp .world:after{
+  background:linear-gradient(90deg,#0a202b75,#0b1b251f 24%,#0b1b2575 38%,#0b1b25ec 55%,#0b1b25f5 92%,#0b1b25ee),
+             linear-gradient(180deg,#0c212a77,#0b1b2526 54%,#0c1c28cc)
+}
+.fp .chamber{background-size:100% 100%;opacity:0}
+.fp .chamber:after{
+  background:linear-gradient(180deg,#091c29cf,#0a1e292b 24%,#3017190f 73%,#0a1c28ad),
+             radial-gradient(ellipse at 49% 54%,#240e1190,#2a110d31 78%)
+}
+.fp[data-scene="board"] .chamber,.fp[data-scene="burn"] .chamber{opacity:1}
+.fp .veil{z-index:1;background:linear-gradient(180deg,#081823e3,transparent 19%,transparent 65%,#081823b8 91%,#091923ed)}
+.fp:is([data-scene=board],[data-scene=burn]) .veil{
+  background:linear-gradient(180deg,#091923f5,#091923c4 10%,transparent 21%,transparent 76%,#091923da 88%,#091923f7)
+}
+.fp .items{isolation:isolate}
+.fp .film{z-index:1}
+.fp .hud{z-index:3}
+.fp header,.fp footer{position:absolute;z-index:4;pointer-events:none}
+.fp header button,.fp footer button,.fp .hud button,.fp .hud select,.fp .scrim,.fp .hit{pointer-events:auto}
+.fp .board,.fp .hit{touch-action:none;-webkit-tap-highlight-color:transparent}
+.fp[data-scene="board"] .board{pointer-events:auto}
+.fp .hit{position:absolute;cursor:grab;border-radius:12px}
+.fp .hit:active{cursor:grabbing}
+.fp .hit[data-disabled=yes]{cursor:help}
+.fp .kilnFlash{background:radial-gradient(ellipse,#ffa53c82,#ff65224d 54%,#ffa25000);mix-blend-mode:screen;opacity:0}
+.fp .glory{
+  position:absolute;left:84px;top:68px;height:650px;width:650px;pointer-events:none;
+  --halo:#faf1cc73;--rim:#f7d193b8
+}
+.fp[data-scene=prep] .glory{width:574px;height:574px;top:102px;left:101px}
+.fp .glory:before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,var(--halo),#f7d59821 61%,#efd4a30b 64%,transparent 64.2%)
+}
+.fp .glory div,.fp .glory svg{width:100%;height:100%}
+.fp .glory svg{color:var(--rim);stroke-width:1.25;filter:drop-shadow(0 0 8px #ffcf8d52)}
+.fp[data-grade=jingpin] .glory{--halo:#baf8e797;--rim:#b2f4e9cc}
+.fp[data-grade=yaobian] .glory{--halo:#ffd180aa;--rim:#ffda95}
+.fp[data-scene=film] .world:after{background:linear-gradient(180deg,#091923d9,#081a2290 55%,#071824)}
+.fp[data-scene=film] .world{filter:brightness(.76) saturate(.8)}
+.fp .kf-chapter{position:absolute;top:168px;left:94px;text-shadow:0 4px 11px #131020}
+.fp .kf-chapter b{color:var(--honey);letter-spacing:6px;font-size:23px}
+.fp .kf-chapter h1{margin-top:11px;font:71px/1.2 var(--brush);letter-spacing:5px}
+.fp .poem{
+  position:absolute;left:50%;top:98px;transform:translateX(-50%);text-align:center;letter-spacing:5px;
+  color:#ffe1a5;text-shadow:0 3px 12px #210d09;font:50px/1.15 var(--brush)
+}
+.fp .caption{position:absolute;inset:0;display:grid;place-items:center;text-shadow:0 4px 10px #090f14}
+.fp .caption h1{font:60px/1.3 var(--brush);letter-spacing:6px}
+@media(prefers-reduced-motion:reduce){.fp *{transition:none!important;animation:none!important}}

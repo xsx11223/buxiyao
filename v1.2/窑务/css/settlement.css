@@ -1,0 +1,77 @@
+/* 战后第一眼看胜负与收获，战报和复盘按需打开。 */
+.outcome{position:absolute;inset:0;background:var(--ink);isolation:isolate}
+.outcome>.bg{filter:blur(4px) saturate(.86);transform:scale(1.025);z-index:-2}
+.out-shade{position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(90deg,#06152266,#0b1c2bf5 62%,#061422f5),
+  linear-gradient(180deg,#0d1928b0,transparent 33%,#07111aa6 82%,#06131b)}
+.outcome:not(.with-hero) .out-shade{background:radial-gradient(ellipse,#0b2031e8,#0b1724e8 46%,#06131ad6)}
+.outcome.failure .out-shade{background:radial-gradient(ellipse,#331e22e6,#180f1ae6 51%,#05101dd9)}
+.outcome button:not(.btn){display:inline-flex;gap:11px;align-items:center;color:inherit;font:inherit;
+  border:0;background:none;cursor:pointer;transition:color .2s}
+.outcome button:not(.btn):hover{color:var(--amber)}
+.outcome header{display:flex;gap:24px;align-items:center;position:absolute;left:52px;right:60px;top:30px;z-index:3;color:var(--paper);font:25px var(--song);letter-spacing:.09em}
+.outcome header button{height:58px;padding:0 10px;letter-spacing:.09em}
+.outcome header button:first-child{margin-right:auto}
+.outcome header button+button:last-child{color:var(--amber)}
+.outcome .icon{width:26px;height:26px}
+.outcome .advance{transform:rotate(180deg)}
+.outcome .out-hero{position:absolute;flex-direction:column;justify-content:flex-end;left:71px;top:125px;width:601px;height:649px}
+.out-hero:before{content:"";position:absolute;inset:-85px -141px;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse closest-side,#f6e4a57a,#eed8a340 53%,transparent 88%)}
+.out-hero:after{content:"";position:absolute;pointer-events:none;left:32px;right:32px;bottom:129px;height:55px;z-index:-1;
+  background:radial-gradient(ellipse,#0c141ebb,transparent 66%)}
+.out-hero img{height:509px;width:95%;object-fit:contain;filter:drop-shadow(0 13px 12px #08131f55);transition:transform .3s}
+.out-hero:hover img{transform:translateY(-6px)}
+.out-hero>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;font-family:var(--song);margin-top:8px;gap:12px;
+  text-shadow:0 2px 12px #06121d}
+.out-hero span{font-size:23px;letter-spacing:.25em;color:#fadc9f;width:100%}
+.out-hero strong{font:40px/1.35 var(--song);letter-spacing:.09em}
+.out-hero .icon{color:var(--amber)}
+.out-details{position:absolute;left:50%;top:51%;width:792px;transform:translate(-50%,-50%);
+  text-align:center;display:flex;flex-direction:column;align-items:center}
+.with-hero .out-details{left:69%;text-align:left}
+.out-lv{font:25px/1.4 var(--song);letter-spacing:.18em;color:#dfd3be}
+.out-details h2{font:94px/1.25 var(--calligraphy);letter-spacing:.11em;margin:23px 0 16px;padding-left:.1em;
+  color:#ffdea4;text-shadow:0 3px 22px #eead4440}
+.failure .out-details h2{color:#f1d8cf;text-shadow:none}
+.out-flames{display:flex;align-items:center;justify-content:center;gap:20px;position:relative;width:100%;margin:0 auto 44px}
+.out-flames:before,.out-flames:after{content:"";width:120px;height:1px;background:linear-gradient(90deg,transparent,#f1c181a8)}
+.out-flames:after{transform:rotate(180deg)}
+.out-flames i{width:74px;height:86px;display:grid;place-items:center}
+.out-flames .icon{width:85px;height:85px;color:#c6d2d05c;stroke-width:.9}
+.out-flames i.on .icon{fill:#efa451;stroke:#ffe7ad;filter:drop-shadow(0 0 14px #ff925778)}
+.out-flames i.on:nth-child(2) .icon{transform:translateY(-9px) scale(1.16);fill:#ffbf62}
+.loot{display:flex;align-items:center;justify-content:center;gap:38px;margin-bottom:17px}
+.failure .loot{margin:38px auto 23px}
+.loot .drop{padding:0;height:52px;display:inline-flex;align-items:center;gap:9px;
+  font:22px var(--song);color:#d4dcde;background:none;box-shadow:none;border:0;border-radius:0;backdrop-filter:none}
+.loot .drop b{font:29px var(--song);color:#fff0d0}
+.loot .drop svg{width:33px;height:33px;color:var(--amber)}
+.loot .loot-dish svg{color:var(--jade)}
+.loot .loot-print svg{color:#ffac8f}
+.loot button:hover .drop{color:var(--amber)}
+.out-news{min-height:57px;display:flex;align-items:center;justify-content:center;gap:28px;font:22px/1.4 "LXGW WenKai";color:#acd7ce}
+.out-news button{height:52px}
+.out-news .icon{width:17px;height:17px}
+.out-actions{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:56px}
+.out-actions .btn{padding:0 31px;height:68px;letter-spacing:.07em;font-size:25px}
+.outcome .out-actions .btn.ghost{background:#cedeec10}
+.modal .box:has(.kiln-report){width:752px;padding:40px}
+.kiln-report section{border-top:1px solid var(--hair);padding:20px 0 4px;margin-top:20px}
+.kiln-report h4{font:24px var(--song);color:var(--amber);margin-bottom:12px}
+.kiln-report section p{font-size:21px}
+.kiln-numbers{display:flex;align-items:center;justify-content:center;gap:14px 34px;flex-wrap:wrap;
+  color:var(--mute);font-size:21px;margin-top:26px}
+.kiln-numbers b{color:var(--paper);font-weight:400;margin-left:6px}
+.growth-line{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;line-height:39px;color:var(--paper);font-size:21px}
+.growth-line b{font-weight:400;color:var(--jade)}
+.modal .box.scoop:has(.seasons){width:915px;padding:0;overflow:hidden;
+  background:linear-gradient(180deg,transparent 5%,#0c1d2840 30%,#081823f5 62%,#0b1b25 80%),url(../assets/ui/bg/zhongxiu.webp) center top/100% auto no-repeat,#081823}
+.seasons{padding:312px 100px 48px}
+.seasons h3{color:#ffdda4;font:65px/1.15 var(--calligraphy);text-shadow:0 1px 14px #271808}
+.seasons>p{font-size:22px;color:#bcd8d7;letter-spacing:.2em;margin:23px auto 9px}
+.seasons blockquote{font-size:25px;line-height:1.65;text-wrap:balance}
+.season-record{margin-top:27px;display:flex;justify-content:center;align-items:center;gap:26px}
+.season-record strong{font:24px var(--song);color:var(--amber)}
+.season-record span{color:var(--mute);font-size:20px}
+.seasons .row{margin-top:34px}

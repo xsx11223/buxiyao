@@ -1,0 +1,32 @@
+/* 日常界面只显示当前决策需要的内容。布防、招式和养器明细共用手记式面板。 */
+.cl-link {
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  width:100%; min-height:52px; margin-top:20px; padding:0 16px;
+  border:1px solid #c4d7e440; border-radius:12px; background:#1723389c;
+  color:#f6e0bb; font:20px "ZCOOL XiaoWei",serif; letter-spacing:.06em;
+}
+.cl-link:hover,.cl-link:focus-visible { background:#33455c; border-color:#ffdc99b0; }
+.cl-link span,.mvp .cl-link span { color:#e5bd7f; font:26px/1 serif; writing-mode:horizontal-tb; letter-spacing:0; }
+.kudetail .trait .cl-gift { color:#ffdc99; font-size:18px; margin-top:6px; }
+.kudetail .stats { gap:15px 18px; margin-top:26px; }
+.kudetail .st { gap:6px; }
+.kudetail .st span { font-size:17px; width:auto; margin-right:auto; }
+.kudetail .st em { font-size:16px; white-space:nowrap; }
+.s-team .sum .row { font-size:18px; }
+.s-team .sum .row b { font-size:24px; }
+.s-team .sum .plan { font-size:18px; line-height:1.55; }
+.s-team .sum .warn { color:#ffbe91; }
+.modal .box:has(.cl-sheet) { width:810px; }
+.cl-sheet { color:#d1e1ef; text-align:left; font-size:20px; line-height:1.52; }
+.cl-sheet h3 { text-align:center; color:#fff0d3; margin-bottom:20px; }
+.cl-sheet .cl-data,.cl-sheet .cl-gain { padding:12px 0; border-top:1px solid #c5d9ed38; }
+.cl-data b,.cl-gain b { display:block; font-weight:500; color:#ffdb98; }
+.cl-sheet ul { padding-left:23px; margin:6px 0 0; }
+.cl-sheet .roles { display:flex; gap:12px; margin-top:8px; color:#91a2b3; }
+.cl-sheet .roles .on { color:#ffdf9e; }
+.cl-sheet .tm-dutao small,.cl-sheet .tm-dutao p,.cl-sheet .tm-dutao b { font-size:18px; }
+.cl-sheet .cl-gain { display:grid; grid-template-columns:1.4fr 1fr 1fr; align-items:center; }
+.cl-sheet .cl-gain em { font-style:normal; color:#acebcf; }
+.cl-sheet .cl-gain span { text-align:right; }
+.merit-growth section { grid-template-rows:auto; grid-auto-flow:row; line-height:1.4; }
+.merit-growth .cl-link { margin-top:0; font-size:18px; min-height:48px; }

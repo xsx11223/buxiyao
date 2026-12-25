@@ -1,0 +1,31 @@
+.rs .drop .merit-mark {
+  border-radius: 9px;
+  background: #932f26;
+  box-shadow: inset 0 0 0 2px #f2bd77, inset 0 0 0 5px #932f26, inset 0 0 0 6px #f2bd77;
+  color: #ffe1a4;
+  font: 26px YaoKai, KaiTi, serif;
+  transform: rotate(-7deg);
+}
+.merit-panel {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 132px;
+  padding: 9px 36px 9px 24px;
+  text-align: left;
+  color: #fff2d8;
+  background: radial-gradient(ellipse at left, #654835ad, transparent 56%), linear-gradient(100deg,#1e283deb,#121b2dea);
+  border-block: 1px solid #d2ad6e;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px #0003, inset 0 0 0 5px #cfad6e0d;
+}
+.merit-panel img { width: 114px; height: 114px; object-fit: contain; filter: drop-shadow(0 4px 10px #f7ca7c66); }
+.merit-panel strong { color: #ffda91; font: 30px "ZCOOL XiaoWei", KaiTi, serif; letter-spacing: .12em; }
+.merit-hero { font-size: 23px; }
+.merit-hero strong { margin-right: 14px; }
+.merit-hero div { margin-top: 14px; font-size: 19px; color: #e9e6dc; }
+.merit-growth { border-left: 1px solid #d2ad6e66; padding-left: 24px; }
+.merit-growth strong { font-size: 21px; }
+.merit-growth section { margin-top: 6px; display: grid; grid-template-rows: repeat(3,24px); grid-auto-flow: column; gap: 1px 20px; font-size: 17px; white-space: nowrap; }
+.merit-growth b { color: #b0f6d9; }
+.bx-num.merit-bloom { color: #ffeda9; font: bold 21px YaoKai, KaiTi, serif; text-shadow: 0 2px 3px #311516, 0 0 8px #863617; }

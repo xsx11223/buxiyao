@@ -1,0 +1,49 @@
+.furnace,#daybreak{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#f7efe1;color:#16344c;pointer-events:none}
+#daybreak{display:none;z-index:7}
+#coverDoor[data-take=loading] #daybreak,#coverDoor:not([data-take]) #daybreak{display:block}
+.furnace:before{content:'';position:absolute;inset:-1%;background:url('护火入场.webp') center center/cover no-repeat;animation:comeNear 11s ease-in-out infinite alternate}
+@keyframes comeNear{to{transform:scale(1.055) translateX(-.8%)}}
+.redSeal{position:absolute;left:3.7%;top:49%;transform:translateY(-50%);width:30%;text-align:center;display:grid;justify-items:center;font:clamp(15px,1.46vw,35px) "ZCOOL XiaoWei",serif}
+.redSeal img{width:91%;margin-bottom:1.15em}
+.redSeal strong,#venture #loading .redSeal strong{font:normal 1.62em "Ma Shan Zheng",KaiTi,serif;letter-spacing:.28em;padding-left:.27em;color:#a1351b}
+#venture #loading{background:#f8efe0;text-shadow:none}
+#venture #loading .redSeal img{width:55%;margin-bottom:2em}
+#venture #loading .redSeal strong{font-size:3.7em;letter-spacing:.09em;padding-left:.09em;color:#142e4e}
+.redSeal span{font-size:.8em;letter-spacing:.3em}
+.fireline{height:1px;width:65%;background:#ba7d455e;margin:1.2em 0;position:relative}
+.fireline:after{content:'';position:absolute;top:-.16em;left:0;width:.38em;height:.38em;background:#d4481d;box-shadow:0 0 .5em #ff8a2a;transform:rotate(45deg);animation:travelEmber 2.3s infinite ease-in-out}
+@keyframes travelEmber{0%{opacity:0}50%{opacity:1}100%{left:100%;opacity:0}}
+.embers{position:absolute;inset:0 0 0 25%;overflow:hidden}
+.embers i{position:absolute;left:var(--x);bottom:-3%;background:#ffda7a;box-shadow:0 0 7px #ff8b22,0 0 13px #ed570e;width:.42vmin;height:.87vmin;border-radius:90% 0;animation:sparks var(--life) var(--lag) linear infinite}
+@keyframes sparks{0%,100%{opacity:0}23%,67%{opacity:1}63%{transform:translate(-4vw,-61vh) rotate(136deg)}100%{transform:translate(2vw,-104vh) rotate(323deg)}}
+#venture #loading #stopLoad{position:absolute;right:3vw;bottom:4vh;z-index:2;font-size:clamp(13px,1.3vw,20px);background:#101e35ab;border:1px solid #edcb8c;color:#fff3d1}
+#startup[data-failed] .furnace{display:none}#startup p:empty{display:none}
+#coverDoor[data-take=movie]{background:#0a1e38 url('瓷纹.svg') center/96px 192px}
+#coverDoor[data-take=movie] #arrival{width:min(100vw,177.77778vh);height:min(56.25vw,100vh);inset:50% auto auto 50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #d6ac6c,0 0 0 6px #0a203a,0 0 0 7px #c698585e,0 0 34px #021121}
+#courtyard #openSound,#courtyard #skipReel{background:#081c3099;padding:.15em .86em;border-radius:2em}
+#lessonStill{width:100%;height:100%;position:absolute;object-fit:cover}
+#lesson[data-unit='0'] #lessonSteps{display:none}
+#lesson[data-unit='0'] #lessonTitle{font-size:2.08em}
+#lesson[data-unit='0'] #lessonWords{line-height:1.63}
+#lesson[data-unit='0'] #lessonWords b:nth-of-type(2){display:inline-block;margin-top:.56em}
+#lesson #speech nav{gap:1em}
+#lesson #lessonWords{min-height:5.45em}
+#lesson #lessonTip{min-height:2.65em}
+#lesson footer{gap:1em}
+#lesson #lessonNext{padding-inline:.69em;font-size:1em}
+@media(max-aspect-ratio:1.42){.furnace:before{background-position:39% 50%}.furnace:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#f8efe2 0%,#f8efe2da 29%,transparent 55%);z-index:0}.redSeal{z-index:1}}
+@media(orientation:portrait){
+.furnace:before{inset:0 0 32%;background-position:74% 50%}
+.furnace:after{background:linear-gradient(0deg,#f8eee1 32%,transparent 55%)}
+.redSeal{left:50%;width:min(59vw,32vh);top:77%;transform:translate(-50%,-50%);font-size:min(4vw,1.95vh)}
+#venture #loading .redSeal img{margin-bottom:.5em}
+#venture #loading #stopLoad{right:4vw;bottom:2vh}
+#lesson #lessonWords,#lesson #lessonTip{min-height:0}
+#lesson article{gap:1.4vh}#lesson #lessonSteps button{gap:.28em;font-size:.8em}
+#lesson #lessonTitle{font-size:1.9em;margin:.25em 0}
+#lesson #lessonSteps{margin-top:.52em}
+#lesson #hint{min-height:1.8em}
+}
+@media(max-height:520px) and (orientation:landscape){#lesson #lessonWords,#lesson #lessonTip{min-height:0}#lesson #lessonWords{font-size:.93em}#lesson #lessonTitle{font-size:1.84em;margin:.2em 0}#lesson #lessonTip{margin-top:.38em}#lesson article{row-gap:.5em}#lesson #lessonSteps{margin-top:.53em}#lesson #hint{min-height:1.72em;padding-top:.3em}#lesson[data-unit='0'] #lessonTitle{font-size:1.72em}}
+@media(prefers-reduced-motion:reduce){.furnace:before,.fireline:after,.embers i{animation:none}}
+#courtyard #coverDoor[data-take=movie]::before{content:"";position:absolute;inset:0;z-index:2;background:#0a2039 url("瓷纹.svg") center/83px 166px;pointer-events:none}

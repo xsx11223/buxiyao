@@ -1,0 +1,55 @@
+/* 陶阳里。木案是三维展台的地平线，右侧留给一项主操作与四个日常入口。 */
+.s-home{isolation:isolate;background:#0b1b25}
+.s-home .river-shade,.s-home .hearth-light{position:absolute;inset:0;pointer-events:none}
+.river-shade{background:linear-gradient(92deg,#09162233,transparent 23%,transparent 54%,#06172280 73%,#071722c2),
+  radial-gradient(ellipse 29% 60% at 0 4%,#05101fd6,transparent 78%),
+  linear-gradient(#08121f6b,transparent 19%,transparent 72%,#0d162256 88%,#0a1520ce)}
+.hearth-light{background:radial-gradient(ellipse 12% 15% at 50.3% 59%,#ff873e93,transparent 82%);
+  mix-blend-mode:screen;animation:lowfire 4.8s ease-in-out infinite;opacity:.55}
+@keyframes lowfire{0%,100%{opacity:.3}35%,55%{opacity:.68}45%,78%{opacity:.52}}
+.brand-script{position:absolute;z-index:3;top:82px;left:49px;writing-mode:vertical-rl;letter-spacing:.055em;
+  font:91px/1.07 var(--calligraphy);color:#fff6de;filter:drop-shadow(0 3px 11px #051521be);pointer-events:none}
+.brand-script span{position:absolute;left:32px;top:305px;white-space:nowrap;writing-mode:vertical-rl;line-height:1.1;font-size:21px;letter-spacing:.1em;
+  color:#fff0cc;padding:7px 5px;background:#a1392a;border-radius:4px;transform:rotate(-5deg);
+  box-shadow:0 1px 6px #4f1c1352,inset 0 0 0 2px #a1392a,inset 0 0 0 3px #ffdab3ae}
+.s-home .vessel{position:absolute;left:93px;top:216px;width:556px;height:596px;z-index:1;pointer-events:none}
+.vessel:before,.market-piece:before{content:"";pointer-events:none;position:absolute;left:50%;top:94.5%;width:68%;height:6%;
+  background:radial-gradient(ellipse,#100905ce,#0b10166b 32%,transparent 71%);transform:translate(-50%,-50%)}
+.vessel .turntable,.vessel>img{position:absolute;width:100%;height:100%;inset:0;object-fit:contain;filter:drop-shadow(-9px 10px 13px #0715216b)}
+.turntable canvas{display:block;width:100%;height:100%;pointer-events:none}
+.vessel .turntable{visibility:hidden;touch-action:none;pointer-events:auto;cursor:grab}
+.vessel .turntable:active{cursor:grabbing}
+.vessel.live>img{display:none}
+.vessel.live .turntable{visibility:visible}
+.vessel .turntable:focus-visible{outline:0}
+.vessel:has(:focus-visible)+.vessel-label{outline:2px solid var(--amber)}
+.vessel-label,.journey,.port{padding:0;background:none;border:0;color:var(--paper);cursor:pointer;
+  font:inherit;text-shadow:0 2px 9px #051220aa}
+.vessel-label{position:absolute;z-index:4;top:802px;left:371px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;
+  height:62px;gap:13px;white-space:nowrap;transition:color .2s}
+.vessel-label b{font:30px/1 var(--song);letter-spacing:.12em}
+.vessel-label span,.vessel-label em{color:#f1c985;font:19px/1 var(--song);letter-spacing:.12em}
+.vessel-label svg{width:22px;height:22px;transform:rotate(180deg);color:var(--amber)}
+.vessel-label:hover,.port:hover{color:#ffdda9}
+.ports{position:absolute;left:1031px;top:223px;width:474px;z-index:4}
+.journey{position:relative;width:100%;display:flex;flex-direction:column;align-items:flex-start;padding:18px 19px 49px;
+  transition:color .22s}
+.journey:after{content:"";position:absolute;height:1px;left:0;right:0;bottom:2px;background:linear-gradient(90deg,transparent,#ffd89a9e 15%,#d9c9a961 58%,transparent)}
+.journey-eyebrow{font:23px/1 var(--song);letter-spacing:.36em;color:#ead9b8}
+.journey-stage{font:28px/1.4 var(--song);color:#f1e6cb;letter-spacing:.095em;margin-top:12px}
+.journey strong{font:105px/1.18 var(--calligraphy);letter-spacing:.06em;margin:19px 0 0 -7px;
+  color:#ffdb98;text-shadow:0 4px 16px #25140375,0 0 41px #f4a36349;transition:.22s}
+.journey:hover strong{color:#ffedc4;transform:translateX(4px)}
+.journey-next{width:119px;position:absolute;right:35px;top:85px;color:#ffda90;transition:.25s}
+.journey:hover .journey-next{transform:translateX(9px)}
+.port-row{display:grid;grid-template-columns:1fr 1fr;row-gap:18px;margin-top:28px}
+.port{display:flex;align-items:center;text-align:left;height:84px;gap:16px;padding:0 0 0 16px;position:relative;transition:.2s}
+.port .icon{color:#e3cb9e;flex:0 0 auto;width:45px;height:45px;stroke-width:1.65;transition:transform .22s}
+.port span{font:34px/1 var(--song);letter-spacing:.07em;white-space:nowrap}
+.port small{font:21px/1 var(--song);color:#bfd1d0;letter-spacing:.04em;white-space:nowrap}
+.port-new{width:10px;height:10px;transform:rotate(45deg);align-self:flex-start;margin:16px 0 0 -13px;
+  background:#ff855c;box-shadow:0 0 8px #e54c2985}
+.port:hover .icon{transform:translateY(-3px);color:#ffdb98}
+.port:active,.journey:active{transform:translateY(2px)}
+.s-home .res .round[data-book] svg{width:26px;height:26px}
+.s-gallery .ga-info blockquote{text-wrap:balance}

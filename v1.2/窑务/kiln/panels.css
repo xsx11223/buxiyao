@@ -1,0 +1,64 @@
+.s-travel{background:#06141c;isolation:isolate}
+#journey,.passage{position:absolute;inset:0;width:100%;height:100%;border:0;outline:none}
+#stage #journey{transform-origin:0 0;outline:none}
+.passage{z-index:2;display:flex;align-items:center;justify-content:center;gap:40px;flex-direction:column;
+  color:#ffdfae;background:radial-gradient(ellipse at 50% 42%,#173445,#081625 72%);
+  font:36px var(--song);letter-spacing:.16em}
+.passage i{background:#9c2515;border:2px solid #ce5932;border-radius:9px;box-shadow:inset 0 0 0 2px #eeaf6b;
+  padding:12px;font:66px var(--calligraphy);transform:rotate(-6deg);letter-spacing:0}
+.passage button{margin:15px}
+#stage:has(.s-travel) #save-warning{top:auto;bottom:12px;right:8px;left:auto;transform:none}
+.s-codex .cxtabs button[data-travel-book]{color:#f4c785;font:26px var(--song);letter-spacing:.06em}
+.s-codex .cxtabs button[data-travel-book]::after{content:' ↗';font:25px YaoKai,serif}
+.s-codex .cx-lab-buttons:has([data-tryout]){gap:23px}
+.s-codex .cx-lab-buttons button[data-tryout],#stage .s-collection .at-actions button[data-tryout]{color:#ffce8b}
+#stage .s-collection .at-actions:has([data-tryout]){gap:38px}
+#stage .s-collection .at-actions:has([data-tryout]) button+button::before{left:-19px}
+#stage .modal .box:has(.yard-prefs,.yard-journal,.yard-summary){width:645px;padding:36px 48px 34px}
+#stage .modal :is(.yard-prefs,.yard-summary,.yard-journal){font:25px/1.45 YaoKai,KaiTi,serif}
+#stage .modal .yard-prefs .set-row{height:57px;margin:0;display:flex;align-items:center;justify-content:space-between;font:inherit}
+#stage .modal .yard-prefs .set-row:first-child{margin-top:14px}
+#stage .modal .yard-prefs .set-row input{width:315px;flex:none}
+#stage .modal .yard-prefs .set-row output{font:23px YaoKai,KaiTi,serif;width:70px;text-align:right;color:#ffdaa2}
+.yard-toggles,.yard-toggles label,.yard-files{display:flex;align-items:center;justify-content:center}
+.yard-toggles{gap:41px;margin:10px 0}
+.yard-toggles [data-fullscreen]{padding:10px;min-width:90px;font:inherit;color:#f4cf92;background:none;border:0;cursor:pointer}
+.yard-toggles label{gap:11px;cursor:pointer}
+.yard-toggles input{width:22px;height:22px;accent-color:#f6b765;cursor:pointer}
+.yard-toggles small{font-size:18px;color:var(--mute)}
+.yard-saves{margin-top:25px;border-top:1px solid var(--hair);padding-top:21px}
+.yard-saves h4{font:28px var(--song);letter-spacing:.12em;color:#f9e8c9}
+.yard-files{margin-top:12px;gap:22px;flex-wrap:wrap}
+.yard-files button,.yard-journal button{font:inherit;border:0;background:none;cursor:pointer;padding:8px 10px;
+  color:#ffcf90;transition:color .18s}
+.yard-legacy{margin:4px 0 0;font-size:23px}
+.yard-legacy span{color:var(--mute);margin-right:6px}
+.yard-legacy button{color:#c3e2ef}
+.yard-files button:hover,.yard-journal button:hover{color:#fff0d3}
+.yard-files button:disabled{opacity:.5;cursor:wait}
+#stage .modal .box .yard-read,#stage .modal .box .yard-issue,#stage .modal .box .yard-credit{
+  color:#fdd19e;font-size:21px;margin-top:7px}
+#stage .modal .box .yard-read[hidden]{display:none}
+.yard-journal,.yard-summary{margin-top:22px}
+.yard-journal button,.yard-summary div{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:77px;
+  padding:10px 12px;border-bottom:1px solid var(--hair);font:29px var(--song)}
+.yard-journal small,.yard-summary span{font:23px YaoKai,KaiTi,serif;color:#bdcdd6}
+.yard-summary div{font-size:26px;min-height:63px}
+.yard-summary span{color:#ffdb9d}
+.yard-journal button:is(:hover,:focus-visible){background:linear-gradient(90deg,transparent,#efa95514,transparent)}
+@media(max-width:1000px){.s-codex .cx-lab-buttons:has([data-tryout]){font-size:23px;gap:17px}}
+@media(max-width:1000px),(pointer:coarse){
+  #stage .modal .box:has(.yard-prefs,.yard-journal,.yard-summary){width:730px}
+  #stage .modal :is(.yard-prefs,.yard-journal,.yard-summary){font-size:28px}
+  .yard-toggles label,.yard-files button{min-height:64px}
+  .yard-toggles input{width:28px;height:28px}
+  .yard-files{gap:7px 25px}
+  .yard-legacy{font-size:27px}
+  #stage .modal .box:has(.yard-prefs) .row button{height:65px}
+  .yard .yard-corner button{min-height:80px;padding-inline:9px;font-size:33px}
+  .yard .yard-corner [data-settings]{width:82px}
+  .yard .yard-corner .icon{height:39px;width:39px}
+  .yard .yard-work button{min-height:82px;font-size:31px}
+  .yard .yard-paths [data-restart]{height:70px;bottom:7px;font-size:29px}
+  #stage .modal .box:has(.yard-prefs) {max-height:858px;overflow:auto}
+}
