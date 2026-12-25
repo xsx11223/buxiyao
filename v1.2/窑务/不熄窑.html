@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-film>
 <head><script>
  (function(){try{window.yardDisk=window.localStorage}catch{} const mem=new Map(), store={getItem:k=>mem.get(String(k))??null,setItem:(k,v)=>{mem.set(String(k),String(v))},removeItem:k=>mem.delete(String(k)),clear:()=>mem.clear(),key:n=>Array.from(mem.keys())[n]??null,get length(){return mem.size}}
  Object.defineProperty(window,'localStorage',{value:store});Object.defineProperty(window,'sessionStorage',{value:store});
@@ -20,6 +20,179 @@
     if(e.target?.tagName==='LINK' && e.target.rel==='stylesheet')styleFailed=true;
   }
   addEventListener('error',watchStyles,true);
+</script>
+<style>
+/* 只需一幅原画就能起播，不等待三维场景、字体和战斗贴图 */
+html[data-film] #startup:not([data-failed]){display:none!important}
+html[data-film] #startup[data-failed]{z-index:2147483647!important}
+html[data-film] body{margin:0;background:#f8efe0}
+html[data-film] #courtyard{position:fixed;inset:0;overflow:hidden;z-index:1080}
+html[data-film] #courtyard [hidden]{display:none!important}
+html[data-film] #coverDoor{position:absolute;inset:0}
+html[data-film] #coverDoor:not([data-take=movie]) #daybreak{position:absolute;display:block;inset:0;z-index:7;pointer-events:auto;background:#f8efe0}
+html[data-film] #coverDoor[data-take=movie] #daybreak{display:none}
+html[data-film] #coverDoor[data-playback=wait] #daybreak{cursor:pointer}
+html[data-film] #coverDoor[data-take=movie]{background:#091e35}
+html[data-film] #courtyard #arrival{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:3;width:min(100vw,177.77778vh);height:min(56.25vw,100vh);object-fit:contain;background:#071420;pointer-events:none}
+html[data-film] #coverDoor #daybreak .furnace{position:absolute;inset:0;overflow:hidden;background:#f8efe0;color:#162f40;pointer-events:auto}
+html[data-film] #daybreak .furnace:before{content:'';position:absolute;inset:0;background:center/cover no-repeat url('../源稿/护火入场.webp');animation:none}
+html[data-film] #coverDoor #daybreak .redSeal{position:absolute;top:50%;left:3.5%;width:30%;display:grid;text-align:center;justify-items:center;transform:translateY(-50%);font:clamp(15px,1.46vw,35px)/1.36 KaiTi,STKaiti,serif}
+html[data-film] #daybreak .redSeal img{width:91%;margin-bottom:1em}
+html[data-film] #daybreak .redSeal strong{font:normal 1.62em KaiTi,STKaiti,serif;color:#a1351b;letter-spacing:.28em;padding-left:.28em}
+html[data-film] #daybreak .fireline{height:1px;background:#ba7d456e;width:65%;margin:1.1em 0;position:relative}
+html[data-film] #daybreak #storyStatus{font-size:clamp(14px,1.14vw,23px);letter-spacing:.16em}
+html[data-film] #courtyard #playStory{display:flex;align-items:center;justify-content:center;gap:.54em;min-height:44px;min-width:8.4em;padding:.65em 1.5em;font:clamp(16px,1.27vw,27px)/1.2 KaiTi,STKaiti,serif;letter-spacing:.15em;color:#fff1cf;border:1px solid #efc67f;outline:1px solid #142f46;outline-offset:2px;background:#12304b;border-radius:2px;box-shadow:0 6px 14px #42240b29;cursor:pointer;touch-action:manipulation;pointer-events:auto}
+html[data-film] #courtyard #playStory:before{content:'';border:.34em solid transparent;border-left:.53em solid #efce95;margin-left:-.25em}
+html[data-film] #courtyard #playStory:is(:hover,:focus-visible){background:#90301a;outline-color:#90301a}
+html[data-film] #courtyard :is(#openSound,#skipReel){position:absolute;z-index:9;display:flex;gap:.4em;align-items:center;padding:.34em 1em;color:#fff2d4;background:#091f34ba;min-height:40px;font:clamp(14px,1.2vw,23px)/1.3 KaiTi,STKaiti,serif;cursor:pointer;border:1px solid #ffdf9959;border-radius:2em}
+html[data-film] #courtyard #skipReel{top:3vh;right:3vw}
+html[data-film] #courtyard #skipReel svg{width:1.24em;fill:none;stroke:currentColor;stroke-width:2}
+html[data-film] #courtyard #openSound{left:3vw;bottom:3vh}
+html[data-film] #courtyard #voice{position:absolute;z-index:6;bottom:9%;left:50%;width:85%;transform:translateX(-50%);text-align:center;color:#fff6e4;font:clamp(16px,2.96vh,40px)/1.5 KaiTi,serif;text-shadow:0 2px 7px #031126}
+@media(max-aspect-ratio:1/1){
+ html[data-film] #daybreak .furnace:before{inset:0 0 30%;background-position:76% center}
+ html[data-film] #daybreak .furnace:after{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(0deg,#f8efe0 31%,transparent 58%)}
+ html[data-film] #coverDoor #daybreak .redSeal{z-index:1;top:77%;width:min(58vw,31vh);left:50%;transform:translate(-50%,-50%);font-size:min(4vw,1.94vh)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ html[data-film] #coverDoor #daybreak .redSeal{width:min(29vw,54vh);font-size:3.4vh}
+ html[data-film] #courtyard #playStory{min-height:37px;padding:.5em 1.1em}
+}
+
+</style>
+</head>
+<body><main id="courtyard" data-page="cover" lang="zh-CN">
+<canvas id="quay" aria-hidden="true"></canvas><section data-take="loading" id="coverDoor" aria-label="不熄窑">
+<div id="daybreak"><div class="furnace"><div class="embers"><i style="--x:0%;--lag:-0s;--life:4s"></i><i style="--x:37%;--lag:-0.59s;--life:5s"></i><i style="--x:74%;--lag:-1.18s;--life:6s"></i><i style="--x:11%;--lag:-1.77s;--life:7s"></i><i style="--x:48%;--lag:-2.36s;--life:8s"></i><i style="--x:85%;--lag:-2.9499999999999997s;--life:4s"></i><i style="--x:22%;--lag:-3.54s;--life:5s"></i><i style="--x:59%;--lag:-4.13s;--life:6s"></i><i style="--x:96%;--lag:-4.72s;--life:7s"></i><i style="--x:33%;--lag:-5.31s;--life:8s"></i><i style="--x:70%;--lag:-5.8999999999999995s;--life:4s"></i><i style="--x:7%;--lag:-6.489999999999999s;--life:5s"></i><i style="--x:44%;--lag:-7.08s;--life:6s"></i><i style="--x:81%;--lag:-7.67s;--life:7s"></i><i style="--x:18%;--lag:-8.26s;--life:8s"></i><i style="--x:55%;--lag:-8.85s;--life:4s"></i><i style="--x:92%;--lag:-9.44s;--life:5s"></i><i style="--x:29%;--lag:-10.03s;--life:6s"></i><i style="--x:66%;--lag:-10.62s;--life:7s"></i></div><div class="redSeal"><img alt="不熄窑" src="../源稿/火印.svg"><strong>陶阳里</strong><div class="fireline"></div><button hidden id="playStory" type="button">有声播放</button><span id="storyStatus" role="status">正在载入序章</span></div></div></div><div id="hush"></div><div id="voice" aria-live="polite"></div><div id="fireMark">景德镇　·　陶阳里</div><h1 id="scriptName" aria-label="不熄窑"><canvas id="ink"></canvas></h1>
+ <video hidden playsinline preload="auto" id="arrival" aria-label="不熄窑，夺火" disablepictureinpicture></video>
+<button hidden type="button" id="openSound"></button>
+<button id="skipReel" hidden>跳过 <svg viewBox="0 0 28 28"><path d="m7 6 9 8-9 8M21 6v16"/></svg></button>
+<script>
+// 在场景脚本和模型之前接管首屏。影片和所有按钮保持同一 DOM，避免切换时丢失播放许可。
+// 仅在同源网页中共享只读的角色资源，避免跨关重复拉取大文件。
+window.kilnModels=(()=>{
+ const models=new Map()
+ return function model(url){
+  if(!/^assets\/models\/hero-[0-9a-f]{12}\.glb$/.test(url))throw Error('invalid model')
+  if(!models.has(url))models.set(url,fetch(url,{cache:'force-cache',priority:'low'}).then(res=>{
+    if(!res.ok)throw Error('模型读取失败 '+res.status)
+    return res.arrayBuffer()
+  }).catch(err=>{models.delete(url);throw err}))
+  return models.get(url)
+ }
+})()
+window.kilnOpening=(()=>{
+ const $=id=>document.getElementById(id)
+ const stage=$('coverDoor'), film=$('arrival'), skip=$('skipReel'), volume=$('openSound')
+ const poster=$('daybreak'), start=$('playStory'), status=$('storyStatus'), caption=$('voice')
+ const still=location.hash==='#take'
+ let mode='idle', serial=0, resume=false, endScene, onSound, choice, enabled=true, frame=0
+ const lines=[[1.11,2.3,"那一夜，"],[2.3,4.27,"石魔踏着昌江的浪，"],[4.27,6.35,"吸尽了景德镇的窑火。"],[6.94,8.19,"没了窑火，"],[8.19,9.47,"镇上的瓷器，"],[9.47,10.95,"熬不过这个寒冬。"],[12.72,13.81,"可墙角里，"],[13.81,15.4,"有一柄青花瓷剑，"],[15.4,17.08,"还闪着微光。"],[22.06,23.51,"石魔带着火种，"],[23.51,24.77,"顺江而去。"],[26.25,27.52,"少年提起剑，"],[27.52,28.39,"追了上去。"],[28.39,29.83,"他要把那团火，"],[29.83,30.97,"带回家。"]]
+ try {
+   const saved=JSON.parse(window.yardDisk.getItem('kiln.chuanhuo.independent.v1'))?.a
+   enabled=!(saved?.voiceV===2 && saved.sound===false)
+ } catch {}
+ function sound(on){
+   enabled=on
+   film.muted=!on
+   volume.textContent=on?'声音开':'声音关'
+   volume.setAttribute('aria-label',on?'关闭声音':'开启声音')
+   volume.setAttribute('aria-pressed',String(on))
+   subtitle()
+ }
+ function subtitle(){
+   const t=film.currentTime
+   const text=!enabled&&mode==='playing'?lines.find(([a,b])=>t>=a&&t<b)?.[2]:''
+   if(caption.textContent!==text)caption.textContent=text
+   caption.hidden=!text
+ }
+ function display(next){
+   mode=next
+   const playing=next==='playing', blocked=next==='wait'
+   stage.dataset.take=playing?'movie':'loading'
+   stage.dataset.playback=next
+   volume.hidden=!playing;film.hidden=!playing&&next!=='opening'
+   skip.hidden=next==='done'
+   start.hidden=!blocked
+   start.textContent=enabled?'有声播放':'播放序章'
+   if(!playing)status.textContent=blocked?'':next==='done'?'正在准备窑场':'正在载入序章'
+   subtitle()
+ }
+ function end(natural){
+   if(mode==='done'||mode==='idle')return
+   ++serial;resume=false;cancelAnimationFrame(frame)
+   film.pause()
+   display('done')
+   if(endScene)endScene(natural)
+ }
+ function ready(){
+   if(mode!=='opening'||document.hidden||film.paused)return
+   display('playing')
+ }
+ function watch(){
+   if(mode!=='playing')return
+   if(film.ended||film.currentTime>=31){end(true);return}
+   if(film.currentTime>30.15)frame=requestAnimationFrame(watch)
+ }
+ film.addEventListener('playing',ready)
+ film.addEventListener('ended',()=>end(true))
+ film.addEventListener('error',()=>end(false))
+ film.addEventListener('timeupdate',()=>{subtitle();cancelAnimationFrame(frame);watch()})
+ function play(){
+   display('opening')
+   if(document.hidden){resume=true;return}
+   const n=++serial
+   film.play().then(()=>{if(n===serial)ready()}).catch(e=>{
+     if(n!==serial||resume)return
+     if(e.name==='NotSupportedError'){end(false);return}
+     // 不允许有声自动播放时留在第 0 帧，不静音偷跑。
+     display('wait')
+   })
+ }
+ function begin(){
+   if(still)return
+   film.style.opacity=1
+   if(!film.hasAttribute('src'))film.src='../夺火-网页.mp4'
+   else if(film.currentTime>0)film.currentTime=0
+   sound(enabled)
+   play()
+ }
+ function skipNow(){end(false)}
+ skip.onclick=skipNow
+ volume.onclick=()=>{
+   choice=!enabled
+   sound(choice)
+   if(onSound)onSound(choice)
+   if(film.paused)play()
+ }
+ stage.addEventListener('click',e=>{
+   if(mode==='wait' && (poster.contains(e.target)||e.target===stage)){play();return}
+   if(mode==='playing'&&!e.target.closest('button'))skipNow()
+ })
+ window.addEventListener('keydown',e=>{
+   if(mode==='idle'||mode==='done'||!['Escape','Enter','Space'].includes(e.code))return
+   if(e.code!=='Escape' && e.target.closest?.('button')&&!e.target.hidden)return
+   e.stopImmediatePropagation();e.preventDefault()
+   if(e.repeat)return
+   if(mode==='wait'&&e.code!=='Escape')play()
+   else if(mode!=='opening'||e.code==='Escape')skipNow()
+ },true)
+ document.addEventListener('visibilitychange',()=>{
+   if(mode!=='opening'&&mode!=='playing')return
+   if(document.hidden){resume=true;++serial;film.pause()}
+   else if(resume){resume=false;play()}
+ })
+ begin()
+ return {
+   begin,film,sound,skipNow,
+   get choice(){return choice},
+   bind(change,done){onSound=change;endScene=done;if(mode==='done')done(false)}
+ }
+})()
+
+for(const model of ["assets/models/hero-4f52cd75f2cd.glb", "assets/models/hero-05e083e2301a.glb"])
+ window.kilnModels(model).catch(()=>{}) // 场景进入时可重试
+
 </script>
 <link rel="stylesheet" href="css/ui.css">
 <link rel="stylesheet" href="css/cards.css">
@@ -52,11 +225,8 @@
 <link rel="stylesheet" href="kiln/ceramic.css">
 <link rel="stylesheet" href="器谱夜色.css">
 <link rel="stylesheet" href="kiln/defense.css">
-<link rel="stylesheet" href="../源稿/窑场.css"><link rel="stylesheet" href="../源稿/江灯.css"><link rel="stylesheet" href="../源稿/双线.css"><link rel="stylesheet" href="../源稿/入窑.css"></head>
-<body><main id="courtyard" data-page="cover" lang="zh-CN">
-<canvas id="quay" aria-hidden="true"></canvas><section id="coverDoor" aria-label="不熄窑">
-<div id="daybreak"><div class="furnace"><div class="embers"><i style="--x:0%;--lag:-0s;--life:4s"></i><i style="--x:37%;--lag:-0.59s;--life:5s"></i><i style="--x:74%;--lag:-1.18s;--life:6s"></i><i style="--x:11%;--lag:-1.77s;--life:7s"></i><i style="--x:48%;--lag:-2.36s;--life:8s"></i><i style="--x:85%;--lag:-2.9499999999999997s;--life:4s"></i><i style="--x:22%;--lag:-3.54s;--life:5s"></i><i style="--x:59%;--lag:-4.13s;--life:6s"></i><i style="--x:96%;--lag:-4.72s;--life:7s"></i><i style="--x:33%;--lag:-5.31s;--life:8s"></i><i style="--x:70%;--lag:-5.8999999999999995s;--life:4s"></i><i style="--x:7%;--lag:-6.489999999999999s;--life:5s"></i><i style="--x:44%;--lag:-7.08s;--life:6s"></i><i style="--x:81%;--lag:-7.67s;--life:7s"></i><i style="--x:18%;--lag:-8.26s;--life:8s"></i><i style="--x:55%;--lag:-8.85s;--life:4s"></i><i style="--x:92%;--lag:-9.44s;--life:5s"></i><i style="--x:29%;--lag:-10.03s;--life:6s"></i><i style="--x:66%;--lag:-10.62s;--life:7s"></i></div><div class="redSeal"><img alt="不熄窑" src="../源稿/火印.svg"><strong>陶阳里</strong><div class="fireline"></div><span>窑火初燃</span></div></div></div><div id="hush"></div><div id="voice" aria-live="polite"></div><div id="fireMark">景德镇　·　陶阳里</div><h1 id="scriptName" aria-label="不熄窑"><canvas id="ink"></canvas></h1>
- <template id="lettering"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 632 310" fill="#1b3442" fill-rule="evenodd" aria-label="不熄窑">
+<link rel="stylesheet" href="../源稿/窑场.css"><link rel="stylesheet" href="../源稿/江灯.css"><link rel="stylesheet" href="../源稿/双线.css"><link rel="stylesheet" href="../源稿/入窑.css">
+<template id="lettering"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 632 310" fill="#1b3442" fill-rule="evenodd" aria-label="不熄窑">
 <!-- 以队友的陶阳里匾额为参考。每笔轮廓可单独修改，data-run 记录运笔时长和起点。 -->
 <defs>
  <linearGradient id="blueInk" x2=".23" y2="1">
@@ -105,7 +275,7 @@
 </g>
 </svg>
 </template>
- <button id="skipReel" hidden>跳过 <svg viewBox="0 0 28 28"><path d="m7 6 9 8-9 8M21 6v16"/></svg></button>
+
  <button id="replayReel" hidden title="重播开场" aria-label="重播开场"><svg viewBox="0 0 32 32"><path d="M6 11A11.5 11.5 0 1 1 5 19M5 4v8h8"/><path d="M14 12l6 4-6 4Z" fill="currentColor"/></svg></button>
  <button id="startYard" disabled><svg id="dab" viewBox="0 0 252 83" preserveAspectRatio="none" aria-hidden="true"><g fill="currentColor">
 <path d="M19 18C23 6 55 13 87 10Q179 4 231 12L206 13 243 17 217 18 234 20 228 23 240 25 208 28 229 28 221 29 231 32 223 35 239 37 212 37Q219 41 232 41L216 44 237 45 220 48 235 51 219 52 228 54 211 55 221 57 203 60 232 62 209 65 226 66C190 65 181 70 128 69Q72 70 31 75C15 77 9 69 12 56L15 49Q10 27 19 18Z"/>
@@ -175,7 +345,7 @@
   function reportStartupFailure(){
     const card=document.getElementById('startup');
     if(!card||card.dataset.failed)return;
-    card.dataset.failed='true';
+    card.dataset.failed='true';window.kilnOpening?.skipNow();
     card.querySelector('p').textContent='游戏资源未能载入，请检查文件是否完整。';
     const button=document.createElement('button');
     button.className='btn';button.textContent='重新载入';
@@ -196,7 +366,7 @@
 <script src="js/shared/porcelain.js"></script>
 <script src="js/shared/dutao.js"></script>
 <script src="js/shell/core.js"></script>
-<script src="js/shell/music.js"></script>
+<script src="js/shell/music.js?sound=3"></script>
 <script src="js/shell/motion.js"></script>
 <script src="js/shell/card.js"></script>
 <script src="js/shell/copy.js"></script>
@@ -231,7 +401,7 @@
 <script src="js/battle/volley_drill.js"></script>
 <script src="kiln/yard.js"></script>
 <script src="kiln/panels.js"></script>
-<script src="行者.js"></script><script src="../源稿/赏器.js"></script><script src="../源稿/书写.js"></script><script src="../源稿/昌江.js"></script><script src="../源稿/醒狮.js"></script><script src="../源稿/窑场.js"></script>
+<script src="行者.js?sound=3"></script><script src="../源稿/赏器.js"></script><script src="../源稿/书写.js"></script><script src="../源稿/昌江.js"></script><script src="../源稿/醒狮-首播.js"></script><script src="../源稿/窑场-首播.js"></script>
 <script>
   removeEventListener('error',watchStyles,true);
   if(styleFailed || [...document.querySelectorAll('link[rel=stylesheet]')].some(l=>!l.sheet))reportStartupFailure();

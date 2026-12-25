@@ -65,9 +65,11 @@
     setTimeout(()=>old.disconnect(),480);
   }
   function volume() {
+    if(navigator.userActivation?.hasBeenActive)unlocked=true;
     if(!unlocked || !BXY.Save || document.querySelector('#startup[data-failed]'))return;
     const value=BXY.Save.data.settings.music;
-    if(!value || document.hidden || KilnArchive.muted || BXY.UI.current==='travel') {
+    const cinematic=document.documentElement.hasAttribute('data-film') || document.querySelector('#coverDoor[data-take="3"]')
+    if(cinematic || document.querySelector('#venture:not([hidden])') || !value || document.hidden || KilnArchive.muted || BXY.UI.current==='travel') {
       if(out)target(out,0,ctx.currentTime,.045);
       fade();return;
     }
