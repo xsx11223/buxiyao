@@ -98,30 +98,54 @@ html[data-film] #courtyard #openSound{top:auto}
 <script>
 // 取原有模型的网页压缩包。失败时兼容原始 glb。两个关卡共享主页面的同一个 Promise。
 window.kilnModels=(()=>{
- const variants={"assets/models/hero-05e083e2301a.glb":"start/0b4d11429e87.bin","assets/models/hero-4f52cd75f2cd.glb":"start/3a0b1d648518.bin","assets/models/hero-9c5dd28f5797.glb":"start/420ba82af3d9.bin","assets/models/hero-d9b73047be0f.glb":"start/c7e4298901d9.bin"}, memory=new Map()
- async function request(url,packed){
-  const timeout=new AbortController(),alarm=setTimeout(()=>timeout.abort(),32000)
-  try {
-   const response=await fetch(url,{cache:'force-cache',signal:timeout.signal,priority:'low'})
-   if(!response.ok)throw Error('模型读取失败 '+response.status)
-   const bytes=packed?await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():await response.arrayBuffer()
-   if(new DataView(bytes).getUint32(0,true)!==0x46546c67)throw Error('无效的角色资源')
-   return bytes
-  }finally{clearTimeout(alarm)}
+ const variants={"assets/models/hero-05e083e2301a.glb":"start/0b4d11429e87.bin","assets/models/hero-4f52cd75f2cd.glb":"start/3a0b1d648518.bin","assets/models/hero-9c5dd28f5797.glb":"start/420ba82af3d9.bin","assets/models/hero-d9b73047be0f.glb":"start/c7e4298901d9.bin"}, sizes={"start/0b4d11429e87.bin":536526,"start/3a0b1d648518.bin":4063320,"start/420ba82af3d9.bin":558237,"start/c7e4298901d9.bin":693955}, memory=new Map()
+ // No total deadline: on a slow route resume after a stall, keeping previously received bytes.
+ async function packed(url){
+  const data=new Uint8Array(sizes[url])
+  let offset=0
+  for(let trial=0;offset<data.length&&trial<5;trial++){
+   const ac=new AbortController()
+   let alarm
+   function arm(){clearTimeout(alarm);alarm=setTimeout(()=>ac.abort(),12000)}
+   try{
+    arm()
+    const resp=await fetch(trial?url+'?at='+offset+'&r='+trial:url,{
+      cache:'force-cache',signal:ac.signal,headers:offset?{Range:'bytes='+offset+'-'}:{}})
+    if(!resp.ok)throw Error('模型读取失败 '+resp.status)
+    if(resp.status===206&&!resp.headers.get('content-range')?.startsWith('bytes '+offset+'-'))throw Error('模型分段错误')
+    const r=resp.body.getReader()
+    let discard=resp.status===200?offset:0
+    while(offset<data.length){
+     arm()
+     const {value,done}=await r.read()
+     if(done)break
+     const skip=Math.min(discard,value.byteLength);discard-=skip
+     data.set(value.subarray(skip),offset)
+     offset+=value.byteLength-skip
+    }
+   }catch(e){if(trial===4)throw e}
+   finally{clearTimeout(alarm)}
+  }
+  if(offset!==data.length)throw Error('模型数据不完整')
+  const decoded=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  if(new DataView(decoded).getUint32(0,true)!==0x46546c67)throw Error('模型数据损坏')
+  return decoded
+ }
+ async function original(url){
+   const res=await fetch(url,{cache:'force-cache'})
+   if(!res.ok)throw Error('模型读取失败 '+res.status)
+   return res.arrayBuffer()
  }
  return function model(url){
-  if(!Object.hasOwn(variants,url))return Promise.reject(Error('未知角色资源'))
-  if(!memory.has(url)){
-   const file=variants[url]
-   const load=window.DecompressionStream?request(file,true).catch(()=>request(url,false)):request(url,false)
-   memory.set(url,load.catch(e=>{memory.delete(url);throw e}))
-  }
-  return memory.get(url)
+   if(!Object.hasOwn(variants,url))return Promise.reject(Error('未知角色资源'))
+   if(!memory.has(url)){
+    const load=window.DecompressionStream?packed(variants[url]).catch(()=>original(url)):original(url)
+    memory.set(url,load.catch(e=>{memory.delete(url);throw e}))
+   }
+   return memory.get(url)
  }
 })()
 
-;// 开场短片有声直放。仅当浏览器需要手势，将已有的开始游戏前移。
-// Fragmented MP4: first group of pictures is shipped with the page. Resume slow responses at the last appended byte.
 function openingMedia(video,release){
  const url='start/film-dd09163f1e.mp4', len=1721947,mime='video/mp4; codecs="avc1.64001f,mp4a.40.2"'
  let active
@@ -1152,9 +1176,10 @@ window.courtyardReady.then(async()=>{
  }
  window.prepareBattle=prepareBattle
  window.modelReady.then(async()=>{
+   const preload=setTimeout(prepareBattle,2400)
    await Promise.allSettled(["assets/models/hero-4f52cd75f2cd.glb","assets/models/hero-05e083e2301a.glb"].map(window.kilnModels))
    await resources
-   prepareBattle()
+   clearTimeout(preload);prepareBattle()
  }).catch(()=>{})
  await resources
 removeEventListener('error',watchStyles,true);
