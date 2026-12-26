@@ -98,7 +98,7 @@ html[data-film] #courtyard #openSound{top:auto}
 <script>
 // 取原有模型的网页压缩包。失败时兼容原始 glb。两个关卡共享主页面的同一个 Promise。
 window.kilnModels=(()=>{
- const variants={"assets/models/hero-05e083e2301a.glb":"start/0b4d11429e87.bin","assets/models/hero-4f52cd75f2cd.glb":"start/3a0b1d648518.bin","assets/models/hero-9c5dd28f5797.glb":"start/420ba82af3d9.bin","assets/models/hero-d9b73047be0f.glb":"start/c7e4298901d9.bin"}, sizes={"start/0b4d11429e87.bin":536526,"start/3a0b1d648518.bin":4063320,"start/420ba82af3d9.bin":558237,"start/c7e4298901d9.bin":693955}, memory=new Map()
+ const variants={"assets/models/hero-05e083e2301a.glb": "start/afd98c3ef0f1.bin", "assets/models/hero-4f52cd75f2cd.glb": "start/86e7ca73ee8d.bin", "assets/models/hero-9c5dd28f5797.glb": "start/7e5ada93971b.bin", "assets/models/hero-d9b73047be0f.glb": "start/528344af674c.bin"}, sizes={"start/afd98c3ef0f1.bin": 282449, "start/86e7ca73ee8d.bin": 1403972, "start/7e5ada93971b.bin": 271560, "start/528344af674c.bin": 333168}, memory=new Map()
  // No total deadline: on a slow route resume after a stall, keeping previously received bytes.
  async function packed(url){
   const data=new Uint8Array(sizes[url])
@@ -1175,6 +1175,14 @@ window.courtyardReady.then(async()=>{
    return defense
  }
  window.prepareBattle=prepareBattle
+ let ink
+ window.kilnInk=()=>ink||(ink=fetch('start/ink-d26e1afb516.json',{priority:'low'}).then(r=>{
+  if(!r.ok)throw Error('招式原画未就绪')
+  return r.json()
+ }).catch(e=>{ink=null;throw e}))
+ document.addEventListener('click',e=>{
+   if(e.target.closest?.('[data-yard="select"]'))window.kilnInk().catch(()=>{})
+ })
  window.modelReady.then(async()=>{
    const preload=setTimeout(prepareBattle,2400)
    await Promise.allSettled(["assets/models/hero-4f52cd75f2cd.glb","assets/models/hero-05e083e2301a.glb"].map(window.kilnModels))
